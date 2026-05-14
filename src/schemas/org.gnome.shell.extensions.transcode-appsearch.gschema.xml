@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema
+    id="org.gnome.shell.extensions.transcode-appsearch"
+    path="/org/gnome/shell/extensions/transcode-appsearch/">
+    <key name="enable-cyrillic-to-latin" type="b">
+      <default>true</default>
+      <summary>Enable Cyrillic keyboard input to Latin search</summary>
+      <description>Allows searching Latin application names when the query was typed using a Cyrillic keyboard layout.</description>
+    </key>
+    <key name="enable-latin-to-cyrillic" type="b">
+      <default>true</default>
+      <summary>Enable Latin keyboard input to Cyrillic search</summary>
+      <description>Allows searching Cyrillic application names when the query was typed using a Latin keyboard layout.</description>
+    </key>
+    <key name="enable-phonetic-layout" type="b">
+      <default>true</default>
+      <summary>Enable phonetic Cyrillic layout support</summary>
+      <description>Allows searching with phonetic Cyrillic layout mappings.</description>
+    </key>
+  </schema>
+</schemalist>
