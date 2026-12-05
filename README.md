@@ -1,18 +1,49 @@
-# gnome-extension-transcode-searchapp
-Gnome-shell extension making apps search in launcher layout-idependent
-Simply install, enable and try to search app like 'ашду' - file-roller appears in search result.
+# Transcode App Search
 
-Расширение для gnome-shell, которое позволяет искать приложения и документы не переключая раскладки клавиатуры. Если вы вводите в поиске, например, 'ашду', то в результатах отобразится приложение file-roller. (Справедливо для случая, если у вас английская локализация)
+Search for applications in the GNOME overview without switching keyboard layouts.
 
-✅ Поддержка фонетической раскладки - добавлена отдельная карта для фонетической раскладки
+For example, typing `ашкуащч` using the Russian layout matches Firefox (the same keys as `firefox`). Normal GNOME application search remains available alongside converted queries.
 
-✅ Система настроек - добавлена поддержка GSettings для управления включением/отключением методов транслитерации
+## Features
 
-## Preferences
+- Latin and Cyrillic keyboard-layout conversion in both directions.
+- Russian and partial Ukrainian mappings, plus a Russian phonetic layout.
+- Individual conversion methods can be enabled or disabled in preferences.
+- Duplicate application results are removed.
 
-All conversion methods are enabled by default.
-You can disable individual conversion methods from the extension preferences.
+## Compatibility
 
-- Search Latin app names from Cyrillic keyboard input: helps find Latin application names when the query was typed with a Cyrillic keyboard layout.
-- Search Cyrillic app names from Latin keyboard input: helps find Cyrillic application names when the query was typed with a Latin keyboard layout.
-- Enable phonetic Cyrillic layout support: adds support for phonetic Cyrillic keyboard layout mappings.
+GNOME Shell 45–50 are declared in the inherited metadata. These versions have not yet been independently verified in this fork. GNOME 51 support is planned, not confirmed.
+
+This is a development fork; no stable release from this fork is currently documented. The original extension is available on [GNOME Extensions](https://extensions.gnome.org/extension/928/transcodeappsearch/).
+
+## Install a development build
+
+Download the extension ZIP from a successful [GitHub Actions run](https://github.com/Vyachean/gnome-extension-transcode-searchapp/actions), or build it from source as described below.
+
+```sh
+gnome-extensions install transcode-appsearch.shell-extension.zip
+```
+
+Log out and back in if necessary, then enable the extension via the Extensions application.
+
+Development builds currently retain the original UUID and cannot coexist with the original extension. Back up any existing installation before replacing it. A separate publication identity will be decided before releasing this fork.
+
+## Build and validate
+
+Requirements: Bash, Python 3, Node.js, GLib development utilities (`glib-compile-schemas`), and standard Linux command-line tools.
+
+```sh
+bash scripts/check.sh
+bash scripts/package.sh
+```
+
+The installable archive is created in `dist/`. CI runs static validation and packaging; it does not establish GNOME Shell runtime compatibility.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development and runtime testing.
+
+## Credits and license
+
+Based on [statyan/gnome-extension-transcode-searchapp](https://github.com/statyan/gnome-extension-transcode-searchapp). Original authors and contributors are credited in the upstream repository and Git history.
+
+Distributed under the [GNU General Public License v2.0](LICENSE).
