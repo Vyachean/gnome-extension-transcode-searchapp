@@ -34,5 +34,6 @@ for key in ("enable-cyrillic-to-latin", "enable-latin-to-cyrillic",
     assert keys.get(key) == "b", f"Missing boolean setting: {key}"
 PY
 
+node --test
 glib-compile-schemas --strict --dry-run src/schemas
 echo "Static validation passed."

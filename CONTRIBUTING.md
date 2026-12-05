@@ -22,4 +22,4 @@ For changes affecting GNOME Shell, test in an actual GNOME session and record th
 
 Do not add a GNOME Shell version to metadata solely because static checks pass.
 
-Keep upstream attribution and the existing license. Do not publish builds automatically until the release identity and supported versions have been verified.
+Keep upstream attribution and the existing license. Release only after runtime verification on the target GNOME version. GitHub Releases are the distribution channel; do not publish to GNOME Extensions.

@@ -15,7 +15,7 @@ root = Path.cwd()
 archive = root / "dist/transcode-appsearch.shell-extension.zip"
 with tempfile.TemporaryDirectory() as temp:
     stage = Path(temp)
-    for name in ("extension.js", "metadata.json", "prefs.js"):
+    for name in ("extension.js", "search.js", "metadata.json", "prefs.js"):
         shutil.copy2(root / "src" / name, stage / name)
     shutil.copy2(root / "LICENSE", stage / "LICENSE")
     (stage / "schemas").mkdir()
@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory() as temp:
                 bundle.write(path, path.relative_to(stage))
 with zipfile.ZipFile(archive) as bundle:
     assert bundle.testzip() is None
-    assert {"extension.js", "metadata.json", "prefs.js", "LICENSE",
+    assert {"extension.js", "search.js", "metadata.json", "prefs.js", "LICENSE",
             "schemas/gschemas.compiled"}.issubset(bundle.namelist())
 print(archive.relative_to(root))
 PY

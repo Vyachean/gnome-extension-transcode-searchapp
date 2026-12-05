@@ -7,15 +7,15 @@ For example, typing `ашкуащч` using the Russian layout matches Firefox (t
 ## Features
 
 - Latin and Cyrillic keyboard-layout conversion in both directions.
-- Russian and partial Ukrainian mappings, plus a Russian phonetic layout.
+- Russian and Ukrainian keyboard mappings, plus the inherited Russian phonetic layout.
 - Individual conversion methods can be enabled or disabled in preferences.
 - Duplicate application results are removed.
 
 ## Compatibility
 
-GNOME Shell 45–50 are declared in the inherited metadata. These versions have not yet been independently verified in this fork. GNOME 51 support is planned, not confirmed.
+GNOME Shell 45–51 are declared in the metadata for development testing. The application search provider interface was inspected in GNOME 45, 50 and 51. Actual GNOME Shell runtime compatibility is not yet independently verified in this fork.
 
-This is a development fork; no stable release from this fork is currently documented. The original extension is available on [GNOME Extensions](https://extensions.gnome.org/extension/928/transcodeappsearch/).
+This is a development fork; stable builds will be distributed via [GitHub Releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases), not via GNOME Extensions. The original extension is available on [GNOME Extensions](https://extensions.gnome.org/extension/928/transcodeappsearch/).
 
 ## Install a development build
 
@@ -27,7 +27,7 @@ gnome-extensions install transcode-appsearch.shell-extension.zip
 
 Log out and back in if necessary, then enable the extension via the Extensions application.
 
-Development builds currently retain the original UUID and cannot coexist with the original extension. Back up any existing installation before replacing it. A separate publication identity will be decided before releasing this fork.
+The fork uses the independent UUID `transcode-appsearch@vyachean.github.io` and its own GSettings schema. Disable the original extension before enabling this fork; both modify the same GNOME search provider. Preferences start at their defaults.
 
 ## Build and validate
 
@@ -38,7 +38,7 @@ bash scripts/check.sh
 bash scripts/package.sh
 ```
 
-The installable archive is created in `dist/`. CI runs static validation and packaging; it does not establish GNOME Shell runtime compatibility.
+The installable archive is created in `dist/`. CI runs static validation, unit tests and packaging; it does not establish GNOME Shell runtime compatibility.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development and runtime testing.
 
