@@ -18,6 +18,9 @@ export function decodeLayouts(
     if (!Object.hasOwn(encoded, id) || text === undefined) {
       continue;
     }
+    if (Array.from(text).length !== positions.length) {
+      throw new Error(`Invalid encoded layout: ${id}`);
+    }
     const layout: Record<string, string> = {};
     let index = 0;
     for (const char of text) {
@@ -150,14 +153,32 @@ export interface Cancellation {
   is_cancelled: () => boolean;
 }
 
-export type SearchMethod<Provider, Token extends Cancellation> = (
+export type NativeSearchMethod<Provider, Token extends Cancellation> = (
   this: Provider,
   terms: string[],
   cancellable: Token,
 ) => Promise<unknown[]>;
 
+export type SearchMethod<Provider, Token extends Cancellation> = (
+  this: Provider,
+  terms: string[],
+  cancellable: Token,
+) => Promise<string[]>;
+
+function resultIds(values: readonly unknown[]): string[] {
+  return values.filter((value): value is string => typeof value === "string");
+}
+
+export function mergeResults(native: readonly string[], extras: readonly string[]): string[] {
+  const nativeUnique = [...new Set(native)];
+  const seen = new Set(nativeUnique);
+  const converted = [...new Set(extras)].filter((id) => !seen.has(id) && id.endsWith(".desktop"));
+  // Preserve native first choice and relative order, reserving the second slot for a correction.
+  return [...nativeUnique.slice(0, 1), ...converted.slice(0, 1), ...nativeUnique.slice(1), ...converted.slice(1)];
+}
+
 export function createSearchWrapper<Provider, Token extends Cancellation>(
-  original: SearchMethod<Provider, Token>,
+  original: NativeSearchMethod<Provider, Token>,
   getMaps: () => MappingIndex,
   isActive: () => boolean,
   isReady: (provider: Provider) => boolean,
@@ -167,18 +188,18 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
     this: Provider,
     terms: string[],
     cancellable: Token,
-  ): Promise<unknown[]> {
+  ): Promise<string[]> {
     if (!isActive() || !isReady(this)) {
       // GNOME re-enters the provider once parental controls initialize.
-      return original.call(this, terms, cancellable);
+      return resultIds(await original.call(this, terms, cancellable));
     }
-    const native = await original.call(this, terms, cancellable),
+    const native = resultIds(await original.call(this, terms, cancellable)),
       stopped = (): boolean => !isActive() || cancellable.is_cancelled();
     if (stopped() || terms.length === 0) {
       return native;
     }
 
-    const results = new Set(native);
+    const results = new Set<string>();
     for (const query of convertedQueries(terms, getMaps())) {
       if (stopped()) {
         return native;
@@ -205,6 +226,6 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
         }
       }
     }
-    return [...results];
+    return mergeResults(native, [...results]);
   };
 }

@@ -8,6 +8,7 @@ import {
   createSearchWrapper,
   decodeLayouts,
   selectLayouts,
+  mergeResults,
 } from "../src/search.js";
 
 const layouts = decodeLayouts(
@@ -88,8 +89,8 @@ await test("native search order, system actions and filtering are preserved", as
     );
   assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), [
     "native.desktop",
-    "lock-screen",
     "firefox.desktop",
+    "lock-screen",
   ]);
   assert.deepEqual(calls, [["ашкуащч"], ["firefox"]]);
 });
@@ -165,4 +166,44 @@ await test("index skips irrelevant maps without losing conversions", () => {
   assert.ok(convertedQueries(["ашкуащч"], index).some((query) => query[0] === "firefox"));
   assert.ok(index.byCharacter.has("ш"));
   assert.equal(index.byCharacter.has("🦊"), false);
+});
+
+await test("all generated layouts have exactly one code point per position", () => {
+  for (const [id, text] of Object.entries(encodedLayouts)) {
+    assert.equal(Array.from(text).length, positions.length, id);
+    const decoded = decodeLayouts([id], encodedLayouts, positions);
+    const layout = decoded[id];
+    assert.ok(layout !== undefined);
+    assert.equal(positions.map((position) => layout[position] ?? "\0").join(""), text, id);
+  }
+});
+
+await test("missing keys and supplementary Unicode retain physical positions", () => {
+  assert.deepEqual(decodeLayouts(["test"], { test: "a\0🦊b" }, ["x", "y", "z", "w"]), {
+    test: { w: "b", x: "a", z: "🦊" },
+  });
+  assert.throws(() => decodeLayouts(["test"], { test: "a\\0b" }, ["x", "y", "z"]));
+});
+
+await test("one converted result is visible without losing native ordering", () => {
+  const native = ["a.desktop", "b.desktop", "c.desktop", "d.desktop", "e.desktop", "f.desktop"];
+  const merged = mergeResults(native, ["firefox.desktop", "a.desktop", "power-off", "extra.desktop"]);
+  assert.equal(merged[0], "a.desktop");
+  assert.equal(merged[1], "firefox.desktop");
+  assert.deepEqual(merged.filter((id) => native.includes(id)), native);
+  assert.equal(merged.includes("power-off"), false);
+  assert.deepEqual(mergeResults(native, []), native);
+});
+
+await test("disabled wrapper can be re-enabled without retaining old results", async () => {
+  let active = true;
+  const native: SearchMethod<object, typeof token> = (terms) =>
+    Promise.resolve(terms[0] === "firefox" ? ["firefox.desktop"] : []);
+  const wrapped = createSearchWrapper(native, () => buildMappings(["ru", "us"], layouts),
+    () => active, () => true, unexpectedError);
+  assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), ["firefox.desktop"]);
+  active = false;
+  assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), []);
+  active = true;
+  assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), ["firefox.desktop"]);
 });

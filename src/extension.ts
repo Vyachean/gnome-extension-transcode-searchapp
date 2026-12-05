@@ -4,6 +4,7 @@ import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
 import { encodedLayouts, positions } from "./layouts.generated.js";
 import {
   type MappingIndex,
+  type NativeSearchMethod,
   type SearchMethod,
   buildMappings,
   createSearchWrapper,
@@ -18,7 +19,7 @@ interface SearchState {
 }
 
 interface Patch {
-  original: Method;
+  original: NativeSearchMethod<AppSearchProvider, Gio.Cancellable>;
   wrapper: Method;
   state: SearchState;
   settings: Gio.Settings;
@@ -37,7 +38,7 @@ export default class TranscodeAppSearchExtension extends Extension {
       // Upstream declarations currently use Promise<any[]>; narrow at the boundary.
       // The method must remain unbound: the wrapper forwards the actual provider instance.
       // oxlint-disable-next-line typescript/unbound-method
-      original: Method = provider.getInitialResultSet,
+      original: NativeSearchMethod<AppSearchProvider, Gio.Cancellable> = provider.getInitialResultSet,
       settings = new Gio.Settings({ schema_id: "org.gnome.desktop.input-sources" }),
       state: SearchState = { active: true, maps: buildMappings([], {}) },
       refresh = (): void => {

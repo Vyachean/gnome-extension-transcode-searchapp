@@ -9,10 +9,10 @@ Typing `ашкуащч` on a Russian keyboard finds Firefox. Normal application 
 - Automatically uses the configured XKB input sources in GNOME Settings, plus US English as a fallback.
 - Supports standard layouts and variants available in the XKB database used to build the extension.
 - No extra runtime dependencies, background service, or extension-specific preferences.
-- Native GNOME search, including parental-control filtering and usage ranking.
+- Native GNOME search, including parental-control filtering and usage ranking; the first native result is kept, and a distinct converted match gets the second slot.
 - Duplicate queries and application results are removed.
 
-The converter uses physical keyboard positions at the base and Shift levels. Custom layouts missing from the bundled XKB data, input methods (IBus), compose/dead-key sequences and higher modifier levels are not supported. This is keyboard-layout conversion, not transliteration.
+The converter uses physical keyboard positions at the base and Shift states. The database uses the default pc105 model and no XKB options. Custom layouts missing from the bundled XKB data, input methods (IBus), compose/dead-key sequences and higher modifier levels are not supported. This is keyboard-layout conversion, not transliteration.
 
 ## Compatibility
 
@@ -31,10 +31,11 @@ Log out and back in, then enable `transcode-appsearch@vyachean.github.io` via Ex
 
 ## Build and validate
 
-Requires Node.js 24, npm, Python 3, libxkbcommon and the XKB layout database. The CI environment is Ubuntu 26.04 (`libxkbcommon0` and `xkb-data`).
+Requires Node.js 24, npm, Python 3, libxkbcommon and the XKB layout database. CI uses pinned upstream XKB sources, GJS and Python tooling on Ubuntu 26.04. Local builds may use the system XKB packages.
 
 ```sh
 npm ci
+python3 -m pip install -r requirements-dev.txt
 bash scripts/package.sh
 ```
 

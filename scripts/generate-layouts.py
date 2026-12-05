@@ -1,13 +1,19 @@
-"""Generate physical key-position maps from the build host's XKB database."""
+"""Generate and verify compact physical key maps using libxkbcommon."""
+
 import ctypes as c
 import json
-from pathlib import Path
+import os
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any, cast
 
 ROOT = Path(__file__).resolve().parents[1]
-XKB = c.CDLL("libxkbcommon.so.0")
+XKB = c.CDLL(os.environ.get("TRANSCODE_XKB_LIBRARY", "libxkbcommon.so.0"))
 POSITION = re.compile(r"(?:A[EDCB][0-9]{2}|TLDE|BKSL|LSGT)\Z")
+MISSING = "\0"
+type Layout = dict[str, str]
 
 
 class RuleNames(c.Structure):
@@ -15,8 +21,9 @@ class RuleNames(c.Structure):
                 ("rules", "model", "layout", "variant", "options")]
 
 
-def api(name, args, result):
-    fn = getattr(XKB, name)
+# ctypes is a dynamic FFI; its signatures and return values are checked here.
+def api(name: str, args: list[type[Any]], result: type[Any] | None) -> c._CFuncPtr:
+    fn = cast(c._CFuncPtr, getattr(XKB, name))
     fn.argtypes = args
     fn.restype = result
     return fn
@@ -32,14 +39,18 @@ keymap_unref = api("xkb_keymap_unref", [ptr], None)
 min_code = api("xkb_keymap_min_keycode", [ptr], uint)
 max_code = api("xkb_keymap_max_keycode", [ptr], uint)
 key_name = api("xkb_keymap_key_get_name", [ptr, uint], c.c_char_p)
-key_syms = api("xkb_keymap_key_get_syms_by_level",
-               [ptr, uint, uint, uint, c.POINTER(c.POINTER(uint))], c.c_int)
+state_new = api("xkb_state_new", [ptr], ptr)
+state_unref = api("xkb_state_unref", [ptr], None)
+mod_index = api("xkb_keymap_mod_get_index", [ptr, c.c_char_p], uint)
+state_update = api("xkb_state_update_mask", [ptr, uint, uint, uint, uint, uint, uint], uint)
+state_symbol = api("xkb_state_key_get_one_sym", [ptr, uint], uint)
 to_unicode = api("xkb_keysym_to_utf32", [uint], uint)
 
 
-def layout_pairs():
-    registry = Path("/usr/share/X11/xkb/rules/evdev.xml")
-    if not registry.exists():
+def layout_pairs() -> Iterator[tuple[str, str]]:
+    root = os.environ.get("XKB_CONFIG_ROOT")
+    registry = Path(root) / "rules/evdev.xml" if root else Path("/usr/share/X11/xkb/rules/evdev.xml")
+    if not registry.exists() and root is None:
         registry = Path("/usr/share/xkeyboard-config-2/rules/evdev.xml")
     tree = ET.parse(registry)
     for layout in tree.findall("./layoutList/layout"):
@@ -52,39 +63,65 @@ def layout_pairs():
                 yield name, variant.text
 
 
-def extract(context, layout, variant):
+def extract(context: int, layout: str, variant: str) -> Layout | None:
     rules = RuleNames(b"evdev", b"pc105", layout.encode(), variant.encode(), b"")
-    keymap = keymap_new(context, c.byref(rules), 0)
-    if not keymap:
+    keymap = cast(int | None, keymap_new(context, c.byref(rules), 0))
+    if keymap is None:
         return None
     try:
-        positions = {}
-        for code in range(min_code(keymap), max_code(keymap) + 1):
-            raw_name = key_name(keymap, code)
-            if not raw_name:
-                continue
-            name = raw_name.decode("ascii")
-            if not POSITION.fullmatch(name):
-                continue
-            for level in (0, 1):
-                symbols = c.POINTER(uint)()
-                count = key_syms(keymap, code, 0, level, c.byref(symbols))
-                if count != 1:
-                    continue
-                value = to_unicode(symbols[0])
-                if value and chr(value).isprintable():
-                    positions[f"{name}:{level}"] = chr(value)
-        return positions
+        state = cast(int | None, state_new(keymap))
+        if state is None:
+            raise RuntimeError("Could not create XKB state")
+        try:
+            shift = int(mod_index(keymap, b"Shift"))
+            if not 0 <= shift < 32:
+                raise RuntimeError("XKB Shift modifier unavailable")
+            positions: Layout = {}
+            for level, mask in enumerate((0, 1 << shift)):
+                state_update(state, mask, 0, 0, 0, 0, 0)
+                for code in range(int(min_code(keymap)), int(max_code(keymap)) + 1):
+                    raw_name = cast(bytes | None, key_name(keymap, code))
+                    if not raw_name:
+                        continue
+                    name = raw_name.decode("ascii")
+                    if not POSITION.fullmatch(name):
+                        continue
+                    value = int(to_unicode(int(state_symbol(state, code))))
+                    if value and chr(value).isprintable():
+                        positions[f"{name}:{level}"] = chr(value)
+            return positions
+        finally:
+            state_unref(state)
     finally:
         keymap_unref(keymap)
 
 
-def main():
-    context = context_new(0)
-    if not context:
+def encode(layouts: dict[str, Layout]) -> tuple[list[str], dict[str, str]]:
+    positions = sorted({position for layout in layouts.values() for position in layout})
+    compact = {
+        name: "".join(layout.get(position, MISSING) for position in positions)
+        for name, layout in layouts.items()
+    }
+    for name, text in compact.items():
+        if len(text) != len(positions):
+            raise ValueError(f"Wrong encoded length: {name}")
+        decoded = {
+            position: char
+            for position, char in zip(positions, text, strict=True)
+            if char != MISSING
+        }
+        if decoded != layouts[name]:
+            raise ValueError(f"Round-trip mismatch: {name}")
+    return positions, compact
+
+
+def main() -> None:
+    # NO_DEFAULT_INCLUDES is not used: XKB_CONFIG_ROOT controls the installed rules.
+    context = cast(int | None, context_new(0))
+    if context is None:
         raise RuntimeError("Could not initialize libxkbcommon")
-    layouts = {}
-    failed = []
+    layouts: dict[str, Layout] = {}
+    failed: list[str] = []
     try:
         set_log_level(context, 10)
         for layout, variant in layout_pairs():
@@ -99,19 +136,20 @@ def main():
     required = ("us", "ru", "ua", "ru+phonetic", "de", "fr", "ge")
     if any(identifier not in layouts for identifier in required):
         raise RuntimeError("Required XKB layouts are missing")
-    generated = ROOT / "src/layouts.generated.ts"
-    positions = sorted({position for layout in layouts.values() for position in layout})
-    compact = {name: "".join(layout.get(position, "\\0") for position in positions)
-               for name, layout in layouts.items()}
+    unexpected = set(failed) - {"custom"}
+    if unexpected:
+        raise RuntimeError(f"Unexpected failed layouts: {sorted(unexpected)}")
+    positions_list, compact = encode(layouts)
     encoded = json.dumps(compact, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+    generated = ROOT / "src/layouts.generated.ts"
     generated.write_text(
         "// Generated by scripts/generate-layouts.py; do not edit.\n"
         'import type { EncodedLayouts } from "./search.js";\n'
-        f"export const positions: readonly string[] = {json.dumps(positions)};\n"
+        f"export const positions: readonly string[] = {json.dumps(positions_list)};\n"
         f"export const encodedLayouts: EncodedLayouts = {encoded};\n",
         encoding="utf-8",
     )
-    print(f"Generated {len(layouts)} layouts; skipped {len(failed)}: {', '.join(failed)}")
+    print(f"Generated and round-trip verified {len(layouts)} layouts; skipped: {failed}")
 
 
 if __name__ == "__main__":

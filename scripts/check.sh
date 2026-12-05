@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+python3 -m ruff check scripts
+python3 -m ruff format --check scripts
+python3 -m mypy --strict scripts/generate-layouts.py
 npm run generate
 npm run typecheck
 npm run lint
 npm run format:check
 npm run build
 npm test
+if command -v gjs >/dev/null; then
+  gjs -m build/tests/gjs-smoke.js
+elif [[ "${CI:-}" == true ]]; then
+  echo 'GJS is required in CI' >&2; exit 1
+fi
 npm run benchmark
 python3 - <<'PY'
 import json

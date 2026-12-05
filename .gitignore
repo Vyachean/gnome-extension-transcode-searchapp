@@ -5,3 +5,8 @@ gschemas.compiled
 node_modules/
 build/
 src/layouts.generated.ts
+
+.xkb-build/
+.venv/
+.mypy_cache/
+.ruff_cache/
