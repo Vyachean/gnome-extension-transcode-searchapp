@@ -29,15 +29,11 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build bison flex pkg-config xsltproc gettext libxml2-utils gjs python3-venv
+          sudo apt-get install -y gjs python3-venv
           python3 -m venv .venv
           .venv/bin/pip install -r requirements-dev.txt
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
           npm ci --ignore-scripts
-      - name: Build pinned XKB
-        run: |
-          bash scripts/build-xkb.sh
-          cat .xkb-build/env >> "$GITHUB_ENV"
       - name: Audit npm dependencies
         run: npm audit --audit-level=high
       - name: Validate and package

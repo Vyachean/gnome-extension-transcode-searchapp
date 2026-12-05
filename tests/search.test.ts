@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { encodedLayouts, positions } from "../src/layouts.generated.js";
 import { buildMappings, convertedQueries, decodeLayouts, selectLayouts } from "../src/layouts.js";
-import { type SearchMethod, type SearchState, MAX_EXTRA_SEARCHES, createSearchWrapper, installSearchOverride } from "../src/search.js";
+import {
+  type SearchMethod,
+  type SearchState,
+  MAX_EXTRA_SEARCHES,
+  createSearchWrapper,
+  installSearchOverride,
+} from "../src/search.js";
 
 const layouts = decodeLayouts(
   ["us", "ru", "ua", "ru+phonetic", "de", "fr", "ge"],
@@ -68,7 +74,12 @@ await test("normal application results do not invoke extra searches", async () =
     calls += 1;
     return Promise.resolve(["native.desktop", "lock-screen"]);
   };
-  const wrapped = createSearchWrapper(native, { maps: buildMappings(["ru", "us"], layouts) }, () => true, unexpectedError);
+  const wrapped = createSearchWrapper(
+    native,
+    { maps: buildMappings(["ru", "us"], layouts) },
+    () => true,
+    unexpectedError,
+  );
   assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), ["native.desktop", "lock-screen"]);
   assert.equal(calls, 1);
 });
@@ -78,9 +89,18 @@ await test("fallback preserves native actions and ignores converted actions", as
   const native: SearchMethod<object, typeof token> = (terms, cancellation) => {
     assert.equal(cancellation, token);
     calls.push(terms);
-    return Promise.resolve(terms[0] === "ашкуащч" ? ["lock-screen"] : ["firefox.desktop", "firefox.desktop", "power-off"]);
+    return Promise.resolve(
+      terms[0] === "ашкуащч"
+        ? ["lock-screen"]
+        : ["firefox.desktop", "firefox.desktop", "power-off"],
+    );
   };
-  const wrapped = createSearchWrapper(native, { maps: buildMappings(["ru", "us"], layouts) }, () => true, unexpectedError);
+  const wrapped = createSearchWrapper(
+    native,
+    { maps: buildMappings(["ru", "us"], layouts) },
+    () => true,
+    unexpectedError,
+  );
   assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), ["lock-screen", "firefox.desktop"]);
   assert.deepEqual(calls, [["ашкуащч"], ["firefox"]]);
 });
@@ -91,37 +111,62 @@ await test("disabled, deferred and cancelled searches delegate to GNOME", async 
     calls += 1;
     return Promise.resolve([]);
   };
-  await Promise.all([[false, true, false], [true, false, false], [true, true, true]].map(async ([active, ready, cancelled]) => {
-    const wrapped = createSearchWrapper(native, { maps: active === true ? buildMappings(["ru", "us"], layouts) : null }, () => ready === true, unexpectedError);
-    assert.deepEqual(await wrapped.call({}, ["ашкуащч"], { is_cancelled: () => cancelled === true }), []);
-  }));
+  await Promise.all(
+    [
+      [false, true, false],
+      [true, false, false],
+      [true, true, true],
+    ].map(async ([active, ready, cancelled]) => {
+      const wrapped = createSearchWrapper(
+        native,
+        { maps: active === true ? buildMappings(["ru", "us"], layouts) : null },
+        () => ready === true,
+        unexpectedError,
+      );
+      assert.deepEqual(
+        await wrapped.call({}, ["ашкуащч"], { is_cancelled: () => cancelled === true }),
+        [],
+      );
+    }),
+  );
   assert.equal(calls, 3);
 });
 
 await test("disable or layout refresh during fallback discards obsolete results", async () => {
-  await Promise.all([null, []].map(async (replacement) => {
-    const state: SearchState = { maps: buildMappings(["ru", "us"], layouts) };
-    const native: SearchMethod<object, typeof token> = (terms) => {
-      if (terms[0] === "firefox") {
-        state.maps = replacement;
-        return Promise.resolve(["firefox.desktop"]);
-      }
-      return Promise.resolve([]);
-    };
-    const wrapped = createSearchWrapper(native, state, () => true, unexpectedError);
-    assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), []);
-  }));
+  await Promise.all(
+    [null, []].map(async (replacement) => {
+      const state: SearchState = { maps: buildMappings(["ru", "us"], layouts) };
+      const native: SearchMethod<object, typeof token> = (terms) => {
+        if (terms[0] === "firefox") {
+          state.maps = replacement;
+          return Promise.resolve(["firefox.desktop"]);
+        }
+        return Promise.resolve([]);
+      };
+      const wrapped = createSearchWrapper(native, state, () => true, unexpectedError);
+      assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), []);
+    }),
+  );
 });
 
 await test("additional errors do not hide native actions", async () => {
-  const errors: unknown[] = [], failure = new Error("extra failed");
-  const native: SearchMethod<object, typeof token> = (terms) => terms[0] === "firefox" ? Promise.reject(failure) : Promise.resolve(["lock-screen"]);
-  const wrapped = createSearchWrapper(native, { maps: buildMappings(["ru", "us"], layouts) }, () => true, (error) => { errors.push(error); });
+  const errors: unknown[] = [],
+    failure = new Error("extra failed");
+  const native: SearchMethod<object, typeof token> = (terms) =>
+    terms[0] === "firefox" ? Promise.reject(failure) : Promise.resolve(["lock-screen"]);
+  const wrapped = createSearchWrapper(
+    native,
+    { maps: buildMappings(["ru", "us"], layouts) },
+    () => true,
+    (error) => {
+      errors.push(error);
+    },
+  );
   assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), ["lock-screen"]);
   assert.deepEqual(errors, [failure]);
 });
 
-await test("fallback is bounded and stops at the first application", async () => {
+await test("fallback is bounded when nothing matches", async () => {
   const maps = ["a", "b", "c", "d", "e"].map((char) => new Map([["x", char]]));
   const calls: string[][] = [];
   const native: SearchMethod<object, typeof token> = (terms) => {
@@ -176,4 +221,35 @@ await test("override restores the original only while it owns the method", () =>
 await test("US target is tried first and unsupported queries yield no candidates", () => {
   assert.equal(queries(["ашкуащч"], ["ru", "de", "us"])[0]?.[0], "firefox");
   assert.deepEqual(queries(["🦊"], ["ru", "us"]), []);
+});
+
+await test("successful fallback stops before later candidates", async () => {
+  const maps = ["a", "b", "c"].map((char) => new Map([["x", char]]));
+  const calls: string[][] = [];
+  const native: SearchMethod<object, typeof token> = (terms) => {
+    calls.push(terms);
+    return Promise.resolve(terms[0] === "a" ? ["app.desktop"] : []);
+  };
+  const wrapped = createSearchWrapper(native, { maps }, () => true, unexpectedError);
+  assert.deepEqual(await wrapped.call({}, ["x"], token), ["app.desktop"]);
+  assert.deepEqual(calls, [["x"], ["a"]]);
+});
+
+await test("cancellation during fallback discards the converted match", async () => {
+  let cancelled = false;
+  const cancellation = { is_cancelled: () => cancelled };
+  const native: SearchMethod<object, typeof cancellation> = (terms) => {
+    if (terms[0] === "firefox") {
+      cancelled = true;
+      return Promise.resolve(["firefox.desktop"]);
+    }
+    return Promise.resolve([]);
+  };
+  const wrapped = createSearchWrapper(
+    native,
+    { maps: buildMappings(["ru", "us"], layouts) },
+    () => true,
+    unexpectedError,
+  );
+  assert.deepEqual(await wrapped.call({}, ["ашкуащч"], cancellation), []);
 });

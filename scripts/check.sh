@@ -4,7 +4,6 @@ cd "$(dirname "$0")/.."
 python3 -m ruff check scripts
 python3 -m ruff format --check scripts
 python3 -m mypy --strict scripts/generate-layouts.py
-npm run generate
 npm run typecheck
 npm run lint
 npm run format:check

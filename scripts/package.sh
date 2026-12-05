@@ -6,7 +6,6 @@ mkdir -p dist
 python3 - <<'PY'
 from pathlib import Path
 from io import BytesIO
-import os
 import stat
 import zipfile
 
@@ -20,7 +19,7 @@ files = {
     "layouts.generated.js": root / "build/src/layouts.generated.js",
     "metadata.json": root / "src/metadata.json",
     "LICENSE": root / "LICENSE",
-    "XKB-COPYRIGHT": Path(os.environ.get("TRANSCODE_XKB_LICENSE", "/usr/share/doc/xkb-data/copyright")),
+    "XKB-COPYRIGHT": root / "XKB-COPYRIGHT",
 }
 def bundle_bytes():
     output = BytesIO()

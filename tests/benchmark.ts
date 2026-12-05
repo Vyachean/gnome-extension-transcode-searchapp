@@ -24,12 +24,14 @@ for (const ids of groups) {
     const input = inputs[iteration % inputs.length] ?? "";
     candidates += [...convertedQueries([input], maps)].length;
   }
-  console.log(JSON.stringify({
-    approximateHeapDeltaBytes: heapDelta,
-    initializationMs,
-    layouts: ids.length,
-    maps: maps.length,
-    meanCandidates: candidates / iterations,
-    meanConversionMs: (performance.now() - queryStart) / iterations,
-  }));
+  console.log(
+    JSON.stringify({
+      approximateHeapDeltaBytes: heapDelta,
+      initializationMs,
+      layouts: ids.length,
+      maps: maps.length,
+      meanCandidates: candidates / iterations,
+      meanConversionMs: (performance.now() - queryStart) / iterations,
+    }),
+  );
 }

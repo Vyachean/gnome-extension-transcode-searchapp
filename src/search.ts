@@ -37,13 +37,17 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
     terms: string[],
     cancellable: Token,
   ): Promise<string[]> {
-    if (state.maps === null || !isReady(this)) {
+    const { maps } = state;
+    if (maps === null || !isReady(this)) {
       // GNOME re-enters the provider after parental controls initialize.
       return resultIds(await original.call(this, terms, cancellable));
     }
     const native = resultIds(await original.call(this, terms, cancellable));
-    const maps = state.maps;
-    if (maps === null || cancellable.is_cancelled() || native.some((id) => id.endsWith(".desktop"))) {
+    if (
+      state.maps !== maps ||
+      cancellable.is_cancelled() ||
+      native.some((id) => id.endsWith(".desktop"))
+    ) {
       return native;
     }
 

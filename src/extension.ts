@@ -3,7 +3,12 @@ import { AppSearchProvider } from "resource:///org/gnome/shell/ui/appDisplay.js"
 import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
 import { encodedLayouts, positions } from "./layouts.generated.js";
 import { buildMappings, decodeLayouts, selectLayouts } from "./layouts.js";
-import { type NativeSearchMethod, type SearchState, createSearchWrapper, installSearchOverride } from "./search.js";
+import {
+  type NativeSearchMethod,
+  type SearchState,
+  createSearchWrapper,
+  installSearchOverride,
+} from "./search.js";
 
 type NativeMethod = NativeSearchMethod<AppSearchProvider, Gio.Cancellable>;
 
@@ -44,7 +49,9 @@ export default class LayoutAwareAppSearchExtension extends Extension {
       // GNOME 51 defers the native search until the parental controls manager is ready.
       // oxlint-disable-next-line eslint/no-underscore-dangle
       (instance) => instance._parentalControlsManager.initialized,
-      (error) => { logger.warn("Converted application search failed", error); },
+      (error) => {
+        logger.warn("Converted application search failed", error);
+      },
     );
     const restore = installSearchOverride(provider, original, wrapper);
     this.patch = { restore, settings, signal, state };
