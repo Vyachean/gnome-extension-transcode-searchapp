@@ -28,16 +28,6 @@ jobs:
           .venv/bin/pip install -r requirements-dev.txt
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
           npm ci --ignore-scripts
-      - name: Prepare sources and lint formatting
-        run: |
-          python3 -m ruff check --fix scripts || true
-          python3 -m ruff format scripts
-          npm run format:write
-          for file in scripts/generate-layouts.py src/extension.ts src/search.ts tests/search.test.ts tests/gjs-smoke.ts; do
-            echo "SOURCE_START:$file"
-            cat "$file"
-            echo "SOURCE_END:$file"
-          done
       - name: Build pinned XKB
         run: |
           bash scripts/build-xkb.sh

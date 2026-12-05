@@ -12,6 +12,8 @@ import {
   installSearchOverride,
 } from "./search.js";
 
+type NativeMethod = NativeSearchMethod<AppSearchProvider, Gio.Cancellable>;
+
 interface SearchState {
   active: boolean;
   maps: MappingIndex;
@@ -36,8 +38,7 @@ export default class TranscodeAppSearchExtension extends Extension {
       // Upstream declarations currently use Promise<any[]>; narrow at the boundary.
       // The method must remain unbound: the wrapper forwards the actual provider instance.
       // oxlint-disable-next-line typescript/unbound-method
-      original: NativeSearchMethod<AppSearchProvider, Gio.Cancellable> =
-        provider.getInitialResultSet,
+      original: NativeMethod = provider.getInitialResultSet,
       settings = new Gio.Settings({ schema_id: "org.gnome.desktop.input-sources" }),
       logger = this.getLogger(),
       state: SearchState = { active: true, maps: buildMappings([], {}) },

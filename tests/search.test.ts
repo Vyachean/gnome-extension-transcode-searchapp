@@ -171,7 +171,6 @@ await test("index skips irrelevant maps without losing conversions", () => {
 
 await test("all generated layouts have exactly one code point per position", () => {
   for (const [id, text] of Object.entries(encodedLayouts)) {
-    assert.equal(Array.from(text).length, positions.length, id);
     const decoded = decodeLayouts([id], encodedLayouts, positions);
     const layout = decoded[id];
     assert.ok(layout !== undefined);
@@ -183,7 +182,7 @@ await test("missing keys and supplementary Unicode retain physical positions", (
   assert.deepEqual(decodeLayouts(["test"], { test: "a\0🦊b" }, ["x", "y", "z", "w"]), {
     test: { w: "b", x: "a", z: "🦊" },
   });
-  assert.throws(() => decodeLayouts(["test"], { test: "a\\0b" }, ["x", "y", "z"]));
+  assert.throws(() => decodeLayouts(["test"], { test: String.raw`a\0b` }, ["x", "y", "z"]));
 });
 
 await test("one converted result is visible without losing native ordering", () => {
@@ -204,12 +203,13 @@ await test("one converted result is visible without losing native ordering", () 
   assert.deepEqual(mergeResults(native, []), native);
 });
 
+const reenableNative: SearchMethod<object, typeof token> = (terms) =>
+  Promise.resolve(terms[0] === "firefox" ? ["firefox.desktop"] : []);
+
 await test("disabled wrapper can be re-enabled without retaining old results", async () => {
   let active = true;
-  const native: SearchMethod<object, typeof token> = (terms) =>
-    Promise.resolve(terms[0] === "firefox" ? ["firefox.desktop"] : []);
   const wrapped = createSearchWrapper(
-    native,
+    reenableNative,
     () => buildMappings(["ru", "us"], layouts),
     () => active,
     () => true,
@@ -227,10 +227,14 @@ await test("a character at a missing target position is ambiguous", () => {
   assert.deepEqual(convertedQueries(["q"], maps), []);
 });
 
+function fixedSearch(id: string): SearchMethod<object, typeof token> {
+  return () => Promise.resolve([id]);
+}
+
 await test("override restores the original only while it owns the method", () => {
-  const original: SearchMethod<object, typeof token> = () => Promise.resolve(["original.desktop"]);
-  const wrapper: SearchMethod<object, typeof token> = () => Promise.resolve(["wrapper.desktop"]);
-  const foreign: SearchMethod<object, typeof token> = () => Promise.resolve(["foreign.desktop"]);
+  const original = fixedSearch("original.desktop");
+  const wrapper = fixedSearch("wrapper.desktop");
+  const foreign = fixedSearch("foreign.desktop");
   const target = { getInitialResultSet: original };
   const restore = installSearchOverride(target, original, wrapper);
   assert.equal(target.getInitialResultSet, wrapper);

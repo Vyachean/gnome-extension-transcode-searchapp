@@ -59,7 +59,9 @@ def config_root() -> Path:
     if configured:
         return Path(configured)
     legacy = Path("/usr/share/X11/xkb")
-    return legacy if (legacy / "rules/evdev.xml").exists() else Path("/usr/share/xkeyboard-config-2")
+    return (
+        legacy if (legacy / "rules/evdev.xml").exists() else Path("/usr/share/xkeyboard-config-2")
+    )
 
 
 def layout_pairs(root: Path) -> Iterator[tuple[str, str]]:
