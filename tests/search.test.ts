@@ -8,6 +8,7 @@ function queries(terms: string[], ids: string[]): string[][] {
 }
 
 const token = { is_cancelled: () => false };
+const unexpectedError = (error: unknown): never => { throw error; };
 
 test("configured XKB variants and US fallback are selected once", () => {
   assert.deepEqual(selectLayouts([["xkb", "ru+phonetic"], ["ibus", "mozc"], ["xkb", "ru+phonetic"], ["xkb", "invalid"]], layouts),
@@ -52,7 +53,7 @@ test("native search order, system actions and filtering are preserved", async ()
       : ["native.desktop", "firefox.desktop", "power-off"]);
   };
   const wrapped = createSearchWrapper(native, () => buildMappings(["ru", "us"], layouts),
-    () => true, () => true, assert.fail);
+    () => true, () => true, unexpectedError);
   assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token),
     ["native.desktop", "lock-screen", "firefox.desktop"]);
   assert.deepEqual(calls, [["ашкуащч"], ["firefox"]]);
@@ -66,7 +67,7 @@ test("disabled, deferred and cancelled searches delegate to GNOME", async () => 
   };
   for (const [active, ready, cancelled] of [[false, true, false], [true, false, false], [true, true, true]]) {
     const wrapped = createSearchWrapper(native, () => buildMappings(["ru", "us"], layouts),
-      () => active === true, () => ready === true, assert.fail);
+      () => active === true, () => ready === true, unexpectedError);
     assert.deepEqual(await wrapped.call({}, ["ашкуащч"], { is_cancelled: () => cancelled === true }),
       ["native.desktop"]);
   }
@@ -83,7 +84,7 @@ test("disable during converted search discards extra results", async () => {
     return Promise.resolve(["native.desktop"]);
   };
   const wrapped = createSearchWrapper(native, () => buildMappings(["ru", "us"], layouts),
-    () => active, () => true, assert.fail);
+    () => active, () => true, unexpectedError);
   assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), ["native.desktop"]);
 });
 
