@@ -53,7 +53,12 @@ export function convertedQueries(terms: readonly string[], maps: readonly Charac
   const seen = new Set([terms.join(" ").toLowerCase()]);
   const queries: string[][] = [];
   for (const map of maps) {
-    const converted = terms.map(term => [...term].map(char => map.get(char) ?? char).join(""));
+    const converted = terms.map(term => {
+      let result = "";
+      // XKB maps individual Unicode code points, not grapheme clusters.
+      for (const char of term) result += map.get(char) ?? char;
+      return result;
+    });
     const key = converted.join(" ").toLowerCase();
     if (key.trim().length === 0 || seen.has(key)) continue;
     seen.add(key);
@@ -91,6 +96,8 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
       let extra: unknown[];
       try {
         // Use GNOME's filtering, parental controls and usage ranking.
+        // Sequential calls keep cancellation responsive and avoid concurrent native searches.
+        // oxlint-disable-next-line eslint/no-await-in-loop
         extra = await original.call(this, query, cancellable);
       } catch (error) {
         if (stopped()) return native;

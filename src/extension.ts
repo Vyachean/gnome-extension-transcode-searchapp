@@ -26,6 +26,8 @@ export default class TranscodeAppSearchExtension extends Extension {
 
     const provider = AppSearchProvider.prototype;
     // Upstream declarations currently use Promise<any[]>; narrow at the boundary.
+    // The method must remain unbound: the wrapper forwards the actual provider instance.
+    // oxlint-disable-next-line typescript/unbound-method
     const original: Method = provider.getInitialResultSet;
     const settings = new Gio.Settings({ schema_id: "org.gnome.desktop.input-sources" });
     const state: SearchState = { active: true, maps: [] };
@@ -40,6 +42,8 @@ export default class TranscodeAppSearchExtension extends Extension {
       original,
       () => state.maps,
       () => state.active,
+      // GNOME exposes this readiness flag on the provider's internal manager.
+      // oxlint-disable-next-line eslint/no-underscore-dangle
       instance => instance._parentalControlsManager.initialized,
       error => logger.warn("Converted application search failed", error),
     );
