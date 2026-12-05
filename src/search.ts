@@ -79,6 +79,7 @@ export function buildMappings(ids: readonly string[], layouts: Layouts): Mapping
       for (const [position, from] of Object.entries(source)) {
         const to = target[position];
         if (to === undefined) {
+          ambiguous.add(from);
           continue;
         }
         const previous = map.get(from);

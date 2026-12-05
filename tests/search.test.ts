@@ -207,3 +207,8 @@ await test("disabled wrapper can be re-enabled without retaining old results", a
   active = true;
   assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), ["firefox.desktop"]);
 });
+
+await test("a character at a missing target position is ambiguous", () => {
+  const maps = buildMappings(["a", "b"], { a: { x: "q", y: "q" }, b: { x: "a" } });
+  assert.deepEqual(convertedQueries(["q"], maps), []);
+});

@@ -9,13 +9,11 @@ permissions:
   contents: read
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -23,21 +21,52 @@ jobs:
         run: |
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           git merge-base --is-ancestor "$GITHUB_SHA" origin/master
+          [[ "$GITHUB_REF_NAME" == "v$(node -p "require('./package.json').version")" ]]
       - name: Set up Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libxkbcommon0 xkb-data
+          sudo apt-get install -y meson ninja-build bison flex pkg-config xsltproc gettext libxml2-utils gjs python3-venv
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements-dev.txt
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
           npm ci --ignore-scripts
-      - name: Test and build
+      - name: Build pinned XKB
+        run: |
+          bash scripts/build-xkb.sh
+          cat .xkb-build/env >> "$GITHUB_ENV"
+      - name: Audit npm dependencies
+        run: npm audit --audit-level=high
+      - name: Validate and package
         run: bash scripts/package.sh
-      - name: Prepare draft GitHub release
+      - name: Hash release bundle
+        run: |
+          cd dist
+          sha256sum transcode-appsearch.shell-extension.zip > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-bundle
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-bundle
+          path: dist
+      - name: Verify and prepare draft GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            --verify-tag --draft --generate-notes \
-            dist/transcode-appsearch.shell-extension.zip
+          (cd dist && sha256sum -c SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes \
+            dist/transcode-appsearch.shell-extension.zip dist/SHA256SUMS
