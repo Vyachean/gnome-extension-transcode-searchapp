@@ -15,6 +15,8 @@ archive = root / "dist/transcode-appsearch.shell-extension.zip"
 files = {
     "extension.js": root / "build/src/extension.js",
     "search.js": root / "build/src/search.js",
+    "layouts.js": root / "build/src/layouts.js",
+    "AUTHORS.md": root / "AUTHORS.md",
     "layouts.generated.js": root / "build/src/layouts.generated.js",
     "metadata.json": root / "src/metadata.json",
     "LICENSE": root / "LICENSE",

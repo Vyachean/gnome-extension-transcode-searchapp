@@ -1,10 +1,10 @@
 {
   "description": "Search GNOME applications across configured keyboard layouts without switching input sources.",
-  "name": "Transcode App Search",
+  "name": "Layout-aware App Search",
   "shell-version": [
     "51"
   ],
   "url": "https://github.com/Vyachean/gnome-extension-transcode-searchapp",
   "uuid": "transcode-appsearch@vyachean.github.io",
-  "version": 5
+  "version-name": "0.1.0"
 }
