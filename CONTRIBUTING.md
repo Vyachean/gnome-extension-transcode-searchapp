@@ -13,3 +13,5 @@ Test in an actual GNOME session before releasing:
 - Measure latency with and without the extension, especially with multiple configured input sources.
 
 Use GitHub Releases only. After runtime verification, merge the tested changes and push a version tag (for example, `v0.1.0`). CI creates a draft GitHub release; review and publish it manually.
+
+Lint policy: all six stable categories are errors. Explicit exceptions permit standard language constructs (async/await, optional chaining, null/undefined, continue, ternaries), avoid conflicting declaration/sorting conventions, allow idiomatic function signatures, and preserve interoperability with mutable GNOME types. Tests may use literal numbers and report benchmark results. No unsafe-type or promise-safety checks are disabled.

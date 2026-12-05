@@ -7,16 +7,24 @@ export interface MappingIndex {
   readonly byCharacter: ReadonlyMap<string, readonly number[]>;
 }
 
-export function decodeLayouts(ids: readonly string[], encoded: EncodedLayouts, positions: readonly string[]): Layouts {
+export function decodeLayouts(
+  ids: readonly string[],
+  encoded: EncodedLayouts,
+  positions: readonly string[],
+): Layouts {
   const decoded: Record<string, Layout> = {};
   for (const id of ids) {
     const text = encoded[id];
-    if (text === undefined) continue;
+    if (!Object.hasOwn(encoded, id) || text === undefined) {
+      continue;
+    }
     const layout: Record<string, string> = {};
     let index = 0;
     for (const char of text) {
       const position = positions[index];
-      if (position !== undefined && char !== "\0") layout[position] = char;
+      if (position !== undefined && char !== "\0") {
+        layout[position] = char;
+      }
       index += 1;
     }
     decoded[id] = layout;
@@ -28,19 +36,26 @@ function isArray(value: unknown): value is readonly unknown[] {
   return Array.isArray(value);
 }
 
-export function selectLayouts(sources: unknown, layouts: Readonly<Record<string, unknown>>): string[] {
+export function selectLayouts(
+  sources: unknown,
+  layouts: Readonly<Record<string, unknown>>,
+): string[] {
   // US is useful for English application names even on a single-layout system.
   const selected = new Set<string>();
   if (isArray(sources)) {
     for (const entry of sources) {
-      if (!isArray(entry)) continue;
+      if (!isArray(entry)) {
+        continue;
+      }
       const [kind, id] = entry;
       if (kind === "xkb" && typeof id === "string" && Object.hasOwn(layouts, id)) {
         selected.add(id);
       }
     }
   }
-  if (Object.hasOwn(layouts, "us")) selected.add("us");
+  if (Object.hasOwn(layouts, "us")) {
+    selected.add("us");
+  }
   return [...selected];
 }
 
@@ -48,58 +63,83 @@ export function buildMappings(ids: readonly string[], layouts: Layouts): Mapping
   const maps: CharacterMap[] = [];
   for (const sourceId of ids) {
     const source = layouts[sourceId];
-    if (source === undefined) continue;
+    if (source === undefined) {
+      continue;
+    }
     for (const targetId of ids) {
       const target = layouts[targetId];
-      if (target === undefined || sourceId === targetId) continue;
-      const map = new Map<string, string>();
-      const ambiguous = new Set<string>();
+      if (target === undefined || sourceId === targetId) {
+        continue;
+      }
+      const map = new Map<string, string>(),
+        ambiguous = new Set<string>();
       for (const [position, from] of Object.entries(source)) {
         const to = target[position];
-        if (to === undefined) continue;
+        if (to === undefined) {
+          continue;
+        }
         const previous = map.get(from);
-        if (previous !== undefined && previous !== to) ambiguous.add(from);
+        if (previous !== undefined && previous !== to) {
+          ambiguous.add(from);
+        }
         map.set(from, to);
       }
-      for (const char of ambiguous) map.delete(char);
-      for (const [from, to] of map) {
-        if (from === to) map.delete(from);
+      for (const char of ambiguous) {
+        map.delete(char);
       }
-      if (map.size > 0) maps.push(map);
+      for (const [from, to] of map) {
+        if (from === to) {
+          map.delete(from);
+        }
+      }
+      if (map.size > 0) {
+        maps.push(map);
+      }
     }
   }
   const byCharacter = new Map<string, number[]>();
   for (const [index, map] of maps.entries()) {
     for (const char of map.keys()) {
       const candidates = byCharacter.get(char);
-      if (candidates === undefined) byCharacter.set(char, [index]);
-      else candidates.push(index);
+      if (candidates === undefined) {
+        byCharacter.set(char, [index]);
+      } else {
+        candidates.push(index);
+      }
     }
   }
-  return { maps, byCharacter };
+  return { byCharacter, maps };
 }
 
 export function convertedQueries(terms: readonly string[], index: MappingIndex): string[][] {
-  const seen = new Set([terms.join(" ").toLowerCase()]);
-  const queries: string[][] = [];
-  const candidates = new Set<number>();
+  const seen = new Set([terms.join(" ").toLowerCase()]),
+    queries: string[][] = [],
+    candidates = new Set<number>();
   for (const term of terms) {
     for (const char of term) {
-      for (const id of index.byCharacter.get(char) ?? []) candidates.add(id);
+      for (const id of index.byCharacter.get(char) ?? []) {
+        candidates.add(id);
+      }
     }
   }
   // Preserve the original ordering, evaluating only maps that can change the query.
-  for (const id of [...candidates].sort((a, b) => a - b)) {
+  for (const id of [...candidates].toSorted((left, right) => left - right)) {
     const map = index.maps[id];
-    if (map === undefined) continue;
-    const converted = terms.map(term => {
-      let result = "";
-      // XKB maps individual Unicode code points, not grapheme clusters.
-      for (const char of term) result += map.get(char) ?? char;
-      return result;
-    });
-    const key = converted.join(" ").toLowerCase();
-    if (key.trim().length === 0 || seen.has(key)) continue;
+    if (map === undefined) {
+      continue;
+    }
+    const converted = terms.map((term) => {
+        let result = "";
+        // XKB maps individual Unicode code points, not grapheme clusters.
+        for (const char of term) {
+          result += map.get(char) ?? char;
+        }
+        return result;
+      }),
+      key = converted.join(" ").toLowerCase();
+    if (key.trim().length === 0 || seen.has(key)) {
+      continue;
+    }
     seen.add(key);
     queries.push(converted);
   }
@@ -107,11 +147,14 @@ export function convertedQueries(terms: readonly string[], index: MappingIndex):
 }
 
 export interface Cancellation {
-  is_cancelled(): boolean;
+  is_cancelled: () => boolean;
 }
 
-export type SearchMethod<Provider, Token extends Cancellation> =
-  (this: Provider, terms: string[], cancellable: Token) => Promise<unknown[]>;
+export type SearchMethod<Provider, Token extends Cancellation> = (
+  this: Provider,
+  terms: string[],
+  cancellable: Token,
+) => Promise<unknown[]>;
 
 export function createSearchWrapper<Provider, Token extends Cancellation>(
   original: SearchMethod<Provider, Token>,
@@ -120,18 +163,22 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
   isReady: (provider: Provider) => boolean,
   onError: (error: unknown) => void,
 ): SearchMethod<Provider, Token> {
-  return async function (this: Provider, terms: string[], cancellable: Token): Promise<unknown[]> {
+  return async function searchWithLayouts(this: Provider, terms: string[], cancellable: Token): Promise<unknown[]> {
     if (!isActive() || !isReady(this)) {
       // GNOME re-enters the provider once parental controls initialize.
       return original.call(this, terms, cancellable);
     }
-    const native = await original.call(this, terms, cancellable);
-    const stopped = () => !isActive() || cancellable.is_cancelled();
-    if (stopped() || terms.length === 0) return native;
+    const native = await original.call(this, terms, cancellable),
+      stopped = (): boolean => !isActive() || cancellable.is_cancelled();
+    if (stopped() || terms.length === 0) {
+      return native;
+    }
 
     const results = new Set(native);
     for (const query of convertedQueries(terms, getMaps())) {
-      if (stopped()) return native;
+      if (stopped()) {
+        return native;
+      }
       let extra: unknown[];
       try {
         // Use GNOME's filtering, parental controls and usage ranking.
@@ -139,13 +186,19 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
         // oxlint-disable-next-line eslint/no-await-in-loop
         extra = await original.call(this, query, cancellable);
       } catch (error) {
-        if (stopped()) return native;
+        if (stopped()) {
+          return native;
+        }
         onError(error);
         continue;
       }
-      if (stopped()) return native;
+      if (stopped()) {
+        return native;
+      }
       for (const id of extra) {
-        if (typeof id === "string" && id.endsWith(".desktop")) results.add(id);
+        if (typeof id === "string" && id.endsWith(".desktop")) {
+          results.add(id);
+        }
       }
     }
     return [...results];

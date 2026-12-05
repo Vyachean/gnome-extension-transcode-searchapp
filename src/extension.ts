@@ -2,7 +2,14 @@ import Gio from "gi://Gio";
 import { AppSearchProvider } from "resource:///org/gnome/shell/ui/appDisplay.js";
 import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
 import { encodedLayouts, positions } from "./layouts.generated.js";
-import { buildMappings, createSearchWrapper, decodeLayouts, selectLayouts, type MappingIndex, type SearchMethod } from "./search.js";
+import {
+  type MappingIndex,
+  type SearchMethod,
+  buildMappings,
+  createSearchWrapper,
+  decodeLayouts,
+  selectLayouts,
+} from "./search.js";
 
 type Method = SearchMethod<AppSearchProvider, Gio.Cancellable>;
 interface SearchState {
@@ -21,40 +28,46 @@ interface Patch {
 export default class TranscodeAppSearchExtension extends Extension {
   private patch: Patch | null = null;
 
-  override enable(): void {
-    if (this.patch !== null) return;
+  public override enable(): void {
+    if (this.patch !== null) {
+      return;
+    }
 
-    const provider = AppSearchProvider.prototype;
-    // Upstream declarations currently use Promise<any[]>; narrow at the boundary.
-    // The method must remain unbound: the wrapper forwards the actual provider instance.
-    // oxlint-disable-next-line typescript/unbound-method
-    const original: Method = provider.getInitialResultSet;
-    const settings = new Gio.Settings({ schema_id: "org.gnome.desktop.input-sources" });
-    const state: SearchState = { active: true, maps: buildMappings([], {}) };
-    const refresh = () => {
-      const sources: unknown = settings.get_value("sources").deep_unpack();
-      const ids = selectLayouts(sources, encodedLayouts);
-      state.maps = buildMappings(ids, decodeLayouts(ids, encodedLayouts, positions));
-    };
+    const provider = AppSearchProvider.prototype,
+      // Upstream declarations currently use Promise<any[]>; narrow at the boundary.
+      // The method must remain unbound: the wrapper forwards the actual provider instance.
+      // oxlint-disable-next-line typescript/unbound-method
+      original: Method = provider.getInitialResultSet,
+      settings = new Gio.Settings({ schema_id: "org.gnome.desktop.input-sources" }),
+      state: SearchState = { active: true, maps: buildMappings([], {}) },
+      refresh = (): void => {
+        const sources: unknown = settings.get_value("sources").deep_unpack(),
+          ids = selectLayouts(sources, encodedLayouts);
+        state.maps = buildMappings(ids, decodeLayouts(ids, encodedLayouts, positions));
+      };
     refresh();
-    const signal = settings.connect("changed::sources", refresh);
-    const logger = this.getLogger();
-    const wrapper = createSearchWrapper(
-      original,
-      () => state.maps,
-      () => state.active,
-      // GNOME exposes this readiness flag on the provider's internal manager.
-      // oxlint-disable-next-line eslint/no-underscore-dangle
-      instance => instance._parentalControlsManager.initialized,
-      error => logger.warn("Converted application search failed", error),
-    );
-    this.patch = { original, wrapper, state, settings, signal };
+    const signal = settings.connect("changed::sources", refresh),
+      logger = this.getLogger(),
+      wrapper = createSearchWrapper(
+        original,
+        () => state.maps,
+        () => state.active,
+        // GNOME exposes this readiness flag on the provider's internal manager.
+        // oxlint-disable-next-line eslint/no-underscore-dangle
+        (instance) => instance._parentalControlsManager.initialized,
+        (error) => {
+          logger.warn("Converted application search failed", error);
+        },
+      );
+    this.patch = { original, settings, signal, state, wrapper };
     provider.getInitialResultSet = wrapper;
   }
 
-  override disable(): void {
-    const patch = this.patch;
-    if (patch === null) return;
+  public override disable(): void {
+    const { patch } = this;
+    if (patch === null) {
+      return;
+    }
     patch.state.active = false;
     patch.state.maps = buildMappings([], {});
     patch.settings.disconnect(patch.signal);

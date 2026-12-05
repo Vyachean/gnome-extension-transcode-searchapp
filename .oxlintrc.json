@@ -47,6 +47,38 @@
           "node:*"
         ]
       }
+    ],
+    "oxc/no-async-await": "off",
+    "oxc/no-optional-chaining": "off",
+    "eslint/no-undefined": "off",
+    "unicorn/no-null": "off",
+    "eslint/no-continue": "off",
+    "eslint/no-ternary": "off",
+    "eslint/no-magic-numbers": [
+      "error",
+      {
+        "ignore": [
+          0,
+          1
+        ],
+        "ignoreArrayIndexes": true
+      }
+    ],
+    "eslint/id-length": "off",
+    "eslint/sort-imports": "off",
+    "eslint/sort-vars": "off",
+    "eslint/one-var": "off",
+    "eslint/func-style": "off",
+    "eslint/max-statements": "off",
+    "eslint/max-params": "off",
+    "eslint/init-declarations": "off",
+    "typescript/prefer-readonly-parameter-types": "off",
+    "typescript/promise-function-async": "off",
+    "typescript/explicit-function-return-type": [
+      "error",
+      {
+        "allowExpressions": true
+      }
     ]
   },
   "overrides": [
@@ -55,7 +87,9 @@
         "tests/**/*.ts"
       ],
       "rules": {
-        "eslint/no-restricted-imports": "off"
+        "eslint/no-restricted-imports": "off",
+        "eslint/no-magic-numbers": "off",
+        "eslint/no-console": "off"
       }
     }
   ]
