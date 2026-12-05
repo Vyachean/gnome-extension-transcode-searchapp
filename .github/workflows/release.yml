@@ -31,7 +31,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxkbcommon0 xkb-data
-          npm install --ignore-scripts
+          npm ci --ignore-scripts
       - name: Test and build
         run: bash scripts/package.sh
       - name: Prepare draft GitHub release

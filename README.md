@@ -34,7 +34,7 @@ Log out and back in, then enable `transcode-appsearch@vyachean.github.io` via Ex
 Requires Node.js 24, npm, Python 3, libxkbcommon and the XKB layout database. The CI environment is Ubuntu 24.04 (`libxkbcommon0` and `xkb-data`).
 
 ```sh
-npm install
+npm ci
 bash scripts/package.sh
 ```
 
