@@ -31,11 +31,13 @@ Log out and back in, then enable `transcode-appsearch@vyachean.github.io` via Ex
 
 ## Build and validate
 
-Requires Node.js 24, npm, Python 3, libxkbcommon and the XKB layout database. CI uses pinned upstream XKB sources, GJS and Python tooling on Ubuntu 26.04. Local builds may use the system XKB packages.
+Requires Node.js 24, npm, Python 3.12 or newer, libxkbcommon and the XKB layout database. CI uses pinned upstream XKB sources, GJS and Python tooling on Ubuntu 26.04. Local builds may use the system XKB packages.
 
 ```sh
 npm ci
-python3 -m pip install -r requirements-dev.txt
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
 bash scripts/package.sh
 ```
 

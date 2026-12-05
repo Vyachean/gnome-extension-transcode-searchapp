@@ -21,3 +21,5 @@ References:
 - https://github.com/GNOME/mutter/blob/51.0/src/meta/meta-keymap-description.h
 - https://gjs.guide/extensions/development/typescript.html
 - https://xkbcommon.org/doc/current/
+
+Only the explicit XKB data root is loaded by the generator; user include paths and environment overrides are excluded. A source character with conflicting target positions, including a missing target position, is not converted. Unit tests exercise the ownership-aware method restore and the fallback when a foreign extension has replaced the method. GJS smoke tests exercise the compiled conversion and merge code, not a running GNOME Shell session.

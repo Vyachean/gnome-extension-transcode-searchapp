@@ -7,7 +7,7 @@ import re
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Protocol, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 XKB = c.CDLL(os.environ.get("TRANSCODE_XKB_LIBRARY", "libxkbcommon.so.0"))
@@ -17,13 +17,19 @@ type Layout = dict[str, str]
 
 
 class RuleNames(c.Structure):
-    _fields_ = [(name, c.c_char_p) for name in
-                ("rules", "model", "layout", "variant", "options")]
+    _fields_ = [(name, c.c_char_p) for name in ("rules", "model", "layout", "variant", "options")]
 
 
 # ctypes is a dynamic FFI; its signatures and return values are checked here.
-def api(name: str, args: list[type[Any]], result: type[Any] | None) -> c._CFuncPtr:
-    fn = cast(c._CFuncPtr, getattr(XKB, name))
+class ForeignFunction(Protocol):
+    argtypes: list[type[Any]]
+    restype: type[Any] | None
+
+    def __call__(self, *args: object) -> Any: ...
+
+
+def api(name: str, args: list[type[Any]], result: type[Any] | None) -> ForeignFunction:
+    fn = cast(ForeignFunction, getattr(XKB, name))
     fn.argtypes = args
     fn.restype = result
     return fn
@@ -33,6 +39,7 @@ ptr = c.c_void_p
 uint = c.c_uint32
 context_new = api("xkb_context_new", [c.c_int], ptr)
 context_unref = api("xkb_context_unref", [ptr], None)
+include_path_append = api("xkb_context_include_path_append", [ptr, c.c_char_p], c.c_int)
 set_log_level = api("xkb_context_set_log_level", [ptr, c.c_int], None)
 keymap_new = api("xkb_keymap_new_from_names", [ptr, c.POINTER(RuleNames), c.c_int], ptr)
 keymap_unref = api("xkb_keymap_unref", [ptr], None)
@@ -47,11 +54,16 @@ state_symbol = api("xkb_state_key_get_one_sym", [ptr, uint], uint)
 to_unicode = api("xkb_keysym_to_utf32", [uint], uint)
 
 
-def layout_pairs() -> Iterator[tuple[str, str]]:
-    root = os.environ.get("XKB_CONFIG_ROOT")
-    registry = Path(root) / "rules/evdev.xml" if root else Path("/usr/share/X11/xkb/rules/evdev.xml")
-    if not registry.exists() and root is None:
-        registry = Path("/usr/share/xkeyboard-config-2/rules/evdev.xml")
+def config_root() -> Path:
+    configured = os.environ.get("XKB_CONFIG_ROOT")
+    if configured:
+        return Path(configured)
+    legacy = Path("/usr/share/X11/xkb")
+    return legacy if (legacy / "rules/evdev.xml").exists() else Path("/usr/share/xkeyboard-config-2")
+
+
+def layout_pairs(root: Path) -> Iterator[tuple[str, str]]:
+    registry = root / "rules/evdev.xml"
     tree = ET.parse(registry)
     for layout in tree.findall("./layoutList/layout"):
         name = layout.findtext("configItem/name")
@@ -116,15 +128,18 @@ def encode(layouts: dict[str, Layout]) -> tuple[list[str], dict[str, str]]:
 
 
 def main() -> None:
-    # NO_DEFAULT_INCLUDES is not used: XKB_CONFIG_ROOT controls the installed rules.
-    context = cast(int | None, context_new(0))
+    root = config_root()
+    # NO_DEFAULT_INCLUDES | NO_ENVIRONMENT_NAMES: ignore user and host overrides.
+    context = cast(int | None, context_new(3))
     if context is None:
         raise RuntimeError("Could not initialize libxkbcommon")
     layouts: dict[str, Layout] = {}
     failed: list[str] = []
     try:
+        if not include_path_append(context, os.fsencode(root)):
+            raise RuntimeError(f"Cannot add XKB include path: {root}")
         set_log_level(context, 10)
-        for layout, variant in layout_pairs():
+        for layout, variant in layout_pairs(root):
             identifier = f"{layout}+{variant}" if variant else layout
             positions = extract(context, layout, variant)
             if positions:

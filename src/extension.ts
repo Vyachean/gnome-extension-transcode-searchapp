@@ -5,22 +5,20 @@ import { encodedLayouts, positions } from "./layouts.generated.js";
 import {
   type MappingIndex,
   type NativeSearchMethod,
-  type SearchMethod,
   buildMappings,
   createSearchWrapper,
   decodeLayouts,
   selectLayouts,
+  installSearchOverride,
 } from "./search.js";
 
-type Method = SearchMethod<AppSearchProvider, Gio.Cancellable>;
 interface SearchState {
   active: boolean;
   maps: MappingIndex;
 }
 
 interface Patch {
-  original: NativeSearchMethod<AppSearchProvider, Gio.Cancellable>;
-  wrapper: Method;
+  restore: () => void;
   state: SearchState;
   settings: Gio.Settings;
   signal: number;
@@ -38,17 +36,23 @@ export default class TranscodeAppSearchExtension extends Extension {
       // Upstream declarations currently use Promise<any[]>; narrow at the boundary.
       // The method must remain unbound: the wrapper forwards the actual provider instance.
       // oxlint-disable-next-line typescript/unbound-method
-      original: NativeSearchMethod<AppSearchProvider, Gio.Cancellable> = provider.getInitialResultSet,
+      original: NativeSearchMethod<AppSearchProvider, Gio.Cancellable> =
+        provider.getInitialResultSet,
       settings = new Gio.Settings({ schema_id: "org.gnome.desktop.input-sources" }),
+      logger = this.getLogger(),
       state: SearchState = { active: true, maps: buildMappings([], {}) },
       refresh = (): void => {
-        const sources: unknown = settings.get_value("sources").deep_unpack(),
-          ids = selectLayouts(sources, encodedLayouts);
-        state.maps = buildMappings(ids, decodeLayouts(ids, encodedLayouts, positions));
+        try {
+          const sources: unknown = settings.get_value("sources").deep_unpack(),
+            ids = selectLayouts(sources, encodedLayouts);
+          state.maps = buildMappings(ids, decodeLayouts(ids, encodedLayouts, positions));
+        } catch (error) {
+          state.maps = buildMappings([], {});
+          logger.warn("Unable to refresh keyboard layouts", error);
+        }
       };
     refresh();
     const signal = settings.connect("changed::sources", refresh),
-      logger = this.getLogger(),
       wrapper = createSearchWrapper(
         original,
         () => state.maps,
@@ -60,8 +64,8 @@ export default class TranscodeAppSearchExtension extends Extension {
           logger.warn("Converted application search failed", error);
         },
       );
-    this.patch = { original, settings, signal, state, wrapper };
-    provider.getInitialResultSet = wrapper;
+    const restore = installSearchOverride(provider, original, wrapper);
+    this.patch = { restore, settings, signal, state };
   }
 
   public override disable(): void {
@@ -71,10 +75,8 @@ export default class TranscodeAppSearchExtension extends Extension {
     }
     patch.state.active = false;
     patch.state.maps = buildMappings([], {});
-    patch.settings.disconnect(patch.signal);
-    if (AppSearchProvider.prototype.getInitialResultSet === patch.wrapper) {
-      AppSearchProvider.prototype.getInitialResultSet = patch.original;
-    }
     this.patch = null;
+    patch.restore();
+    patch.settings.disconnect(patch.signal);
   }
 }

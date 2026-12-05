@@ -18,9 +18,6 @@ export function decodeLayouts(
     if (!Object.hasOwn(encoded, id) || text === undefined) {
       continue;
     }
-    if (Array.from(text).length !== positions.length) {
-      throw new Error(`Invalid encoded layout: ${id}`);
-    }
     const layout: Record<string, string> = {};
     let index = 0;
     for (const char of text) {
@@ -29,6 +26,9 @@ export function decodeLayouts(
         layout[position] = char;
       }
       index += 1;
+    }
+    if (index !== positions.length) {
+      throw new Error(`Invalid encoded layout: ${id}`);
     }
     decoded[id] = layout;
   }
@@ -175,7 +175,12 @@ export function mergeResults(native: readonly string[], extras: readonly string[
   const seen = new Set(nativeUnique);
   const converted = [...new Set(extras)].filter((id) => !seen.has(id) && id.endsWith(".desktop"));
   // Preserve native first choice and relative order, reserving the second slot for a correction.
-  return [...nativeUnique.slice(0, 1), ...converted.slice(0, 1), ...nativeUnique.slice(1), ...converted.slice(1)];
+  return [
+    ...nativeUnique.slice(0, 1),
+    ...converted.slice(0, 1),
+    ...nativeUnique.slice(1),
+    ...converted.slice(1),
+  ];
 }
 
 export function createSearchWrapper<Provider, Token extends Cancellation>(
@@ -228,5 +233,18 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
       }
     }
     return mergeResults(native, [...results]);
+  };
+}
+
+export function installSearchOverride<Provider, Token extends Cancellation>(
+  target: { getInitialResultSet: NativeSearchMethod<Provider, Token> },
+  original: NativeSearchMethod<Provider, Token>,
+  wrapper: SearchMethod<Provider, Token>,
+): () => void {
+  target.getInitialResultSet = wrapper;
+  return () => {
+    if (target.getInitialResultSet === wrapper) {
+      target.getInitialResultSet = original;
+    }
   };
 }

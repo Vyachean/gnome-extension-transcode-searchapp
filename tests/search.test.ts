@@ -9,6 +9,7 @@ import {
   decodeLayouts,
   selectLayouts,
   mergeResults,
+  installSearchOverride,
 } from "../src/search.js";
 
 const layouts = decodeLayouts(
@@ -187,10 +188,18 @@ await test("missing keys and supplementary Unicode retain physical positions", (
 
 await test("one converted result is visible without losing native ordering", () => {
   const native = ["a.desktop", "b.desktop", "c.desktop", "d.desktop", "e.desktop", "f.desktop"];
-  const merged = mergeResults(native, ["firefox.desktop", "a.desktop", "power-off", "extra.desktop"]);
+  const merged = mergeResults(native, [
+    "firefox.desktop",
+    "a.desktop",
+    "power-off",
+    "extra.desktop",
+  ]);
   assert.equal(merged[0], "a.desktop");
   assert.equal(merged[1], "firefox.desktop");
-  assert.deepEqual(merged.filter((id) => native.includes(id)), native);
+  assert.deepEqual(
+    merged.filter((id) => native.includes(id)),
+    native,
+  );
   assert.equal(merged.includes("power-off"), false);
   assert.deepEqual(mergeResults(native, []), native);
 });
@@ -199,8 +208,13 @@ await test("disabled wrapper can be re-enabled without retaining old results", a
   let active = true;
   const native: SearchMethod<object, typeof token> = (terms) =>
     Promise.resolve(terms[0] === "firefox" ? ["firefox.desktop"] : []);
-  const wrapped = createSearchWrapper(native, () => buildMappings(["ru", "us"], layouts),
-    () => active, () => true, unexpectedError);
+  const wrapped = createSearchWrapper(
+    native,
+    () => buildMappings(["ru", "us"], layouts),
+    () => active,
+    () => true,
+    unexpectedError,
+  );
   assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), ["firefox.desktop"]);
   active = false;
   assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), []);
@@ -211,4 +225,19 @@ await test("disabled wrapper can be re-enabled without retaining old results", a
 await test("a character at a missing target position is ambiguous", () => {
   const maps = buildMappings(["a", "b"], { a: { x: "q", y: "q" }, b: { x: "a" } });
   assert.deepEqual(convertedQueries(["q"], maps), []);
+});
+
+await test("override restores the original only while it owns the method", () => {
+  const original: SearchMethod<object, typeof token> = () => Promise.resolve(["original.desktop"]);
+  const wrapper: SearchMethod<object, typeof token> = () => Promise.resolve(["wrapper.desktop"]);
+  const foreign: SearchMethod<object, typeof token> = () => Promise.resolve(["foreign.desktop"]);
+  const target = { getInitialResultSet: original };
+  const restore = installSearchOverride(target, original, wrapper);
+  assert.equal(target.getInitialResultSet, wrapper);
+  restore();
+  assert.equal(target.getInitialResultSet, original);
+  const restoreAgain = installSearchOverride(target, original, wrapper);
+  target.getInitialResultSet = foreign;
+  restoreAgain();
+  assert.equal(target.getInitialResultSet, foreign);
 });

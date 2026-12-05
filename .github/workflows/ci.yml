@@ -27,10 +27,7 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install -r requirements-dev.txt
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-          npm install --ignore-scripts
-          echo LOCKFILE_START
-          cat package-lock.json
-          echo LOCKFILE_END
+          npm ci --ignore-scripts
       - name: Prepare sources and lint formatting
         run: |
           python3 -m ruff check --fix scripts || true
