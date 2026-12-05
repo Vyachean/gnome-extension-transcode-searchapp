@@ -25,12 +25,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxkbcommon0 xkb-data
           npm ci --ignore-scripts
-          npm run format:write
-          for file in src/extension.ts src/search.ts tests/search.test.ts tests/benchmark.ts; do
-            echo "SOURCE_START:$file"
-            cat "$file"
-            echo "SOURCE_END:$file"
-          done
       - name: Validate and package
         run: bash scripts/package.sh
       - name: Upload extension ZIP

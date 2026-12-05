@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
 import { encodedLayouts, positions } from "../src/layouts.generated.js";
-import { buildMappings, convertedQueries, decodeLayouts, type CharacterMap } from "../src/search.js";
+import {
+  buildMappings,
+  convertedQueries,
+  decodeLayouts,
+  type CharacterMap,
+} from "../src/search.js";
 
 const inputs = ["firefox", "ашкуащч", "123", "settings", "файлы", "🦊", "FIREFOX", "s]'"],
   groups = [
@@ -32,14 +37,20 @@ function fullScan(terms: readonly string[], maps: readonly CharacterMap[]): stri
   return queries;
 }
 
-function measure(convert: (terms: readonly string[]) => string[][]): { meanMs: number; meanExtraQueries: number } {
+function measure(convert: (terms: readonly string[]) => string[][]): {
+  meanMs: number;
+  meanExtraQueries: number;
+} {
   let queries = 0;
   const start = performance.now();
   for (let iteration = 0; iteration < iterations; iteration += 1) {
     const input = inputs[iteration % inputs.length] ?? "";
     queries += convert([input]).length;
   }
-  return { meanMs: (performance.now() - start) / iterations, meanExtraQueries: queries / iterations };
+  return {
+    meanExtraQueries: queries / iterations,
+    meanMs: (performance.now() - start) / iterations,
+  };
 }
 
 for (const ids of groups) {
@@ -55,13 +66,15 @@ for (const ids of groups) {
   }
   const indexed = measure((terms) => convertedQueries(terms, index));
   const baseline = measure((terms) => fullScan(terms, index.maps));
-  console.log(JSON.stringify({
-    approximateHeapDeltaBytes: heapDelta,
-    initializationMs,
-    layouts: ids.length,
-    maps: index.maps.length,
-    meanConversionMs: indexed.meanMs,
-    baselineMeanConversionMs: baseline.meanMs,
-    meanExtraQueries: indexed.meanExtraQueries,
-  }));
+  console.log(
+    JSON.stringify({
+      approximateHeapDeltaBytes: heapDelta,
+      baselineMeanConversionMs: baseline.meanMs,
+      initializationMs,
+      layouts: ids.length,
+      maps: index.maps.length,
+      meanConversionMs: indexed.meanMs,
+      meanExtraQueries: indexed.meanExtraQueries,
+    }),
+  );
 }
