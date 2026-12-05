@@ -1,0 +1,23 @@
+# Search architecture and review
+
+## Decision
+
+Use one small GNOME provider wrapper, a pure TypeScript conversion module, and layout data generated at build time using libxkbcommon and xkeyboard-config. The shell process has no additional native dependencies or subprocesses.
+
+The GNOME 51 AppSearchProvider uses Shell.AppSystem.search and parental-control filtering. Calling the original provider for each distinct converted query preserves both instead of reimplementing filtering. Converted system-action IDs are dropped.
+
+The Mutter 51 MetaKeymapDescription public interface provides keymap construction but not enumeration of Unicode values for arbitrary layouts from GJS. Parsing XKB symbols manually would duplicate XKB rules, includes, overrides, and variants. Compiling maps with XKB at build time is simpler for runtime and more complete than manual tables.
+
+## Costs and limitations
+
+Only configured XKB sources and US fallback are selected. Directional maps are constructed once on enable and on a change to the input sources. Query-time work is proportional to the length of the query and the number of selected directional maps. For n selected layouts, up to n(n-1) maps are possible. Identical converted queries are deduplicated. No latency benchmark has been run yet; performance for many layouts requires measurement.
+
+Ambiguous mappings are discarded rather than selecting a physical position arbitrarily. Only base and Shift, single Unicode characters, and common physical key positions are covered. No IBus composition or custom layouts absent from the build database. The XKB version comes from the CI image; newer layout variants require refreshing the build database.
+
+The provider override uses a private GNOME Shell interface and is not guaranteed to compose with arbitrary other extensions patching the same method. Disable restores the original only when the wrapper still owns the method; otherwise it becomes a pass-through. GNOME 51 runtime tests remain necessary.
+
+References:
+- https://github.com/GNOME/gnome-shell/blob/51.0/js/ui/appDisplay.js
+- https://github.com/GNOME/mutter/blob/51.0/src/meta/meta-keymap-description.h
+- https://gjs.guide/extensions/development/typescript.html
+- https://xkbcommon.org/doc/current/

@@ -2,3 +2,6 @@
 dist/
 *.shell-extension.zip
 gschemas.compiled
+node_modules/
+build/
+src/layouts.generated.ts

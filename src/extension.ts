@@ -1,0 +1,61 @@
+import Gio from "gi://Gio";
+import { AppSearchProvider } from "resource:///org/gnome/shell/ui/appDisplay.js";
+import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
+import { layouts } from "./layouts.generated.js";
+import { buildMappings, createSearchWrapper, selectLayouts, type CharacterMap, type SearchMethod } from "./search.js";
+
+type Method = SearchMethod<AppSearchProvider, Gio.Cancellable>;
+interface SearchState {
+  active: boolean;
+  maps: readonly CharacterMap[];
+}
+
+interface Patch {
+  original: Method;
+  wrapper: Method;
+  state: SearchState;
+  settings: Gio.Settings;
+  signal: number;
+}
+
+export default class TranscodeAppSearchExtension extends Extension {
+  private patch: Patch | null = null;
+
+  override enable(): void {
+    if (this.patch !== null) return;
+
+    const provider = AppSearchProvider.prototype;
+    // Upstream declarations currently use Promise<any[]>; narrow at the boundary.
+    const original: Method = provider.getInitialResultSet;
+    const settings = new Gio.Settings({ schema_id: "org.gnome.desktop.input-sources" });
+    const state: SearchState = { active: true, maps: [] };
+    const refresh = () => {
+      const sources: unknown = settings.get_value("sources").deep_unpack();
+      state.maps = buildMappings(selectLayouts(sources, layouts), layouts);
+    };
+    refresh();
+    const signal = settings.connect("changed::sources", refresh);
+    const logger = this.getLogger();
+    const wrapper = createSearchWrapper(
+      original,
+      () => state.maps,
+      () => state.active,
+      instance => instance._parentalControlsManager.initialized,
+      error => logger.warn("Converted application search failed", error),
+    );
+    this.patch = { original, wrapper, state, settings, signal };
+    provider.getInitialResultSet = wrapper;
+  }
+
+  override disable(): void {
+    const patch = this.patch;
+    if (patch === null) return;
+    patch.state.active = false;
+    patch.state.maps = [];
+    patch.settings.disconnect(patch.signal);
+    if (AppSearchProvider.prototype.getInitialResultSet === patch.wrapper) {
+      AppSearchProvider.prototype.getInitialResultSet = patch.original;
+    }
+    this.patch = null;
+  }
+}

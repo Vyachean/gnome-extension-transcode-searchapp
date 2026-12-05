@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { layouts } from "../src/layouts.generated.js";
+import { buildMappings, convertedQueries, createSearchWrapper, selectLayouts, type SearchMethod } from "../src/search.js";
+
+function queries(terms: string[], ids: string[]): string[][] {
+  return convertedQueries(terms, buildMappings(ids, layouts));
+}
+
+const token = { is_cancelled: () => false };
+
+test("configured XKB variants and US fallback are selected once", () => {
+  assert.deepEqual(selectLayouts([["xkb", "ru+phonetic"], ["ibus", "mozc"], ["xkb", "ru+phonetic"], ["xkb", "invalid"]], layouts),
+    ["ru+phonetic", "us"]);
+});
+
+test("Russian and Ukrainian convert in both directions", () => {
+  assert.ok(queries(["ашкуащч"], ["ru", "us"]).some(q => q[0] === "firefox"));
+  assert.ok(queries(["АШКУАЩЧ"], ["ru", "us"]).some(q => q[0] === "FIREFOX"));
+  assert.ok(queries(["s]'"], ["us", "ua"]).some(q => q[0] === "іїє"));
+  assert.ok(queries(["іїє"], ["ua", "us"]).some(q => q[0] === "s]'"));
+});
+
+test("European layout variants use physical key positions", () => {
+  assert.ok(queries(["q"], ["us", "fr"]).some(q => q[0] === "a"));
+  assert.ok(queries(["y"], ["us", "de"]).some(q => q[0] === "z"));
+});
+
+test("Georgian and phonetic layouts exist", () => {
+  assert.ok(Object.hasOwn(layouts, "ge"));
+  assert.ok(Object.hasOwn(layouts, "ru+phonetic"));
+  assert.ok(queries(["ф"], ["ru+phonetic", "us"]).some(q => q[0] === "f"));
+});
+
+test("identical conversions are deduplicated and blank queries ignored", () => {
+  assert.deepEqual(queries(["ашкуащч"], ["ru", "ua", "us"]), [["firefox"]]);
+  assert.deepEqual(queries([], ["ru", "us"]), []);
+});
+
+test("ambiguous physical positions are not arbitrarily inverted", () => {
+  const maps = buildMappings(["a", "b"], { a: { x: "q", y: "q" }, b: { x: "a", y: "b" } });
+  assert.deepEqual(convertedQueries(["q"], maps), []);
+});
+
+test("native search order, system actions and filtering are preserved", async () => {
+  const calls: string[][] = [];
+  const native: SearchMethod<object, typeof token> = function (terms, cancellation) {
+    assert.equal(cancellation, token);
+    calls.push(terms);
+    return Promise.resolve(terms[0] === "ашкуащч"
+      ? ["native.desktop", "lock-screen"]
+      : ["native.desktop", "firefox.desktop", "power-off"]);
+  };
+  const wrapped = createSearchWrapper(native, () => buildMappings(["ru", "us"], layouts),
+    () => true, () => true, assert.fail);
+  assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token),
+    ["native.desktop", "lock-screen", "firefox.desktop"]);
+  assert.deepEqual(calls, [["ашкуащч"], ["firefox"]]);
+});
+
+test("disabled, deferred and cancelled searches delegate to GNOME", async () => {
+  let calls = 0;
+  const native: SearchMethod<object, typeof token> = () => {
+    calls += 1;
+    return Promise.resolve(["native.desktop"]);
+  };
+  for (const [active, ready, cancelled] of [[false, true, false], [true, false, false], [true, true, true]]) {
+    const wrapped = createSearchWrapper(native, () => buildMappings(["ru", "us"], layouts),
+      () => active === true, () => ready === true, assert.fail);
+    assert.deepEqual(await wrapped.call({}, ["ашкуащч"], { is_cancelled: () => cancelled === true }),
+      ["native.desktop"]);
+  }
+  assert.equal(calls, 3);
+});
+
+test("disable during converted search discards extra results", async () => {
+  let active = true;
+  const native: SearchMethod<object, typeof token> = terms => {
+    if (terms[0] === "firefox") {
+      active = false;
+      return Promise.resolve(["firefox.desktop"]);
+    }
+    return Promise.resolve(["native.desktop"]);
+  };
+  const wrapped = createSearchWrapper(native, () => buildMappings(["ru", "us"], layouts),
+    () => active, () => true, assert.fail);
+  assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), ["native.desktop"]);
+});
+
+test("an extra search error does not hide native results", async () => {
+  const errors: unknown[] = [];
+  const native: SearchMethod<object, typeof token> = terms => terms[0] === "firefox"
+    ? Promise.reject(new Error("extra failed")) : Promise.resolve(["native.desktop"]);
+  const wrapped = createSearchWrapper(native, () => buildMappings(["ru", "us"], layouts),
+    () => true, () => true, error => { errors.push(error); });
+  assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), ["native.desktop"]);
+  assert.equal(errors.length, 1);
+});

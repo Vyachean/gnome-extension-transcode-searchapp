@@ -1,49 +1,49 @@
 # Transcode App Search
 
-Search for applications in the GNOME overview without switching keyboard layouts.
+Find applications in the GNOME overview without switching keyboard layouts.
 
-For example, typing `ашкуащч` using the Russian layout matches Firefox (the same keys as `firefox`). Normal GNOME application search remains available alongside converted queries.
+Typing `ашкуащч` on a Russian keyboard finds Firefox. Normal application search is preserved.
 
 ## Features
 
-- Latin and Cyrillic keyboard-layout conversion in both directions.
-- Russian and Ukrainian keyboard mappings, plus the inherited Russian phonetic layout.
-- Individual conversion methods can be enabled or disabled in preferences.
-- Duplicate application results are removed.
+- Automatically uses the configured XKB input sources in GNOME Settings, plus US English as a fallback.
+- Supports standard layouts and variants available in the XKB database used to build the extension.
+- No extra runtime dependencies, background service, or extension-specific preferences.
+- Native GNOME search, including parental-control filtering and usage ranking.
+- Duplicate queries and application results are removed.
+
+The converter uses physical keyboard positions at the base and Shift levels. Custom layouts missing from the bundled XKB data, input methods (IBus), compose/dead-key sequences and higher modifier levels are not supported. This is keyboard-layout conversion, not transliteration.
 
 ## Compatibility
 
-GNOME Shell 45–51 are declared in the metadata for development testing. The application search provider interface was inspected in GNOME 45, 50 and 51. Actual GNOME Shell runtime compatibility is not yet independently verified in this fork.
-
-This is a development fork; stable builds will be distributed via [GitHub Releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases), not via GNOME Extensions. The original extension is available on [GNOME Extensions](https://extensions.gnome.org/extension/928/transcodeappsearch/).
+Only the current GNOME Shell major version (51) is targeted. Runtime verification is required before releasing a stable build. Older GNOME releases are not maintained.
 
 ## Install a development build
 
-Download the extension ZIP from a successful [GitHub Actions run](https://github.com/Vyachean/gnome-extension-transcode-searchapp/actions), or build it from source as described below.
+Download the ZIP from a successful [CI run](https://github.com/Vyachean/gnome-extension-transcode-searchapp/actions).
 
 ```sh
+gnome-extensions disable transcode-appsearch@k.kubusha@gmail.com
 gnome-extensions install transcode-appsearch.shell-extension.zip
 ```
 
-Log out and back in if necessary, then enable the extension via the Extensions application.
-
-The fork uses the independent UUID `transcode-appsearch@vyachean.github.io` and its own GSettings schema. Disable the original extension before enabling this fork; both modify the same GNOME search provider. Preferences start at their defaults.
+Log out and back in, then enable `transcode-appsearch@vyachean.github.io` via Extensions or the CLI. Do not run the original extension and this fork simultaneously.
 
 ## Build and validate
 
-Requirements: Bash, Python 3, Node.js, GLib development utilities (`glib-compile-schemas`), and standard Linux command-line tools.
+Requires Node.js 24, npm, Python 3, libxkbcommon and the XKB layout database. The CI environment is Ubuntu 24.04 (`libxkbcommon0` and `xkb-data`).
 
 ```sh
-bash scripts/check.sh
+npm install
 bash scripts/package.sh
 ```
 
-The installable archive is created in `dist/`. CI runs static validation, unit tests and packaging; it does not establish GNOME Shell runtime compatibility.
+The build generates layout maps from XKB, type-checks strict TypeScript, runs type-aware Oxlint and unit tests, then packages only the JavaScript needed at runtime. The ZIP is in `dist/`.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development and runtime testing.
+## Releases and license
 
-## Credits and license
+This fork distributes releases through [GitHub Releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases), not GNOME Extensions.
 
 Based on [statyan/gnome-extension-transcode-searchapp](https://github.com/statyan/gnome-extension-transcode-searchapp). Original authors and contributors are credited in the upstream repository and Git history.
 
-Distributed under the [GNU General Public License v2.0](LICENSE).
+Distributed under the [GNU General Public License v2.0](LICENSE). Generated XKB data is accompanied by its distribution copyright notices.
