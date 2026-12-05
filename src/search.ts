@@ -1,12 +1,34 @@
 export type Layout = Readonly<Record<string, string>>;
 export type Layouts = Readonly<Record<string, Layout>>;
 export type CharacterMap = ReadonlyMap<string, string>;
+export type EncodedLayouts = Readonly<Record<string, string>>;
+export interface MappingIndex {
+  readonly maps: readonly CharacterMap[];
+  readonly byCharacter: ReadonlyMap<string, readonly number[]>;
+}
+
+export function decodeLayouts(ids: readonly string[], encoded: EncodedLayouts, positions: readonly string[]): Layouts {
+  const decoded: Record<string, Layout> = {};
+  for (const id of ids) {
+    const text = encoded[id];
+    if (text === undefined) continue;
+    const layout: Record<string, string> = {};
+    let index = 0;
+    for (const char of text) {
+      const position = positions[index];
+      if (position !== undefined && char !== "\0") layout[position] = char;
+      index += 1;
+    }
+    decoded[id] = layout;
+  }
+  return decoded;
+}
 
 function isArray(value: unknown): value is readonly unknown[] {
   return Array.isArray(value);
 }
 
-export function selectLayouts(sources: unknown, layouts: Layouts): string[] {
+export function selectLayouts(sources: unknown, layouts: Readonly<Record<string, unknown>>): string[] {
   // US is useful for English application names even on a single-layout system.
   const selected = new Set<string>();
   if (isArray(sources)) {
@@ -22,7 +44,7 @@ export function selectLayouts(sources: unknown, layouts: Layouts): string[] {
   return [...selected];
 }
 
-export function buildMappings(ids: readonly string[], layouts: Layouts): CharacterMap[] {
+export function buildMappings(ids: readonly string[], layouts: Layouts): MappingIndex {
   const maps: CharacterMap[] = [];
   for (const sourceId of ids) {
     const source = layouts[sourceId];
@@ -46,13 +68,30 @@ export function buildMappings(ids: readonly string[], layouts: Layouts): Charact
       if (map.size > 0) maps.push(map);
     }
   }
-  return maps;
+  const byCharacter = new Map<string, number[]>();
+  for (const [index, map] of maps.entries()) {
+    for (const char of map.keys()) {
+      const candidates = byCharacter.get(char);
+      if (candidates === undefined) byCharacter.set(char, [index]);
+      else candidates.push(index);
+    }
+  }
+  return { maps, byCharacter };
 }
 
-export function convertedQueries(terms: readonly string[], maps: readonly CharacterMap[]): string[][] {
+export function convertedQueries(terms: readonly string[], index: MappingIndex): string[][] {
   const seen = new Set([terms.join(" ").toLowerCase()]);
   const queries: string[][] = [];
-  for (const map of maps) {
+  const candidates = new Set<number>();
+  for (const term of terms) {
+    for (const char of term) {
+      for (const id of index.byCharacter.get(char) ?? []) candidates.add(id);
+    }
+  }
+  // Preserve the original ordering, evaluating only maps that can change the query.
+  for (const id of [...candidates].sort((a, b) => a - b)) {
+    const map = index.maps[id];
+    if (map === undefined) continue;
     const converted = terms.map(term => {
       let result = "";
       // XKB maps individual Unicode code points, not grapheme clusters.
@@ -76,7 +115,7 @@ export type SearchMethod<Provider, Token extends Cancellation> =
 
 export function createSearchWrapper<Provider, Token extends Cancellation>(
   original: SearchMethod<Provider, Token>,
-  getMaps: () => readonly CharacterMap[],
+  getMaps: () => MappingIndex,
   isActive: () => boolean,
   isReady: (provider: Provider) => boolean,
   onError: (error: unknown) => void,

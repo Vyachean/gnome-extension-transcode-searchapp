@@ -4,8 +4,10 @@ cd "$(dirname "$0")/.."
 npm run generate
 npm run typecheck
 npm run lint
+npm run format:check
 npm run build
 npm test
+npm run benchmark
 python3 - <<'PY'
 import json
 from pathlib import Path

@@ -5,17 +5,21 @@
   "type": "module",
   "scripts": {
     "generate": "python3 scripts/generate-layouts.py",
-    "typecheck": "tsc --noEmit",
-    "lint": "oxlint --type-aware --max-warnings=0 src tests",
-    "build": "tsc",
-    "test": "node --test build/tests/*.test.js"
+    "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit",
+    "lint": "oxlint --type-aware --max-warnings=0 --report-unused-disable-directives-severity error src tests",
+    "build": "tsc && tsc -p tests/tsconfig.json",
+    "test": "node --test build/tests/*.test.js",
+    "format:check": "oxfmt --check src/extension.ts src/search.ts tests/search.test.ts tests/benchmark.ts",
+    "format:write": "oxfmt --write src/extension.ts src/search.ts tests/search.test.ts tests/benchmark.ts",
+    "benchmark": "node --expose-gc build/tests/benchmark.js"
   },
   "devDependencies": {
     "@girs/gnome-shell": "51.0.1",
     "@girs/gjs": "^5.6.0",
     "@types/node": "^24.0.0",
-    "typescript": "6.0.3",
+    "typescript": "7.0.2",
     "oxlint": "^1.83.0",
-    "oxlint-tsgolint": "^7.0.0"
+    "oxlint-tsgolint": "^7.0.0",
+    "oxfmt": "^0.79.0"
   }
 }

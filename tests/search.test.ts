@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { layouts } from "../src/layouts.generated.js";
-import { buildMappings, convertedQueries, createSearchWrapper, selectLayouts, type SearchMethod } from "../src/search.js";
+import { encodedLayouts, positions } from "../src/layouts.generated.js";
+import { buildMappings, convertedQueries, createSearchWrapper, decodeLayouts, selectLayouts, type SearchMethod } from "../src/search.js";
+
+const layouts = decodeLayouts(["us", "ru", "ua", "ru+phonetic", "de", "fr", "ge"], encodedLayouts, positions);
 
 function queries(terms: string[], ids: string[]): string[][] {
   return convertedQueries(terms, buildMappings(ids, layouts));
@@ -101,4 +103,12 @@ await test("an extra search error does not hide native results", async () => {
     () => true, () => true, error => { errors.push(error); });
   assert.deepEqual(await wrapped.call({}, ["ашкуащч"], token), ["native.desktop"]);
   assert.deepEqual(errors, [failure]);
+});
+
+await test("index skips irrelevant maps without losing conversions", () => {
+  const index = buildMappings(["us", "ru", "de", "fr", "ge"], layouts);
+  assert.deepEqual(convertedQueries(["123"], index), []);
+  assert.ok(convertedQueries(["ашкуащч"], index).some(query => query[0] === "firefox"));
+  assert.ok(index.byCharacter.has("ш"));
+  assert.equal(index.byCharacter.has("🦊"), false);
 });

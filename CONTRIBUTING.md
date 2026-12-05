@@ -2,7 +2,7 @@
 
 Target only the current stable GNOME Shell major version. Keep the GNOME dependency boundary small. Do not add a legacy compatibility path.
 
-Run `npm ci` and `bash scripts/package.sh`. CI must pass strict TypeScript, type-aware Oxlint with zero warnings, unit tests and ZIP checks. Do not silence type errors or lint errors to make CI green. Three narrow lint exceptions document the native GNOME method reference, private readiness flag and deliberately sequential searches. Third-party declaration files are excluded from declaration-library validation, not project type checking.
+Run `npm ci` and `bash scripts/package.sh`. CI must pass strict TypeScript, type-aware Oxlint with zero warnings, Oxfmt, unit tests, conversion benchmarks and ZIP checks. Do not silence type errors or lint errors to make CI green. Narrow lint exceptions document the native GNOME method reference, private readiness flag and deliberately sequential searches. Third-party declaration files are excluded from declaration-library validation, not project type checking.
 
 Test in an actual GNOME session before releasing:
 

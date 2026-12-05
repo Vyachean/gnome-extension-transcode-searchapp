@@ -31,14 +31,14 @@ Log out and back in, then enable `transcode-appsearch@vyachean.github.io` via Ex
 
 ## Build and validate
 
-Requires Node.js 24, npm, Python 3, libxkbcommon and the XKB layout database. The CI environment is Ubuntu 24.04 (`libxkbcommon0` and `xkb-data`).
+Requires Node.js 24, npm, Python 3, libxkbcommon and the XKB layout database. The CI environment is Ubuntu 26.04 (`libxkbcommon0` and `xkb-data`).
 
 ```sh
 npm ci
 bash scripts/package.sh
 ```
 
-The build generates layout maps from XKB, type-checks strict TypeScript, runs type-aware Oxlint and unit tests, then packages only the JavaScript needed at runtime. The ZIP is in `dist/`.
+The build generates layout maps from XKB, type-checks strict TypeScript, runs type-aware Oxlint, Oxfmt, unit tests and a conversion microbenchmark, then packages only the JavaScript needed at runtime. The ZIP is in `dist/`.
 
 ## Releases and license
 

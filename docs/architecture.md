@@ -10,7 +10,7 @@ The Mutter 51 MetaKeymapDescription public interface provides keymap constructio
 
 ## Costs and limitations
 
-Only configured XKB sources and US fallback are selected. Directional maps are constructed once on enable and on a change to the input sources. Query-time work is proportional to the length of the query and the number of selected directional maps. For n selected layouts, up to n(n-1) maps are possible. Identical converted queries are deduplicated. No latency benchmark has been run yet; performance for many layouts requires measurement.
+Only configured XKB sources and US fallback are selected. The bundled database stores shared physical positions and compact character strings; only selected layouts are decoded. Directional maps and an inverted character-to-map index are constructed once on enable and on a change to the input sources. Query-time work is proportional to the length of the query and the number of selected directional maps. For n selected layouts, up to n(n-1) maps are possible. Only maps that can actually change at least one query character are evaluated, in original order. Identical converted queries are deduplicated. A Node microbenchmark measures conversion and initialization with 2, 5 and 10 layouts; it does not measure native GNOME search latency or GJS memory.
 
 Ambiguous mappings are discarded rather than selecting a physical position arbitrarily. Only base and Shift, single Unicode characters, and common physical key positions are covered. No IBus composition or custom layouts absent from the build database. The XKB version comes from the CI image; newer layout variants require refreshing the build database.
 
