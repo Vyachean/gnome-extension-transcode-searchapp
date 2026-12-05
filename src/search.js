@@ -91,7 +91,7 @@ export function createSearchWrapper(original, settings, isActive) {
   return async function (terms, cancellable) {
     // GNOME re-enters getInitialResultSet after parental controls initialize.
     // Let that invocation handle conversions, rather than searching twice.
-    if (!isActive() || this._parentalControlsManager?.initialized === false) {
+    if (!isActive() || this?._parentalControlsManager?.initialized === false) {
       return original.call(this, terms, cancellable);
     }
 

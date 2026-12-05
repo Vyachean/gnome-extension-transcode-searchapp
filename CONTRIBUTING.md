@@ -23,3 +23,12 @@ For changes affecting GNOME Shell, test in an actual GNOME session and record th
 Do not add a GNOME Shell version to metadata solely because static checks pass.
 
 Keep upstream attribution and the existing license. Release only after runtime verification on the target GNOME version. GitHub Releases are the distribution channel; do not publish to GNOME Extensions.
+
+## GitHub releases
+
+After runtime verification, merge the tested changes into the default branch
+and push a version tag (for example, `v0.1.0`). The release workflow checks
+that the tag points to a commit reachable from the default branch, runs the
+tests, builds the ZIP, and creates a draft GitHub release. Review and publish
+the draft in GitHub only after confirming the tested compatibility range.
+No automated upload to GNOME Extensions is configured.

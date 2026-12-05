@@ -80,3 +80,22 @@ test("inactive wrapper delegates without converting", async () => {
   assert.deepEqual(await wrapped(["ашкуащч"]), ["native.desktop"]);
   assert.equal(calls, 1);
 });
+
+test("uninitialized parental controls defer to the native provider", async () => {
+  let calls = 0;
+  const wrapped = createSearchWrapper(async () => {
+    calls++;
+    return ["native.desktop"];
+  }, settings(fromCyrillic), () => true);
+  assert.deepEqual(await wrapped.call({ _parentalControlsManager: { initialized: false } },
+    ["ашкуащч"]), ["native.desktop"]);
+  assert.equal(calls, 1);
+});
+
+test("native filtering is not bypassed by converted search", async () => {
+  const wrapped = createSearchWrapper(async terms => {
+    // The native provider omits an application blocked by parental controls.
+    return terms[0] === "firefox" ? ["allowed.desktop"] : [];
+  }, settings(fromCyrillic), () => true);
+  assert.deepEqual(await wrapped(["ашкуащч"]), ["allowed.desktop"]);
+});
