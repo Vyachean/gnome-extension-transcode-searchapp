@@ -144,7 +144,7 @@ await test("disable during converted search discards extra results", async () =>
 await test("an extra search error does not hide native results", async () => {
   const errors: unknown[] = [],
     failure = new Error("extra failed"),
-    native: SearchMethod<object, typeof token> = async (terms) =>
+    native: SearchMethod<object, typeof token> = (terms) =>
       terms[0] === "firefox" ? Promise.reject(failure) : Promise.resolve(["native.desktop"]),
     wrapped = createSearchWrapper(
       native,

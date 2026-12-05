@@ -163,7 +163,11 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
   isReady: (provider: Provider) => boolean,
   onError: (error: unknown) => void,
 ): SearchMethod<Provider, Token> {
-  return async function searchWithLayouts(this: Provider, terms: string[], cancellable: Token): Promise<unknown[]> {
+  return async function searchWithLayouts(
+    this: Provider,
+    terms: string[],
+    cancellable: Token,
+  ): Promise<unknown[]> {
     if (!isActive() || !isReady(this)) {
       // GNOME re-enters the provider once parental controls initialize.
       return original.call(this, terms, cancellable);
