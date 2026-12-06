@@ -79,7 +79,10 @@ jobs:
           TAG: ${{ steps.target.outputs.tag }}
         run: |
           shellcheck transcode-appsearch-update.sh scripts/assemble-release.sh
-          python3 tests/independent-distribution.py
+          curl -q -fLsS --proto '=https' --proto-redir '=https' --connect-timeout 10 --max-time 60 --max-filesize 1048576 \
+            -o build/v0.1.0.zip https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/download/v0.1.0/transcode-appsearch.shell-extension.zip
+          printf '%s  %s\n' ab8bbb50e2e256ee96773eb594c6c88f577b22cc08ea99ab2f3e882c5f89cf19 build/v0.1.0.zip | sha256sum -c -
+          PREVIOUS_RELEASE_ZIP="$PWD/build/v0.1.0.zip" python3 tests/independent-distribution.py
           bash scripts/assemble-release.sh "$TAG" release-assets
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

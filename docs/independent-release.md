@@ -12,3 +12,5 @@ The installer has the same commands as Uupd Indicator. It selects the latest pub
 CI preflight assembles release assets and exercises the actual Bash helper with the real ZIP, isolated directories and mocked GNOME/GitHub. No publication during ordinary CI.
 
 Starting with v0.2.0, archives include a GSettings schema, prefs.js and locale catalogs. Download the updated standalone helper before upgrading from v0.1.0. The new helper accepts the old schema-free archive and supports rollback; settings are kept by GSettings.
+
+CI tests the migration and rollback using the exact published v0.1.0 archive, pinned by SHA-256, rather than a synthetic prior version. Local distribution tests can set PREVIOUS_RELEASE_ZIP to that archive; without it the migration-specific test is skipped.
