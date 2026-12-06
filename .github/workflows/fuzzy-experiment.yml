@@ -1,0 +1,46 @@
+name: GJS fuzzy search experiment
+
+on:
+  push:
+    branches: ['bench/fuzzy-gjs']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Set up GJS and pinned benchmark dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gjs
+          gjs --version
+          npm ci --ignore-scripts
+          npm install --prefix /tmp/fuzzy-experiment --ignore-scripts --no-audit --no-fund --save-exact @leeoniya/ufuzzy@1.0.19
+          mkdir -p benchmarks/vendor
+          cp /tmp/fuzzy-experiment/node_modules/@leeoniya/ufuzzy/dist/uFuzzy.mjs benchmarks/vendor/
+          cp /tmp/fuzzy-experiment/node_modules/@leeoniya/ufuzzy/dist/uFuzzy.d.ts benchmarks/vendor/uFuzzy.d.mts
+      - name: Typecheck and compile prototype
+        run: |
+          npx --no-install tsc -p benchmarks/tsconfig.json
+          mkdir -p build/benchmarks/vendor
+          cp benchmarks/vendor/uFuzzy.mjs build/benchmarks/vendor/
+      - name: Benchmark in separate GJS processes
+        run: |
+          for trial in 1 2 3; do
+            for size in 100 500 1000; do
+              for engine in osa ufuzzy; do
+                echo "trial=$trial"
+                gjs -m build/benchmarks/fuzzy.js "$engine" "$size"
+              done
+            done
+          done

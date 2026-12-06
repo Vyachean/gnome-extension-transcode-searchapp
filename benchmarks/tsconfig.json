@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "../build",
+    "types": []
+  },
+  "include": [
+    "fuzzy.ts",
+    "../src/ambient.d.ts"
+  ]
+}
