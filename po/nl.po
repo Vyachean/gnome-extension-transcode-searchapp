@@ -55,8 +55,9 @@ msgstr "Open de GitHub-releases om op updates te controleren."
 msgid "Checking…"
 msgstr "Bezig met controleren…"
 
-msgid "New version available:"
-msgstr "Nieuwe versie beschikbaar:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Nieuwe versie beschikbaar: %s"
 
 msgid "No newer stable release."
 msgstr "Geen nieuwere stabiele versie."
@@ -69,3 +70,6 @@ msgstr "Kan niet controleren op updates."
 
 msgid "Unknown"
 msgstr "Onbekend"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "De nieuwste stabiele release ondersteunt deze GNOME-versie niet."

@@ -55,8 +55,9 @@ msgstr "Avaa GitHub-julkaisut tarkistaaksesi päivitykset."
 msgid "Checking…"
 msgstr "Tarkistetaan…"
 
-msgid "New version available:"
-msgstr "Uusi versio saatavilla:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Uusi versio saatavilla: %s"
 
 msgid "No newer stable release."
 msgstr "Ei uudempaa vakaata versiota."
@@ -69,3 +70,6 @@ msgstr "Päivitysten tarkistaminen epäonnistui."
 
 msgid "Unknown"
 msgstr "Tuntematon"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Uusin vakaa julkaisu ei tue tätä GNOME-versiota."

@@ -55,8 +55,9 @@ msgstr "Ανοίξτε τις εκδόσεις στο GitHub για να ελέ�
 msgid "Checking…"
 msgstr "Έλεγχος…"
 
-msgid "New version available:"
-msgstr "Διαθέσιμη νέα έκδοση:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Διαθέσιμη νέα έκδοση: %s"
 
 msgid "No newer stable release."
 msgstr "Δεν υπάρχει νεότερη σταθερή έκδοση."
@@ -69,3 +70,6 @@ msgstr "Αδυναμία ελέγχου για ενημερώσεις."
 
 msgid "Unknown"
 msgstr "Άγνωστη"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Η νεότερη σταθερή έκδοση δεν υποστηρίζει αυτή την έκδοση του GNOME."

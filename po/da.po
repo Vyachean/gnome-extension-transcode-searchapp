@@ -55,8 +55,9 @@ msgstr "Åbn udgivelserne på GitHub for at søge efter opdateringer."
 msgid "Checking…"
 msgstr "Kontrollerer …"
 
-msgid "New version available:"
-msgstr "Ny version tilgængelig:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Ny version tilgængelig: %s"
 
 msgid "No newer stable release."
 msgstr "Ingen nyere stabil version."
@@ -69,3 +70,6 @@ msgstr "Kunne ikke søge efter opdateringer."
 
 msgid "Unknown"
 msgstr "Ukendt"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Den seneste stabile udgivelse understøtter ikke denne GNOME-version."

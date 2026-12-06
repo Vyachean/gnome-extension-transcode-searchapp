@@ -55,8 +55,9 @@ msgstr "Malfermu la eldonojn en GitHub por kontroli ĝisdatigojn."
 msgid "Checking…"
 msgstr "Kontrolante…"
 
-msgid "New version available:"
-msgstr "Nova versio disponeblas:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Nova versio disponeblas: %s"
 
 msgid "No newer stable release."
 msgstr "Neniu pli nova stabila versio."
@@ -69,3 +70,6 @@ msgstr "Ne eblis kontroli ĝisdatigojn."
 
 msgid "Unknown"
 msgstr "Nekonata"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "La plej nova stabila eldono ne subtenas ĉi tiun version de GNOME."

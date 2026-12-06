@@ -55,8 +55,9 @@ msgstr "Güncellemeleri denetlemek için GitHub sürümlerini açın."
 msgid "Checking…"
 msgstr "Denetleniyor…"
 
-msgid "New version available:"
-msgstr "Yeni sürüm var:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Yeni sürüm var: %s"
 
 msgid "No newer stable release."
 msgstr "Daha yeni kararlı sürüm yok."
@@ -69,3 +70,6 @@ msgstr "Güncellemeler denetlenemedi."
 
 msgid "Unknown"
 msgstr "Bilinmiyor"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "En yeni kararlı sürüm bu GNOME sürümünü desteklemiyor."

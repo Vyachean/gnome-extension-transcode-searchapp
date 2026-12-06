@@ -55,8 +55,9 @@ msgstr "Vierç lis publicazions su GitHub par controlâ i inzornaments."
 msgid "Checking…"
 msgstr "Daûr a controlâ…"
 
-msgid "New version available:"
-msgstr "Gnove version disponibile:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Gnove version disponibile: %s"
 
 msgid "No newer stable release."
 msgstr "Nissune version stabile plui resinte."
@@ -69,3 +70,6 @@ msgstr "Impussibil controlâ i inzornaments."
 
 msgid "Unknown"
 msgstr "No cognossude"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "La ultime version stabile no supuarte cheste version di GNOME."

@@ -1,10 +1,10 @@
 # Localization
 
-The preferences UI has 20 translatable messages. English is the source language. Gettext selects the system locale; no language selector or runtime translation service is needed.
+The preferences UI has 21 translatable messages. English is the source language. Gettext selects the system locale; no language selector or runtime translation service is needed.
 
 ## Coverage policy
 
-The initial expanded set is based on the [GNOME 51 interface translation statistics](https://l10n.gnome.org/releases/gnome-51/), consulted 2026-12-06: include all 46 listed locales with at least 80% UI translation coverage. This measures translation completeness, not the number of users. Arabic, Bengali, Malay, Urdu and Vietnamese are additional widely used languages. Locale variants are preserved (British English, Brazilian Portuguese, both Chinese writing systems, Serbian Cyrillic and Latin). English fallback works for other locales. The resulting set has 51 catalogs, including British English.
+The initial expanded set is based on the [GNOME 51 interface translation statistics](https://l10n.gnome.org/releases/gnome-51/), consulted 2026-12-06: include all 45 listed locales with at least 80% UI translation coverage. This measures translation completeness, not the number of users. Arabic, Bengali, Malay, Norwegian Nynorsk, Urdu and Vietnamese are additional widely used languages. Locale variants are preserved (British English, Brazilian Portuguese, both Chinese writing systems, Serbian Cyrillic and Latin). English fallback works for other locales. The resulting set has 51 catalogs, including British English.
 
 The exact list is maintained in [po/LINGUAS](../po/LINGUAS). All translations are AI-assisted drafts; there has been no independent native-speaker or visual review. Contributions and corrections are welcome, especially for right-to-left languages and less widely resourced locales.
 

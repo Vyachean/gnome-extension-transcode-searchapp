@@ -55,8 +55,9 @@ msgstr "Ireki GitHubeko argitalpenak eguneratzeak bilatzeko."
 msgid "Checking…"
 msgstr "Egiaztatzen…"
 
-msgid "New version available:"
-msgstr "Bertsio berria eskuragarri:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Bertsio berria eskuragarri: %s"
 
 msgid "No newer stable release."
 msgstr "Ez dago bertsio egonkor berriagorik."
@@ -69,3 +70,6 @@ msgstr "Ezin izan dira eguneratzeak egiaztatu."
 
 msgid "Unknown"
 msgstr "Ezezaguna"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Azken bertsio egonkorrak ez du GNOMEren bertsio hau onartzen."

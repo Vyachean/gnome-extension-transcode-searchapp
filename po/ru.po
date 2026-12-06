@@ -54,8 +54,9 @@ msgstr "Откройте релизы на GitHub, чтобы проверить
 msgid "Checking…"
 msgstr "Проверка…"
 
-msgid "New version available:"
-msgstr "Доступна новая версия:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Доступна новая версия: %s"
 
 msgid "No newer stable release."
 msgstr "Нет более новой стабильной версии."
@@ -68,3 +69,6 @@ msgstr "Не удалось проверить обновления."
 
 msgid "Unknown"
 msgstr "Неизвестно"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Последний стабильный релиз не поддерживает эту версию GNOME."

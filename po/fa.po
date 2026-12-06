@@ -55,8 +55,9 @@ msgstr "برای بررسی به‌روزرسانی‌ها انتشارهای Gi
 msgid "Checking…"
 msgstr "در حال بررسی…"
 
-msgid "New version available:"
-msgstr "نسخهٔ جدید موجود است:"
+#, c-format
+msgid "New version available: %s"
+msgstr "نسخهٔ جدید موجود است: %s"
 
 msgid "No newer stable release."
 msgstr "نسخهٔ پایدار جدیدتری وجود ندارد."
@@ -69,3 +70,6 @@ msgstr "بررسی به‌روزرسانی‌ها ممکن نبود."
 
 msgid "Unknown"
 msgstr "نامعلوم"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "آخرین انتشار پایدار از این نسخهٔ GNOME پشتیبانی نمی‌کند."

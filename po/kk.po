@@ -55,8 +55,9 @@ msgstr "Жаңартуларды тексеру үшін GitHub шығарылы
 msgid "Checking…"
 msgstr "Тексерілуде…"
 
-msgid "New version available:"
-msgstr "Жаңа нұсқа қолжетімді:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Жаңа нұсқа қолжетімді: %s"
 
 msgid "No newer stable release."
 msgstr "Жаңарақ тұрақты нұсқа жоқ."
@@ -69,3 +70,6 @@ msgstr "Жаңартуларды тексеру мүмкін болмады."
 
 msgid "Unknown"
 msgstr "Белгісіз"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Соңғы тұрақты шығарылым GNOME-ның осы нұсқасын қолдамайды."

@@ -6,7 +6,7 @@ import {
   ExtensionPreferences,
   gettext as _,
 } from "resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js";
-import { type ReleaseResult, parseRelease } from "./releases.js";
+import { type ReleaseResult, checkCompatibility, parseRelease } from "./releases.js";
 
 const RELEASES_URL = "https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases";
 const API_URL =
@@ -23,13 +23,18 @@ function switchRow(
   return row;
 }
 
-function requestRelease(curl: string, cancel: Gio.Cancellable): Promise<string> {
+function requestRelease(curl: string, cancel: Gio.Cancellable, url: string): Promise<string> {
   const child = Gio.Subprocess.new(
     [
       curl,
       "-q",
       "--silent",
       "--proto",
+      "=https",
+      "--location",
+      "--max-redirs",
+      "3",
+      "--proto-redir",
       "=https",
       "--connect-timeout",
       "5",
@@ -40,7 +45,7 @@ function requestRelease(curl: string, cancel: Gio.Cancellable): Promise<string> 
       "--write-out",
       String.raw`\n%{http_code}`,
       "--",
-      API_URL,
+      url,
     ],
     Gio.SubprocessFlags.STDOUT_PIPE,
   );
@@ -66,13 +71,16 @@ function requestRelease(curl: string, cancel: Gio.Cancellable): Promise<string> 
 
 function releaseSubtitle(result: ReleaseResult): string {
   if (result.status === "available") {
-    return `${_("New version available:")} ${result.version}`;
+    return _("New version available: %s").replace("%s", `\u2066${result.version}\u2069`);
   }
   if (result.status === "current") {
     return _("No newer stable release.");
   }
   if (result.status === "unavailable") {
     return _("No stable release found.");
+  }
+  if (result.status === "incompatible") {
+    return _("The latest stable release does not support this GNOME version.");
   }
   return _("Unable to check for updates.");
 }
@@ -110,7 +118,11 @@ function addUpdates(page: Adw.PreferencesPage, window: PreferencesWindow, versio
     button.sensitive = false;
     check.subtitle = _("Checking…");
     try {
-      const result = parseRelease(await requestRelease(curl, cancel), version);
+      let result = parseRelease(await requestRelease(curl, cancel, API_URL), version);
+      if (result.status === "available" && !cancel.is_cancelled()) {
+        const manifest = `${RELEASES_URL}/download/v${result.version}/release.json`;
+        result = checkCompatibility(await requestRelease(curl, cancel, manifest), result.version);
+      }
       if (cancel.is_cancelled()) {
         return;
       }

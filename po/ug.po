@@ -55,8 +55,9 @@ msgstr "يېڭىلانمىلارنى تەكشۈرۈش ئۈچۈن GitHub نەشر
 msgid "Checking…"
 msgstr "تەكشۈرۈۋاتىدۇ…"
 
-msgid "New version available:"
-msgstr "يېڭى نەشرى بار:"
+#, c-format
+msgid "New version available: %s"
+msgstr "يېڭى نەشرى بار: %s"
 
 msgid "No newer stable release."
 msgstr "تېخىمۇ يېڭى مۇقىم نەشرى يوق."
@@ -69,3 +70,6 @@ msgstr "يېڭىلانمىلارنى تەكشۈرەلمىدى."
 
 msgid "Unknown"
 msgstr "نامەلۇم"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "ئەڭ يېڭى مۇقىم نەشرى GNOME نىڭ بۇ نەشرىنى قوللىمايدۇ."

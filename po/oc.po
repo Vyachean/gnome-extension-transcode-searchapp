@@ -55,8 +55,9 @@ msgstr "Dobrissètz las versions sus GitHub per verificar las mesas a jorn."
 msgid "Checking…"
 msgstr "Verificacion…"
 
-msgid "New version available:"
-msgstr "Version novèla disponibla :"
+#, c-format
+msgid "New version available: %s"
+msgstr "Version novèla disponibla : %s"
 
 msgid "No newer stable release."
 msgstr "Pas de version establa mai recenta."
@@ -69,3 +70,6 @@ msgstr "Impossible de verificar las mesas a jorn."
 
 msgid "Unknown"
 msgstr "Desconeguda"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "La darrièra version establa pren pas en carga aquesta version de GNOME."

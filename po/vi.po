@@ -55,8 +55,9 @@ msgstr "Mở các bản phát hành trên GitHub để kiểm tra cập nhật."
 msgid "Checking…"
 msgstr "Đang kiểm tra…"
 
-msgid "New version available:"
-msgstr "Có phiên bản mới:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Có phiên bản mới: %s"
 
 msgid "No newer stable release."
 msgstr "Không có phiên bản ổn định mới hơn."
@@ -69,3 +70,6 @@ msgstr "Không thể kiểm tra cập nhật."
 
 msgid "Unknown"
 msgstr "Không rõ"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Bản phát hành ổn định mới nhất không hỗ trợ phiên bản GNOME này."

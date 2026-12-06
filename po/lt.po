@@ -55,8 +55,9 @@ msgstr "Atverkite „GitHub“ leidimus, jei norite patikrinti atnaujinimus."
 msgid "Checking…"
 msgstr "Tikrinama…"
 
-msgid "New version available:"
-msgstr "Yra nauja versija:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Yra nauja versija: %s"
 
 msgid "No newer stable release."
 msgstr "Nėra naujesnės stabilios versijos."
@@ -69,3 +70,6 @@ msgstr "Nepavyko patikrinti atnaujinimų."
 
 msgid "Unknown"
 msgstr "Nežinoma"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Naujausias stabilus leidimas nepalaiko šios GNOME versijos."

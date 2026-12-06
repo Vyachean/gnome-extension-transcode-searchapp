@@ -55,8 +55,9 @@ msgstr "Odprite izdaje na GitHubu za preverjanje posodobitev."
 msgid "Checking…"
 msgstr "Preverjanje …"
 
-msgid "New version available:"
-msgstr "Na voljo je nova različica:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Na voljo je nova različica: %s"
 
 msgid "No newer stable release."
 msgstr "Ni novejše stabilne različice."
@@ -69,3 +70,6 @@ msgstr "Posodobitev ni mogoče preveriti."
 
 msgid "Unknown"
 msgstr "Neznana"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Najnovejša stabilna izdaja ne podpira te različice GNOME."

@@ -55,8 +55,9 @@ msgstr "अद्यतन जाँचने के लिए GitHub रिल�
 msgid "Checking…"
 msgstr "जाँच हो रही है…"
 
-msgid "New version available:"
-msgstr "नया संस्करण उपलब्ध है:"
+#, c-format
+msgid "New version available: %s"
+msgstr "नया संस्करण उपलब्ध है: %s"
 
 msgid "No newer stable release."
 msgstr "कोई नया स्थिर संस्करण नहीं है।"
@@ -69,3 +70,6 @@ msgstr "अद्यतन जाँचना संभव नहीं हु�
 
 msgid "Unknown"
 msgstr "अज्ञात"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "नवीनतम स्थिर रिलीज़ GNOME के इस संस्करण का समर्थन नहीं करती।"

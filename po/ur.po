@@ -55,8 +55,9 @@ msgstr "تازہ کاریاں چیک کرنے کے لیے GitHub ریلیزز ک
 msgid "Checking…"
 msgstr "چیک ہو رہا ہے…"
 
-msgid "New version available:"
-msgstr "نیا ورژن دستیاب ہے:"
+#, c-format
+msgid "New version available: %s"
+msgstr "نیا ورژن دستیاب ہے: %s"
 
 msgid "No newer stable release."
 msgstr "کوئی نیا مستحکم ورژن نہیں ہے۔"
@@ -69,3 +70,6 @@ msgstr "تازہ کاریاں چیک نہیں ہو سکیں۔"
 
 msgid "Unknown"
 msgstr "نامعلوم"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "تازہ ترین مستحکم ریلیز GNOME کے اس ورژن کو سپورٹ نہیں کرتی۔"

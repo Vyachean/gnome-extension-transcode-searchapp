@@ -55,8 +55,9 @@ msgstr "হালনাগাদ পরীক্ষা করতে GitHub প�
 msgid "Checking…"
 msgstr "পরীক্ষা করা হচ্ছে…"
 
-msgid "New version available:"
-msgstr "নতুন সংস্করণ উপলব্ধ:"
+#, c-format
+msgid "New version available: %s"
+msgstr "নতুন সংস্করণ উপলব্ধ: %s"
 
 msgid "No newer stable release."
 msgstr "আরও নতুন স্থিতিশীল সংস্করণ নেই।"
@@ -69,3 +70,6 @@ msgstr "হালনাগাদ পরীক্ষা করা যায়ন
 
 msgid "Unknown"
 msgstr "অজানা"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "সর্বশেষ স্থিতিশীল সংস্করণটি GNOME-এর এই সংস্করণ সমর্থন করে না।"

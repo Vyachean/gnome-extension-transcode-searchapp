@@ -55,8 +55,9 @@ msgstr "Buka keluaran GitHub untuk menyemak kemas kini."
 msgid "Checking…"
 msgstr "Sedang menyemak…"
 
-msgid "New version available:"
-msgstr "Versi baharu tersedia:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Versi baharu tersedia: %s"
 
 msgid "No newer stable release."
 msgstr "Tiada versi stabil yang lebih baharu."
@@ -69,3 +70,6 @@ msgstr "Tidak dapat menyemak kemas kini."
 
 msgid "Unknown"
 msgstr "Tidak diketahui"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Keluaran stabil terkini tidak menyokong versi GNOME ini."

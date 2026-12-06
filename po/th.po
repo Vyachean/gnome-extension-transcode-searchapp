@@ -55,8 +55,9 @@ msgstr "เปิดรุ่นเผยแพร่บน GitHub เพื่�
 msgid "Checking…"
 msgstr "กำลังตรวจสอบ…"
 
-msgid "New version available:"
-msgstr "มีรุ่นใหม่:"
+#, c-format
+msgid "New version available: %s"
+msgstr "มีรุ่นใหม่: %s"
 
 msgid "No newer stable release."
 msgstr "ไม่มีรุ่นเสถียรที่ใหม่กว่า"
@@ -69,3 +70,6 @@ msgstr "ไม่สามารถตรวจสอบการอัปเด
 
 msgid "Unknown"
 msgstr "ไม่ทราบ"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "รุ่นเสถียรล่าสุดไม่รองรับ GNOME รุ่นนี้"

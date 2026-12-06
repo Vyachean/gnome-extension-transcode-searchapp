@@ -55,8 +55,9 @@ msgstr "Otvorte vydania na GitHube a skontrolujte aktualizácie."
 msgid "Checking…"
 msgstr "Kontroluje sa…"
 
-msgid "New version available:"
-msgstr "Dostupná nová verzia:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Dostupná nová verzia: %s"
 
 msgid "No newer stable release."
 msgstr "Žiadna novšia stabilná verzia."
@@ -69,3 +70,6 @@ msgstr "Nepodarilo sa skontrolovať aktualizácie."
 
 msgid "Unknown"
 msgstr "Neznáma"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Najnovšie stabilné vydanie nepodporuje túto verziu GNOME."

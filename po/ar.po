@@ -55,8 +55,9 @@ msgstr "افتح إصدارات GitHub للتحقق من التحديثات."
 msgid "Checking…"
 msgstr "جارٍ التحقق…"
 
-msgid "New version available:"
-msgstr "يتوفر إصدار جديد:"
+#, c-format
+msgid "New version available: %s"
+msgstr "يتوفر إصدار جديد: %s"
 
 msgid "No newer stable release."
 msgstr "لا يوجد إصدار مستقر أحدث."
@@ -69,3 +70,6 @@ msgstr "تعذر التحقق من التحديثات."
 
 msgid "Unknown"
 msgstr "غير معروف"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "أحدث إصدار مستقر لا يدعم إصدار GNOME هذا."

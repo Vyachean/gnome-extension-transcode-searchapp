@@ -292,11 +292,6 @@ if [[ "$action" != rollback ]]; then
   fi
   if [[ -n "$current" ]] && newer "$current" "$version"; then die "Downgrade refused; use rollback"; fi
   if [[ "$version" == "$current" && "$reinstall" == 0 ]]; then echo "Already installed"; exit 0; fi
-  if jq -e 'has("settings-schema")' "$staged/metadata.json" >/dev/null; then
-    [[ -f "$staged/$schema_file" && -f "$staged/prefs.js" ]] || die "Missing preferences or schema"
-    command -v glib-compile-schemas >/dev/null || die "Missing glib-compile-schemas"
-    glib-compile-schemas --strict "$staged/schemas" || die "Invalid schema"
-  fi
 else
   [[ -n "$current" ]] || die "Not installed"
   previous=$(installed_version "$backup") || exit 1
@@ -304,6 +299,21 @@ else
   compatible "$backup/metadata.json"
   staged="$tmp/new"
   cp -a -- "$backup" "$staged"
+fi
+
+# Validate the staged schema for both updates and rollback before touching GNOME.
+if jq -e 'has("settings-schema")' "$staged/metadata.json" >/dev/null; then
+  [[ -f "$staged/$schema_file" && -f "$staged/prefs.js" ]] || die "Missing preferences or schema"
+  for tool in glib-compile-schemas gsettings; do
+    command -v "$tool" >/dev/null || die "Required command missing: $tool"
+  done
+  glib-compile-schemas --strict "$staged/schemas" || die "Invalid schema"
+  for key in layout-search typo-search; do
+    [[ "$(GSETTINGS_BACKEND=memory gsettings --schemadir "$staged/schemas" range "$schema:/org/gnome/shell/extensions/transcode-appsearch/" "$key")" == 'type b' ]] || die "Invalid schema key: $key"
+    [[ "$(GSETTINGS_BACKEND=memory gsettings --schemadir "$staged/schemas" get "$schema:/org/gnome/shell/extensions/transcode-appsearch/" "$key")" == true ]] || die "Invalid schema default: $key"
+  done
+elif [[ -f "$staged/prefs.js" ]]; then
+  die "Preferences require schema metadata"
 fi
 
 # All installation/rollback moves stay on one filesystem. Keep independent

@@ -55,8 +55,9 @@ msgstr "יש לפתוח את המהדורות ב־GitHub כדי לבדוק עד�
 msgid "Checking…"
 msgstr "מתבצעת בדיקה…"
 
-msgid "New version available:"
-msgstr "גרסה חדשה זמינה:"
+#, c-format
+msgid "New version available: %s"
+msgstr "גרסה חדשה זמינה: %s"
 
 msgid "No newer stable release."
 msgstr "אין גרסה יציבה חדשה יותר."
@@ -69,3 +70,6 @@ msgstr "לא ניתן לבדוק עדכונים."
 
 msgid "Unknown"
 msgstr "לא ידוע"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "הגרסה היציבה העדכנית ביותר אינה תומכת בגרסה זו של GNOME."

@@ -55,8 +55,9 @@ msgstr "Nyissa meg a GitHub-kiadásokat a frissítések kereséséhez."
 msgid "Checking…"
 msgstr "Ellenőrzés…"
 
-msgid "New version available:"
-msgstr "Új verzió érhető el:"
+#, c-format
+msgid "New version available: %s"
+msgstr "Új verzió érhető el: %s"
 
 msgid "No newer stable release."
 msgstr "Nincs újabb stabil verzió."
@@ -69,3 +70,6 @@ msgstr "Nem sikerült ellenőrizni a frissítéseket."
 
 msgid "Unknown"
 msgstr "Ismeretlen"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "A legújabb stabil kiadás nem támogatja a GNOME ezen verzióját."

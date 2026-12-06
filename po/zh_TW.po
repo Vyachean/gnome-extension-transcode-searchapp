@@ -55,8 +55,9 @@ msgstr "開啟 GitHub 發行版本頁面以檢查更新。"
 msgid "Checking…"
 msgstr "正在檢查…"
 
-msgid "New version available:"
-msgstr "有新版本可用："
+#, c-format
+msgid "New version available: %s"
+msgstr "有新版本可用：%s"
 
 msgid "No newer stable release."
 msgstr "沒有更新的穩定版本。"
@@ -69,3 +70,6 @@ msgstr "無法檢查更新。"
 
 msgid "Unknown"
 msgstr "未知"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "最新穩定版不支援此 GNOME 版本。"
