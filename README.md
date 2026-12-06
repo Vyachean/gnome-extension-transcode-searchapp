@@ -8,6 +8,7 @@ For example, typing `ашкуащч` on a Russian keyboard can find Firefox.
 
 - Native GNOME application search always runs first. If it finds an application, its results are returned unchanged.
 - If no application matches, try up to three distinct keyboard-layout corrections, stopping at the first one with application matches. Native system actions are kept; converted system actions are not added.
+- If native and corrected searches find no app, a bounded one-edit matcher searches application names (including a typo plus a wrong layout). No external runtime library or disk index.
 - Uses configured XKB layouts and variants plus US English. US targets are tried first within each source layout, in configured source order.
 - No runtime dependencies, background services, timers, extra preferences, or subprocesses.
 
@@ -24,7 +25,7 @@ gnome-extensions disable transcode-appsearch@k.kubusha@gmail.com
 gnome-extensions install --force transcode-appsearch.shell-extension.zip
 ```
 
-Log out and back in, then enable `transcode-appsearch@vyachean.github.io` in Extensions or via the CLI. Do not run both forks simultaneously.
+Log out and back in, then enable `transcode-appsearch@vyachean.github.io` in Extensions or via the CLI. Do not run both forks simultaneously. Disable GNOME Fuzzy App Search as well; it overrides the same GNOME method.
 
 ## Build and validate
 

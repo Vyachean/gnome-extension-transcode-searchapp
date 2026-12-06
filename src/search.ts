@@ -22,6 +22,8 @@ export interface SearchState {
 
 export const MAX_EXTRA_SEARCHES = 3;
 
+type FuzzyFallback<Provider> = (provider: Provider, queries: readonly (readonly string[])[], stopped: () => boolean) => string[];
+
 function resultIds(values: readonly unknown[]): string[] {
   return values.filter((value): value is string => typeof value === "string");
 }
@@ -31,6 +33,7 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
   state: SearchState,
   isReady: (provider: Provider) => boolean,
   onError: (error: unknown) => void,
+  fuzzy?: FuzzyFallback<Provider>,
 ): SearchMethod<Provider, Token> {
   return async function searchWithLayouts(
     this: Provider,
@@ -51,12 +54,14 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
       return native;
     }
 
+    const candidates: string[][] = [terms];
     let attempts = 0;
     for (const query of convertedQueries(terms, maps)) {
       if (state.maps !== maps || cancellable.is_cancelled() || attempts >= MAX_EXTRA_SEARCHES) {
         break;
       }
       attempts += 1;
+      candidates.push(query);
       try {
         // The native provider performs filtering and ranking. Stop after the first useful correction.
         // oxlint-disable-next-line eslint/no-await-in-loop
@@ -75,7 +80,19 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
         onError(error);
       }
     }
-    return native;
+    const stopped = (): boolean => state.maps !== maps || cancellable.is_cancelled();
+    if (fuzzy === undefined || stopped()) {
+      return native;
+    }
+    try {
+      const extras = fuzzy(this, candidates, stopped);
+      return stopped() ? native : [...new Set([...native, ...extras.filter((id) => id.endsWith(".desktop"))])];
+    } catch (error) {
+      if (!stopped()) {
+        onError(error);
+      }
+      return native;
+    }
   };
 }
 

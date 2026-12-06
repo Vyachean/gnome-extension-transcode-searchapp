@@ -13,6 +13,7 @@ root = Path.cwd()
 archive = root / "dist/transcode-appsearch.shell-extension.zip"
 files = {
     "extension.js": root / "build/src/extension.js",
+    "fuzzy.js": root / "build/src/fuzzy.js",
     "search.js": root / "build/src/search.js",
     "layouts.js": root / "build/src/layouts.js",
     "AUTHORS.md": root / "AUTHORS.md",
