@@ -4,12 +4,31 @@ on:
   push:
     tags:
       - 'v*'
+    branches: [master]
+    paths: ['.github/release-request.json']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag pointing to the selected master revision
+        type: string
+        required: true
+      publish:
+        description: Explicitly approve publishing a test release
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+concurrency:
+  group: independent-release
+  cancel-in-progress: false
+
 jobs:
   build:
+    if: github.event_name != 'workflow_dispatch' || (github.ref == 'refs/heads/master' && inputs.publish)
+    outputs:
+      tag: ${{ steps.target.outputs.tag }}
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -17,11 +36,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Validate release tag
-        run: |
-          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/master
-          [[ "$GITHUB_REF_NAME" == "v$(node -p "require('./package.json').version")" ]]
       - name: Set up Node
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
@@ -34,15 +48,39 @@ jobs:
           .venv/bin/pip install -r requirements-dev.txt
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
           npm ci --ignore-scripts
+      - name: Resolve explicit release target
+        id: target
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_EVENT_NAME:$GITHUB_REF_TYPE" in
+            push:branch)
+              [[ "$GITHUB_REF" == refs/heads/master ]]
+              tag=$(jq -er 'select(.mode == "prerelease" and .publish == true) | .tag' .github/release-request.json)
+              ;;
+            push:tag) tag=$GITHUB_REF_NAME ;;
+            workflow_dispatch:branch) tag=$REQUESTED_TAG ;;
+            *) exit 1 ;;
+          esac
+          [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ "$tag" == "v$(jq -er .version package.json)" ]]
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/master
+          if [[ "$GITHUB_REF_TYPE" == tag || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$(git rev-parse "refs/tags/$tag^{commit}")" == "$GITHUB_SHA" ]]
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Audit npm dependencies
         run: npm audit --audit-level=high
       - name: Validate and package
         run: bash scripts/package.sh
       - name: Test installer and assemble release assets
+        env:
+          TAG: ${{ steps.target.outputs.tag }}
         run: |
           shellcheck transcode-appsearch-update.sh scripts/assemble-release.sh
           python3 tests/independent-distribution.py
-          bash scripts/assemble-release.sh "$GITHUB_REF_NAME" release-assets
+          bash scripts/assemble-release.sh "$TAG" release-assets
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release-bundle
@@ -59,12 +97,27 @@ jobs:
         with:
           name: release-bundle
           path: release-assets
-      - name: Verify and prepare draft GitHub release
+      - name: Verify and publish explicitly requested prerelease
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
+          set -euo pipefail
           cd release-assets
           sha256sum -c SHA256SUMS
-          jq -e --arg tag "$GITHUB_REF_NAME" --arg commit "$GITHUB_SHA" --arg repo "$GH_REPO" '.tag == $tag and .commit == $commit and .repository == $repo' release.json
-          gh release create "$GITHUB_REF_NAME" ./* --verify-tag --draft --prerelease --title "$GITHUB_REF_NAME (test release)" --notes-file RELEASE-NOTES.md
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          jq -e --arg tag "$TAG" --arg commit "$GITHUB_SHA" --arg repo "$GH_REPO" '.tag == $tag and .commit == $commit and .repository == $repo' release.json
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" --slurp > ../existing-releases.json
+          jq -e --arg tag "$TAG" 'all(.[][]; .tag_name != $tag)' ../existing-releases.json
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == branch ]]; then
+            [[ "$(gh api "repos/$GH_REPO/git/ref/heads/master" --jq .object.sha)" == "$GITHUB_SHA" ]]
+            gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA" >/dev/null
+          fi
+          [[ "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" == "$GITHUB_SHA" ]]
+          gh release create "$TAG" ./* --verify-tag --draft --prerelease --title "$TAG (test release)" --notes-file RELEASE-NOTES.md
+          [[ "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" == "$GITHUB_SHA" ]]
+          # A tag-only build stays a draft; explicit requests publish test releases.
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            gh release edit "$TAG" --draft=false --prerelease --latest=false
+          fi

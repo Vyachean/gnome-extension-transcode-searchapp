@@ -120,6 +120,18 @@ printf '200\\n'
             self.local(ok=False)
         self.assertFalse(self.target.exists())
 
+    def test_same_version_reinstall(self):
+        self.local()
+        marker = self.target / "marker"
+        marker.write_text("CI build")
+        self.local()
+        self.assertTrue(marker.exists())
+        self.run_helper("update", "--reinstall", "--zip", str(self.home / "local.zip"),
+                        "--sha256", digest(DATA))
+        self.assertFalse(marker.exists())
+        self.run_helper("rollback")
+        self.assertEqual(marker.read_text(), "CI build")
+
     def test_failed_enable_restores_previous_files(self):
         self.local()
         self.state.write_text(UUID + "\n")

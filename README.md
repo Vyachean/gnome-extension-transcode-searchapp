@@ -16,7 +16,7 @@ This conservative fallback deliberately prioritizes native results and limits wo
 
 ## Quick start
 
-GitHub Releases is the only publication channel; this fork is developed with AI assistance. Review the code, tests and release notes before installing. **No stable release exists yet.** Until real GNOME 51 acceptance, select an explicitly published test release from [Releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases) or a verified CI ZIP (see below). The following commands apply once a stable release is published.
+GitHub Releases is the only publication channel; this fork is developed with AI assistance. Review the code, tests and release notes before installing. Until real GNOME 51 acceptance, select an explicitly published test release from [Releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases) or a verified CI ZIP (see below). The following commands apply once a stable release is published.
 
 1. Download the inspectable standalone installer (do not execute a network response):
 
@@ -42,7 +42,7 @@ gnome-extensions enable transcode-appsearch@vyachean.github.io
 bash "$HOME/transcode-appsearch-update.sh" update
 ```
 
-Log out and back in after an update. The helper retains enabled state and one previous copy. Download a fresh helper explicitly to update the helper itself. Use the release-specific commands for prereleases (`--tag vX.Y.Z`); the default selects stable releases only.
+Log out and back in after an update. The helper retains enabled state and one previous copy. Download a fresh helper explicitly to update the helper itself. Use the release-specific commands for prereleases (`--tag vX.Y.Z`); the default selects stable releases only. If replacing an existing CI build with the same version, use `update --tag vX.Y.Z --reinstall` so the exact published files are installed.
 
 ## Installation details
 
