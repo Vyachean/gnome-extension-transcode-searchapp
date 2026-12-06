@@ -1,6 +1,6 @@
 export type ReleaseResult =
   | { status: "available"; version: string }
-  | { status: "current" | "unavailable" | "error" };
+  | { status: "current" | "unavailable" | "incompatible" | "error" };
 
 const NOT_FOUND = -1;
 const VERSION = /^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$/u;
@@ -57,6 +57,38 @@ export function parseRelease(response: string, installed: string): ReleaseResult
       return { status: "error" };
     }
     return isNewer(next, current) ? { status: "available", version } : { status: "current" };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+export function checkCompatibility(response: string, version: string): ReleaseResult {
+  const separator = response.lastIndexOf("\n");
+  if (separator === NOT_FOUND || response.slice(separator + 1).trim() !== "200") {
+    return { status: "error" };
+  }
+  try {
+    const manifest: unknown = JSON.parse(response.slice(0, separator));
+    if (
+      typeof manifest !== "object" ||
+      manifest === null ||
+      !("uuid" in manifest) ||
+      manifest.uuid !== "transcode-appsearch@vyachean.github.io" ||
+      !("tag" in manifest) ||
+      manifest.tag !== `v${version}` ||
+      !("version-name" in manifest) ||
+      manifest["version-name"] !== version ||
+      !("shell-version" in manifest) ||
+      !Array.isArray(manifest["shell-version"]) ||
+      manifest["shell-version"].length === 0 ||
+      !manifest["shell-version"].every((item: unknown) => typeof item === "string")
+    ) {
+      return { status: "error" };
+    }
+    // This release targets GNOME Shell 51 exclusively.
+    return manifest["shell-version"].includes("51")
+      ? { status: "available", version }
+      : { status: "incompatible" };
   } catch {
     return { status: "error" };
   }

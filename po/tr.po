@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: tr\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Genel"
+
+msgid "Application search"
+msgstr "Uygulama arama"
+
+msgid "Search across keyboard layouts"
+msgstr "Farklı klavye düzenlerinde arama"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Yapılandırılmış klavye düzenleri arasında geçiş yapmadan uygulamaları bulun."
+
+msgid "Search with typos"
+msgstr "Yazım hatalarıyla arama"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "“firfeox” yazsanız bile Firefox’u bulun."
+
+msgid "Updates"
+msgstr "Güncellemeler"
+
+msgid "Installed version"
+msgstr "Kurulu sürüm"
+
+msgid "Check for updates"
+msgstr "Güncellemeleri denetle"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Yalnızca istendiğinde GitHub’a bağlanır. Güncelleme kurmaz."
+
+msgid "Check"
+msgstr "Denetle"
+
+msgid "Open"
+msgstr "Aç"
+
+msgid "GitHub releases"
+msgstr "GitHub sürümleri"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Güncellemeleri denetlemek için GitHub sürümlerini açın."
+
+msgid "Checking…"
+msgstr "Denetleniyor…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "Yeni sürüm var: %s"
+
+msgid "No newer stable release."
+msgstr "Daha yeni kararlı sürüm yok."
+
+msgid "No stable release found."
+msgstr "Kararlı sürüm bulunamadı."
+
+msgid "Unable to check for updates."
+msgstr "Güncellemeler denetlenemedi."
+
+msgid "Unknown"
+msgstr "Bilinmiyor"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "En yeni kararlı sürüm bu GNOME sürümünü desteklemiyor."

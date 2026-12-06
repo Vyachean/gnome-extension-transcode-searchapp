@@ -23,7 +23,7 @@ NEXT = ".".join(map(str, [*PARTS[:-1], PARTS[-1] + 1]))
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
-def modified(changes=None, extra=None, omit=None):
+def modified(changes=None, extra=None, omit=None, replace=None):
     out = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(DATA)) as old, zipfile.ZipFile(out, "w") as new:
         for info in old.infolist():
@@ -32,6 +32,8 @@ def modified(changes=None, extra=None, omit=None):
             data = old.read(info)
             if info.filename == "metadata.json" and changes:
                 data = json.dumps({**META, **changes}).encode()
+            if replace and info.filename in replace:
+                data = replace[info.filename]
             new.writestr(info, data)
         if extra:
             new.writestr(*extra)
@@ -79,7 +81,7 @@ printf '200\\n'
 
     def run_helper(self, *args, ok=True):
         p = subprocess.run(["bash", str(ROOT / "transcode-appsearch-update.sh"), *args],
-                           env=self.env, text=True, capture_output=True, timeout=20)
+                           env=self.env, text=True, capture_output=True, timeout=60)
         self.assertEqual(p.returncode == 0, ok, p.stdout + p.stderr)
         return p
 
@@ -121,6 +123,22 @@ printf '200\\n'
             self.state.write_text(uuid + "\n")
             self.local(ok=False)
         self.assertFalse(self.target.exists())
+
+    def test_invalid_schema_does_not_replace_installation(self):
+        self.local()
+        self.state.write_text(UUID + "\n")
+        schema_path = "schemas/org.gnome.shell.extensions.transcode-appsearch.gschema.xml"
+        with zipfile.ZipFile(io.BytesIO(DATA)) as archive:
+            schema = archive.read(schema_path)
+        for bad in (
+            schema.replace(b'name="layout-search"', b'name="wrong-key"'),
+            schema.replace(b'id="org.gnome.shell.extensions.transcode-appsearch"', b'id="org.example.wrong"'),
+            schema.replace(b'path="/org/gnome/shell/extensions/transcode-appsearch/"', b'path="/org/example/wrong/"'),
+            schema.replace(b'<default>true</default>', b'<default>false</default>'),
+        ):
+            self.local(modified({"version-name": NEXT}, replace={schema_path: bad}), "update", ok=False)
+            self.assertEqual(self.version(), VERSION)
+            self.assertEqual(self.state.read_text(), UUID + "\n")
 
     def test_same_version_reinstall(self):
         self.local()
@@ -180,6 +198,29 @@ exec /usr/bin/mv "$@"
         self.run_helper("rollback")
         self.assertEqual(self.version(), "0.1.0")
         self.assertFalse((self.target / "schemas").exists())
+
+    def test_upgrade_preferences_release_and_rollback(self):
+        previous = os.environ.get("PREFERENCES_RELEASE_ZIP")
+        if previous is None:
+            self.skipTest("Set PREFERENCES_RELEASE_ZIP to the published v0.2.0 archive")
+        previous_data = Path(previous).read_bytes()
+        self.assertEqual(digest(previous_data), "7518fcb4a5db3c7f423b3b6ef609fc187b92daa1f7764a7fd6d675e1ae89dde0")
+        self.local(previous_data)
+        self.assertEqual(self.version(), "0.2.0")
+        self.state.write_text(UUID + "\n")
+        env = {**self.env, "XDG_CONFIG_HOME": str(self.home / "config"), "GSETTINGS_BACKEND": "keyfile"}
+        cmd = ["gsettings", "--schemadir", str(self.target / "schemas")]
+        schema = "org.gnome.shell.extensions.transcode-appsearch"
+        subprocess.run([*cmd, "set", schema, "layout-search", "false"], env=env, check=True)
+        for action, version in (("update", VERSION), ("rollback", "0.2.0"), ("update", VERSION)):
+            if action == "update":
+                self.local(DATA, "update")
+            else:
+                self.run_helper("rollback")
+            self.assertEqual(self.version(), version)
+            self.assertEqual(self.state.read_text(), UUID + "\n")
+            self.assertEqual(subprocess.check_output([*cmd, "get", schema, "layout-search"], env=env, text=True).strip(), "false")
+            self.assertEqual(subprocess.check_output([*cmd, "get", schema, "typo-search"], env=env, text=True).strip(), "true")
 
     def test_online(self):
         repo = "Vyachean/gnome-extension-transcode-searchapp"

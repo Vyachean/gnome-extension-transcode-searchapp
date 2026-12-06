@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: eu\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Orokorra"
+
+msgid "Application search"
+msgstr "Aplikazioen bilaketa"
+
+msgid "Search across keyboard layouts"
+msgstr "Bilaketa teklatu-diseinu desberdinetan"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Bilatu aplikazioak konfiguratutako teklatu-diseinuen artean aldatu gabe."
+
+msgid "Search with typos"
+msgstr "Bilaketa idazketa-akatsekin"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Bilatu Firefox «firfeox» idatzita ere."
+
+msgid "Updates"
+msgstr "Eguneratzeak"
+
+msgid "Installed version"
+msgstr "Instalatutako bertsioa"
+
+msgid "Check for updates"
+msgstr "Bilatu eguneratzeak"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "GitHubera eskaera egitean soilik konektatzen da. Ez du eguneratzerik instalatzen."
+
+msgid "Check"
+msgstr "Egiaztatu"
+
+msgid "Open"
+msgstr "Ireki"
+
+msgid "GitHub releases"
+msgstr "GitHubeko argitalpenak"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Ireki GitHubeko argitalpenak eguneratzeak bilatzeko."
+
+msgid "Checking…"
+msgstr "Egiaztatzen…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "Bertsio berria eskuragarri: %s"
+
+msgid "No newer stable release."
+msgstr "Ez dago bertsio egonkor berriagorik."
+
+msgid "No stable release found."
+msgstr "Ez da argitalpen egonkorrik aurkitu."
+
+msgid "Unable to check for updates."
+msgstr "Ezin izan dira eguneratzeak egiaztatu."
+
+msgid "Unknown"
+msgstr "Ezezaguna"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Azken bertsio egonkorrak ez du GNOMEren bertsio hau onartzen."

@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: ar\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "عام"
+
+msgid "Application search"
+msgstr "البحث عن التطبيقات"
+
+msgid "Search across keyboard layouts"
+msgstr "البحث عبر تخطيطات لوحة المفاتيح"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "اعثر على التطبيقات دون التبديل بين تخطيطات لوحة المفاتيح المضبوطة."
+
+msgid "Search with typos"
+msgstr "البحث مع الأخطاء المطبعية"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "اعثر على Firefox حتى عند كتابة «firfeox»."
+
+msgid "Updates"
+msgstr "التحديثات"
+
+msgid "Installed version"
+msgstr "الإصدار المثبت"
+
+msgid "Check for updates"
+msgstr "التحقق من التحديثات"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "يتصل بـ GitHub عند الطلب فقط. لا يثبت التحديثات."
+
+msgid "Check"
+msgstr "تحقق"
+
+msgid "Open"
+msgstr "افتح"
+
+msgid "GitHub releases"
+msgstr "إصدارات GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "افتح إصدارات GitHub للتحقق من التحديثات."
+
+msgid "Checking…"
+msgstr "جارٍ التحقق…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "يتوفر إصدار جديد: %s"
+
+msgid "No newer stable release."
+msgstr "لا يوجد إصدار مستقر أحدث."
+
+msgid "No stable release found."
+msgstr "لم يُعثر على إصدار مستقر."
+
+msgid "Unable to check for updates."
+msgstr "تعذر التحقق من التحديثات."
+
+msgid "Unknown"
+msgstr "غير معروف"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "أحدث إصدار مستقر لا يدعم إصدار GNOME هذا."

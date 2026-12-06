@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: lt\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Bendra"
+
+msgid "Application search"
+msgstr "Programų paieška"
+
+msgid "Search across keyboard layouts"
+msgstr "Paieška naudojant skirtingus klaviatūros išdėstymus"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Raskite programas neperjungdami nustatytų klaviatūros išdėstymų."
+
+msgid "Search with typos"
+msgstr "Paieška su rašybos klaidomis"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Raskite „Firefox“ net įvedę „firfeox“."
+
+msgid "Updates"
+msgstr "Atnaujinimai"
+
+msgid "Installed version"
+msgstr "Įdiegta versija"
+
+msgid "Check for updates"
+msgstr "Tikrinti atnaujinimus"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Prisijungia prie „GitHub“ tik paprašius. Neįdiegia atnaujinimų."
+
+msgid "Check"
+msgstr "Tikrinti"
+
+msgid "Open"
+msgstr "Atverti"
+
+msgid "GitHub releases"
+msgstr "„GitHub“ leidimai"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Atverkite „GitHub“ leidimus, jei norite patikrinti atnaujinimus."
+
+msgid "Checking…"
+msgstr "Tikrinama…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "Yra nauja versija: %s"
+
+msgid "No newer stable release."
+msgstr "Nėra naujesnės stabilios versijos."
+
+msgid "No stable release found."
+msgstr "Nerasta stabilaus leidimo."
+
+msgid "Unable to check for updates."
+msgstr "Nepavyko patikrinti atnaujinimų."
+
+msgid "Unknown"
+msgstr "Nežinoma"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Naujausias stabilus leidimas nepalaiko šios GNOME versijos."

@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: nb\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Generelt"
+
+msgid "Application search"
+msgstr "Programsøk"
+
+msgid "Search across keyboard layouts"
+msgstr "Søk på tvers av tastaturoppsett"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Finn programmer uten å bytte mellom de konfigurerte tastaturoppsettene."
+
+msgid "Search with typos"
+msgstr "Søk med skrivefeil"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Finn Firefox selv om du skriver «firfeox»."
+
+msgid "Updates"
+msgstr "Oppdateringer"
+
+msgid "Installed version"
+msgstr "Installert versjon"
+
+msgid "Check for updates"
+msgstr "Se etter oppdateringer"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Kontakter bare GitHub på forespørsel. Installerer ikke oppdateringer."
+
+msgid "Check"
+msgstr "Sjekk"
+
+msgid "Open"
+msgstr "Åpne"
+
+msgid "GitHub releases"
+msgstr "Utgivelser på GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Åpne utgivelsene på GitHub for å se etter oppdateringer."
+
+msgid "Checking…"
+msgstr "Sjekker…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "Ny versjon tilgjengelig: %s"
+
+msgid "No newer stable release."
+msgstr "Ingen nyere stabil versjon."
+
+msgid "No stable release found."
+msgstr "Fant ingen stabil utgivelse."
+
+msgid "Unable to check for updates."
+msgstr "Kunne ikke se etter oppdateringer."
+
+msgid "Unknown"
+msgstr "Ukjent"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Den nyeste stabile utgivelsen støtter ikke denne GNOME-versjonen."

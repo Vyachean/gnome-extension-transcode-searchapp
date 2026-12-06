@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: ms\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Umum"
+
+msgid "Application search"
+msgstr "Carian aplikasi"
+
+msgid "Search across keyboard layouts"
+msgstr "Carian merentas susun atur papan kekunci"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Cari aplikasi tanpa bertukar antara susun atur papan kekunci yang dikonfigurasi."
+
+msgid "Search with typos"
+msgstr "Carian dengan kesilapan menaip"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Cari Firefox walaupun anda menaip “firfeox”."
+
+msgid "Updates"
+msgstr "Kemas kini"
+
+msgid "Installed version"
+msgstr "Versi dipasang"
+
+msgid "Check for updates"
+msgstr "Semak kemas kini"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Menghubungi GitHub hanya apabila diminta. Tidak memasang kemas kini."
+
+msgid "Check"
+msgstr "Semak"
+
+msgid "Open"
+msgstr "Buka"
+
+msgid "GitHub releases"
+msgstr "Keluaran GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Buka keluaran GitHub untuk menyemak kemas kini."
+
+msgid "Checking…"
+msgstr "Sedang menyemak…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "Versi baharu tersedia: %s"
+
+msgid "No newer stable release."
+msgstr "Tiada versi stabil yang lebih baharu."
+
+msgid "No stable release found."
+msgstr "Tiada keluaran stabil ditemukan."
+
+msgid "Unable to check for updates."
+msgstr "Tidak dapat menyemak kemas kini."
+
+msgid "Unknown"
+msgstr "Tidak diketahui"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Keluaran stabil terkini tidak menyokong versi GNOME ini."

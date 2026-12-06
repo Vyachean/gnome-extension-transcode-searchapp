@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: ro\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "General"
+
+msgid "Application search"
+msgstr "Căutare de aplicații"
+
+msgid "Search across keyboard layouts"
+msgstr "Căutare în diferite aranjamente de tastatură"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Găsiți aplicații fără a comuta între aranjamentele de tastatură configurate."
+
+msgid "Search with typos"
+msgstr "Căutare cu greșeli de tastare"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Găsiți Firefox chiar dacă tastați „firfeox”."
+
+msgid "Updates"
+msgstr "Actualizări"
+
+msgid "Installed version"
+msgstr "Versiune instalată"
+
+msgid "Check for updates"
+msgstr "Verifică actualizările"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Contactează GitHub numai la cerere. Nu instalează actualizări."
+
+msgid "Check"
+msgstr "Verifică"
+
+msgid "Open"
+msgstr "Deschide"
+
+msgid "GitHub releases"
+msgstr "Versiuni pe GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Deschideți versiunile de pe GitHub pentru a verifica actualizările."
+
+msgid "Checking…"
+msgstr "Se verifică…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "Versiune nouă disponibilă: %s"
+
+msgid "No newer stable release."
+msgstr "Nu există o versiune stabilă mai nouă."
+
+msgid "No stable release found."
+msgstr "Nu s-a găsit nicio versiune stabilă."
+
+msgid "Unable to check for updates."
+msgstr "Nu s-au putut verifica actualizările."
+
+msgid "Unknown"
+msgstr "Necunoscută"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Cea mai recentă versiune stabilă nu acceptă această versiune GNOME."

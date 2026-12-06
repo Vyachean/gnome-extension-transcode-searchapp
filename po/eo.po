@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: eo\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Ĝenerale"
+
+msgid "Application search"
+msgstr "Serĉado de aplikaĵoj"
+
+msgid "Search across keyboard layouts"
+msgstr "Serĉado per diversaj klavararanĝoj"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Trovu aplikaĵojn sen ŝanĝi inter la agorditaj klavararanĝoj."
+
+msgid "Search with typos"
+msgstr "Serĉado kun tajperaroj"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Trovu Firefox eĉ se vi tajpas «firfeox»."
+
+msgid "Updates"
+msgstr "Ĝisdatigoj"
+
+msgid "Installed version"
+msgstr "Instalita versio"
+
+msgid "Check for updates"
+msgstr "Kontroli ĝisdatigojn"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Kontaktas GitHub nur laŭpete. Ne instalas ĝisdatigojn."
+
+msgid "Check"
+msgstr "Kontroli"
+
+msgid "Open"
+msgstr "Malfermi"
+
+msgid "GitHub releases"
+msgstr "Eldonoj en GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Malfermu la eldonojn en GitHub por kontroli ĝisdatigojn."
+
+msgid "Checking…"
+msgstr "Kontrolante…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "Nova versio disponeblas: %s"
+
+msgid "No newer stable release."
+msgstr "Neniu pli nova stabila versio."
+
+msgid "No stable release found."
+msgstr "Neniu stabila eldono trovita."
+
+msgid "Unable to check for updates."
+msgstr "Ne eblis kontroli ĝisdatigojn."
+
+msgid "Unknown"
+msgstr "Nekonata"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "La plej nova stabila eldono ne subtenas ĉi tiun version de GNOME."

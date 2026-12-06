@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: el\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Γενικά"
+
+msgid "Application search"
+msgstr "Αναζήτηση εφαρμογών"
+
+msgid "Search across keyboard layouts"
+msgstr "Αναζήτηση σε διαφορετικές διατάξεις πληκτρολογίου"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Βρείτε εφαρμογές χωρίς εναλλαγή μεταξύ των ρυθμισμένων διατάξεων πληκτρολογίου."
+
+msgid "Search with typos"
+msgstr "Αναζήτηση με τυπογραφικά λάθη"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Βρείτε τον Firefox ακόμη και αν πληκτρολογήσετε «firfeox»."
+
+msgid "Updates"
+msgstr "Ενημερώσεις"
+
+msgid "Installed version"
+msgstr "Εγκατεστημένη έκδοση"
+
+msgid "Check for updates"
+msgstr "Έλεγχος για ενημερώσεις"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Συνδέεται με το GitHub μόνο κατόπιν αιτήματος. Δεν εγκαθιστά ενημερώσεις."
+
+msgid "Check"
+msgstr "Έλεγχος"
+
+msgid "Open"
+msgstr "Άνοιγμα"
+
+msgid "GitHub releases"
+msgstr "Εκδόσεις στο GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Ανοίξτε τις εκδόσεις στο GitHub για να ελέγξετε για ενημερώσεις."
+
+msgid "Checking…"
+msgstr "Έλεγχος…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "Διαθέσιμη νέα έκδοση: %s"
+
+msgid "No newer stable release."
+msgstr "Δεν υπάρχει νεότερη σταθερή έκδοση."
+
+msgid "No stable release found."
+msgstr "Δεν βρέθηκε σταθερή έκδοση."
+
+msgid "Unable to check for updates."
+msgstr "Αδυναμία ελέγχου για ενημερώσεις."
+
+msgid "Unknown"
+msgstr "Άγνωστη"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Η νεότερη σταθερή έκδοση δεν υποστηρίζει αυτή την έκδοση του GNOME."

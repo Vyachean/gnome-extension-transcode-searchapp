@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: hi\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "सामान्य"
+
+msgid "Application search"
+msgstr "अनुप्रयोग खोज"
+
+msgid "Search across keyboard layouts"
+msgstr "विभिन्न कुंजीपटल लेआउट में खोज"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "कॉन्फ़िगर किए गए कुंजीपटल लेआउट बदले बिना अनुप्रयोग खोजें।"
+
+msgid "Search with typos"
+msgstr "टंकण त्रुटियों के साथ खोज"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "“firfeox” लिखने पर भी Firefox खोजें।"
+
+msgid "Updates"
+msgstr "अद्यतन"
+
+msgid "Installed version"
+msgstr "स्थापित संस्करण"
+
+msgid "Check for updates"
+msgstr "अद्यतन जाँचें"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "केवल अनुरोध करने पर GitHub से संपर्क करता है। अद्यतन स्थापित नहीं करता।"
+
+msgid "Check"
+msgstr "जाँचें"
+
+msgid "Open"
+msgstr "खोलें"
+
+msgid "GitHub releases"
+msgstr "GitHub रिलीज़"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "अद्यतन जाँचने के लिए GitHub रिलीज़ खोलें।"
+
+msgid "Checking…"
+msgstr "जाँच हो रही है…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "नया संस्करण उपलब्ध है: %s"
+
+msgid "No newer stable release."
+msgstr "कोई नया स्थिर संस्करण नहीं है।"
+
+msgid "No stable release found."
+msgstr "कोई स्थिर रिलीज़ नहीं मिली।"
+
+msgid "Unable to check for updates."
+msgstr "अद्यतन जाँचना संभव नहीं हुआ।"
+
+msgid "Unknown"
+msgstr "अज्ञात"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "नवीनतम स्थिर रिलीज़ GNOME के इस संस्करण का समर्थन नहीं करती।"

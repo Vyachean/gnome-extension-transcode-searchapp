@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: fi\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Yleiset"
+
+msgid "Application search"
+msgstr "Sovellushaku"
+
+msgid "Search across keyboard layouts"
+msgstr "Haku eri näppäimistöasetteluilla"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Löydä sovelluksia vaihtamatta määrittämiesi näppäimistöasettelujen välillä."
+
+msgid "Search with typos"
+msgstr "Haku kirjoitusvirheillä"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Löydä Firefox, vaikka kirjoittaisit ”firfeox”."
+
+msgid "Updates"
+msgstr "Päivitykset"
+
+msgid "Installed version"
+msgstr "Asennettu versio"
+
+msgid "Check for updates"
+msgstr "Tarkista päivitykset"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Ottaa yhteyttä GitHubiin vain pyydettäessä. Ei asenna päivityksiä."
+
+msgid "Check"
+msgstr "Tarkista"
+
+msgid "Open"
+msgstr "Avaa"
+
+msgid "GitHub releases"
+msgstr "GitHub-julkaisut"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Avaa GitHub-julkaisut tarkistaaksesi päivitykset."
+
+msgid "Checking…"
+msgstr "Tarkistetaan…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "Uusi versio saatavilla: %s"
+
+msgid "No newer stable release."
+msgstr "Ei uudempaa vakaata versiota."
+
+msgid "No stable release found."
+msgstr "Vakaata julkaisua ei löytynyt."
+
+msgid "Unable to check for updates."
+msgstr "Päivitysten tarkistaminen epäonnistui."
+
+msgid "Unknown"
+msgstr "Tuntematon"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Uusin vakaa julkaisu ei tue tätä GNOME-versiota."

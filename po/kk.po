@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: kk\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Жалпы"
+
+msgid "Application search"
+msgstr "Қолданбаларды іздеу"
+
+msgid "Search across keyboard layouts"
+msgstr "Әртүрлі пернетақта жаймаларында іздеу"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Бапталған пернетақта жаймаларын ауыстырмай қолданбаларды табыңыз."
+
+msgid "Search with typos"
+msgstr "Теру қателерімен іздеу"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "«firfeox» деп терсеңіз де Firefox-ты табыңыз."
+
+msgid "Updates"
+msgstr "Жаңартулар"
+
+msgid "Installed version"
+msgstr "Орнатылған нұсқа"
+
+msgid "Check for updates"
+msgstr "Жаңартуларды тексеру"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "GitHub-пен тек сұрау бойынша байланысады. Жаңартуларды орнатпайды."
+
+msgid "Check"
+msgstr "Тексеру"
+
+msgid "Open"
+msgstr "Ашу"
+
+msgid "GitHub releases"
+msgstr "GitHub шығарылымдары"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Жаңартуларды тексеру үшін GitHub шығарылымдарын ашыңыз."
+
+msgid "Checking…"
+msgstr "Тексерілуде…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "Жаңа нұсқа қолжетімді: %s"
+
+msgid "No newer stable release."
+msgstr "Жаңарақ тұрақты нұсқа жоқ."
+
+msgid "No stable release found."
+msgstr "Тұрақты шығарылым табылмады."
+
+msgid "Unable to check for updates."
+msgstr "Жаңартуларды тексеру мүмкін болмады."
+
+msgid "Unknown"
+msgstr "Белгісіз"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "Соңғы тұрақты шығарылым GNOME-ның осы нұсқасын қолдамайды."

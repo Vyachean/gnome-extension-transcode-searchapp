@@ -54,8 +54,9 @@ msgstr "განახლებების შესამოწმებლ�
 msgid "Checking…"
 msgstr "მოწმდება…"
 
-msgid "New version available:"
-msgstr "ხელმისაწვდომია ახალი ვერსია:"
+#, c-format
+msgid "New version available: %s"
+msgstr "ხელმისაწვდომია ახალი ვერსია: %s"
 
 msgid "No newer stable release."
 msgstr "უფრო ახალი სტაბილური ვერსია არ არის."
@@ -68,3 +69,6 @@ msgstr "განახლებების შემოწმება ვე�
 
 msgid "Unknown"
 msgstr "უცნობია"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "უახლეს სტაბილურ რელიზს GNOME-ის ამ ვერსიის მხარდაჭერა არ აქვს."

@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: fur\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Gjenerâl"
+
+msgid "Application search"
+msgstr "Ricercje di aplicazions"
+
+msgid "Search across keyboard layouts"
+msgstr "Ricercje cun diviersis disposizions di tastiere"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Cjate aplicazions cence cambiâ tra lis disposizions di tastiere configuradis."
+
+msgid "Search with typos"
+msgstr "Ricercje cun erôrs di digjitazion"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Cjate Firefox ancje se tu scrivis «firfeox»."
+
+msgid "Updates"
+msgstr "Inzornaments"
+
+msgid "Installed version"
+msgstr "Version instalade"
+
+msgid "Check for updates"
+msgstr "Controle inzornaments"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Si conet a GitHub dome su richieste. Nol instale inzornaments."
+
+msgid "Check"
+msgstr "Controle"
+
+msgid "Open"
+msgstr "Vierç"
+
+msgid "GitHub releases"
+msgstr "Publicazions su GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Vierç lis publicazions su GitHub par controlâ i inzornaments."
+
+msgid "Checking…"
+msgstr "Daûr a controlâ…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "Gnove version disponibile: %s"
+
+msgid "No newer stable release."
+msgstr "Nissune version stabile plui resinte."
+
+msgid "No stable release found."
+msgstr "Nissune publicazion stabile cjatade."
+
+msgid "Unable to check for updates."
+msgstr "Impussibil controlâ i inzornaments."
+
+msgid "Unknown"
+msgstr "No cognossude"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "La ultime version stabile no supuarte cheste version di GNOME."

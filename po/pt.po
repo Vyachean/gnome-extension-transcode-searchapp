@@ -1,0 +1,75 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: pt\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Geral"
+
+msgid "Application search"
+msgstr "Pesquisa de aplicações"
+
+msgid "Search across keyboard layouts"
+msgstr "Pesquisa em diferentes disposições de teclado"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Encontre aplicações sem alternar entre as disposições de teclado configuradas."
+
+msgid "Search with typos"
+msgstr "Pesquisa com erros de escrita"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Encontre o Firefox mesmo que escreva «firfeox»."
+
+msgid "Updates"
+msgstr "Atualizações"
+
+msgid "Installed version"
+msgstr "Versão instalada"
+
+msgid "Check for updates"
+msgstr "Procurar atualizações"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Contacta o GitHub apenas a pedido. Não instala atualizações."
+
+msgid "Check"
+msgstr "Verificar"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "GitHub releases"
+msgstr "Lançamentos no GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Abra os lançamentos no GitHub para procurar atualizações."
+
+msgid "Checking…"
+msgstr "A verificar…"
+
+#, c-format
+msgid "New version available: %s"
+msgstr "Nova versão disponível: %s"
+
+msgid "No newer stable release."
+msgstr "Não há uma versão estável mais recente."
+
+msgid "No stable release found."
+msgstr "Não foi encontrado nenhum lançamento estável."
+
+msgid "Unable to check for updates."
+msgstr "Não foi possível procurar atualizações."
+
+msgid "Unknown"
+msgstr "Desconhecida"
+
+msgid "The latest stable release does not support this GNOME version."
+msgstr "A versão estável mais recente não suporta esta versão do GNOME."

@@ -16,7 +16,7 @@ This conservative fallback deliberately prioritizes native results and limits wo
 
 ## Preferences
 
-Open preferences with `gnome-extensions prefs transcode-appsearch@vyachean.github.io`. Both search options are enabled by default; changes apply immediately. The interface follows the system language (English, Russian, Ukrainian, Georgian, German, French, Spanish). The updates section checks stable GitHub releases only when requested and never installs anything.
+Open preferences with `gnome-extensions prefs transcode-appsearch@vyachean.github.io`. Both search options are enabled by default; changes apply immediately. The interface follows the system locale. The v0.2.1 source includes 51 gettext locale catalogs plus English fallback; see [localization coverage](docs/localization.md). The updates section checks stable GitHub releases only when requested, verifies GNOME 51 compatibility for newer releases and never installs anything.
 
 ## Quick start
 
@@ -46,7 +46,7 @@ gnome-extensions enable transcode-appsearch@vyachean.github.io
 bash "$HOME/transcode-appsearch-update.sh" update
 ```
 
-Log out and back in after an update. The helper retains enabled state and one previous copy. **When upgrading from v0.1.0 to v0.2.0, download the new helper using step 1 first**: the v0.1.0 helper cannot install the new schema or translations. Use the new helper for rollback as well. If v0.2.0 is still a test release, download its helper from that release page and use the explicit tag; the latest stable link will still provide v0.1.0's helper. Use the release-specific commands for prereleases (`--tag vX.Y.Z`); the default selects stable releases only. If replacing an existing CI build with the same version, use `update --tag vX.Y.Z --reinstall` so the exact published files are installed.
+Log out and back in after an update. The helper retains enabled state and one previous copy. **When upgrading from v0.1.0 to v0.2.0 or newer, download the corresponding new helper first**: the v0.1.0 helper cannot install the new schema or translations. Use the new helper for rollback as well. For a test release, download the helper from its release page and use the explicit tag; the latest stable link may still provide v0.1.0's helper. Use the release-specific commands for prereleases (`--tag vX.Y.Z`); the default selects stable releases only. If replacing an existing CI build with the same version, use `update --tag vX.Y.Z --reinstall` so the exact published files are installed.
 
 ## Installation details
 
@@ -62,7 +62,7 @@ For interrupted transactions, use `bash "$HOME/transcode-appsearch-update.sh" re
 
 ## Compatibility and manual CI installation
 
-Only GNOME Shell 51 is targeted. Version 0.1.0 has been verified on Bluefin; v0.2.0 preferences require host acceptance.
+Only GNOME Shell 51 is targeted. Version 0.1.0 has been verified on Bluefin; v0.2.x preferences require host acceptance.
 
 Download the ZIP from a successful [CI run](https://github.com/Vyachean/gnome-extension-transcode-searchapp/actions). Disable the original extension if installed, then install:
 

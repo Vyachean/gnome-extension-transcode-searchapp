@@ -23,7 +23,8 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y gjs python3-venv jq unzip shellcheck gettext libglib2.0-bin
+          sudo apt-get install -y gjs python3-venv jq unzip shellcheck gettext libglib2.0-bin gir1.2-adw-1 xvfb xauth libglib2.0-dev-bin locales fonts-noto-core
+          sudo locale-gen en_US.UTF-8
           python3 -m venv .venv
           .venv/bin/pip install -r requirements-dev.txt
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
@@ -31,14 +32,19 @@ jobs:
       - name: Audit npm dependencies
         run: npm audit --audit-level=high
       - name: Validate and package
-        run: bash scripts/package.sh
+        run: |
+          bash scripts/package.sh
+          bash scripts/prefs-smoke.sh
       - name: Verify independent distribution
         run: |
           shellcheck transcode-appsearch-update.sh scripts/assemble-release.sh
           curl -q -fLsS --proto '=https' --proto-redir '=https' --connect-timeout 10 --max-time 60 --max-filesize 1048576 \
             -o build/v0.1.0.zip https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/download/v0.1.0/transcode-appsearch.shell-extension.zip
           printf '%s  %s\n' ab8bbb50e2e256ee96773eb594c6c88f577b22cc08ea99ab2f3e882c5f89cf19 build/v0.1.0.zip | sha256sum -c -
-          PREVIOUS_RELEASE_ZIP="$PWD/build/v0.1.0.zip" python3 tests/independent-distribution.py
+          curl -q -fLsS --proto '=https' --proto-redir '=https' --connect-timeout 10 --max-time 60 --max-filesize 1048576 \
+            -o build/v0.2.0.zip https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/download/v0.2.0/transcode-appsearch.shell-extension.zip
+          printf '%s  %s\n' 7518fcb4a5db3c7f423b3b6ef609fc187b92daa1f7764a7fd6d675e1ae89dde0 build/v0.2.0.zip | sha256sum -c -
+          PREVIOUS_RELEASE_ZIP="$PWD/build/v0.1.0.zip" PREFERENCES_RELEASE_ZIP="$PWD/build/v0.2.0.zip" python3 tests/independent-distribution.py
           version=$(jq -er .version package.json)
           bash scripts/assemble-release.sh "v$version" release-assets
       - name: Upload extension ZIP
