@@ -1,7 +1,7 @@
 {
-  "tag": "v0.1.0",
-  "commit": "0d458f574b9f96ee73a7fbf3c038711dc886f4ea",
-  "sha256": "ab8bbb50e2e256ee96773eb594c6c88f577b22cc08ea99ab2f3e882c5f89cf19",
+  "tag": "v0.2.1",
+  "commit": "4124aabbf7c539c56371916b3125f4077068da83",
+  "sha256": "18661881827891e42316111b14e9ca976908bc2c284c95f074692471eb9e0ccd",
   "host_acceptance": true,
   "publish": true
 }
