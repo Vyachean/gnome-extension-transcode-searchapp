@@ -15,7 +15,7 @@ cp transcode-appsearch-update.sh LICENSE.updater "$out/"
 hash=$(sha256sum "$out/$asset")
 unzip -p "$out/$asset" metadata.json | jq -e --arg tag "$tag" --arg commit "$commit" --arg hash "${hash%% *}" --arg asset "$asset" '
   select(.uuid == "transcode-appsearch@vyachean.github.io" and ("v" + .["version-name"]) == $tag)
-  | {uuid,"version-name","shell-version",repository:"Vyachean/gnome-extension-transcode-searchapp",tag:$tag,commit:$commit,asset:$asset,sha256:$hash}
+  | {uuid,"version-name","shell-version","settings-schema",repository:"Vyachean/gnome-extension-transcode-searchapp",tag:$tag,commit:$commit,asset:$asset,sha256:$hash}
 ' > "$out/release.json"
 git archive --format=tar.gz --prefix="transcode-appsearch-$tag/" --output="$out/transcode-appsearch-$tag-source.tar.gz" "$commit"
 cat > "$out/RELEASE-NOTES.md" <<EOF
@@ -29,11 +29,16 @@ Download the installer:
 curl -q -fLsS --proto '=https' --proto-redir '=https' --max-time 60 -o "\$HOME/transcode-appsearch-update.sh.download" https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/download/$tag/transcode-appsearch-update.sh && mv -- "\$HOME/transcode-appsearch-update.sh.download" "\$HOME/transcode-appsearch-update.sh"
 \`\`\`
 
-Install (if a CI build of the same version is already installed, use the second command instead):
+Install for the first time:
+
 
 \`\`\`bash
 bash "\$HOME/transcode-appsearch-update.sh" install --tag $tag
-# For an existing installation of the same version:
+\`\`\`
+
+Upgrade an existing installation using the helper downloaded above (including v0.1.0):
+
+\`\`\`bash
 bash "\$HOME/transcode-appsearch-update.sh" update --tag $tag --reinstall
 \`\`\`
 

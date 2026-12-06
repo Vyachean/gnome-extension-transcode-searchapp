@@ -112,7 +112,9 @@ printf '200\\n'
     def test_bad_archive_and_conflicts(self):
         for data in (modified({"uuid": "wrong"}), modified({"shell-version": ["50"]}),
                      modified(extra=("../evil", "bad")), modified(extra=("evil.sh", "bad")),
-                     modified(omit="fuzzy.js")):
+                     modified(omit="fuzzy.js"), modified(omit="prefs.js"),
+                     modified(omit="schemas/org.gnome.shell.extensions.transcode-appsearch.gschema.xml"),
+                     modified(extra=("locale/../LC_MESSAGES/transcode-appsearch.mo", "bad"))):
             self.local(data, ok=False)
         self.local(checksum="0" * 64, ok=False)
         for uuid in (LEGACY, "gnome-fuzzy-app-search@gnome-shell-extensions.Czarlie.gitlab.com"):
@@ -162,6 +164,22 @@ exec /usr/bin/mv "$@"
         self.run_helper("recover")
         self.assertEqual(self.version(), VERSION)
         self.assertEqual(self.state.read_text(), UUID + "\n")
+
+    def test_migrate_schema_free_release_and_rollback(self):
+        previous = os.environ.get("PREVIOUS_RELEASE_ZIP")
+        if previous is None:
+            self.skipTest("Set PREVIOUS_RELEASE_ZIP to the published v0.1.0 archive")
+        previous_data = Path(previous).read_bytes()
+        self.assertEqual(digest(previous_data), "ab8bbb50e2e256ee96773eb594c6c88f577b22cc08ea99ab2f3e882c5f89cf19")
+        self.local(previous_data)
+        self.assertEqual(self.version(), "0.1.0")
+        self.local(DATA, "update")
+        self.assertEqual(self.version(), VERSION)
+        self.assertTrue((self.target / "schemas/gschemas.compiled").is_file())
+        self.assertTrue((self.target / "locale/ru/LC_MESSAGES/transcode-appsearch.mo").is_file())
+        self.run_helper("rollback")
+        self.assertEqual(self.version(), "0.1.0")
+        self.assertFalse((self.target / "schemas").exists())
 
     def test_online(self):
         repo = "Vyachean/gnome-extension-transcode-searchapp"

@@ -10,13 +10,17 @@ For example, typing `ашкуащч` on a Russian keyboard can find Firefox.
 - If no application matches, try up to three distinct keyboard-layout corrections, stopping at the first one with application matches. Native system actions are kept; converted system actions are not added.
 - If native and corrected searches find no app, a bounded one-edit matcher searches application names (including a typo plus a wrong layout). No external runtime library or disk index.
 - Uses configured XKB layouts and variants plus US English. US targets are tried first within each source layout, in configured source order.
-- No runtime dependencies, background services, timers, extra preferences, or subprocesses.
+- No runtime dependencies, background services or timers. The optional preferences window checks GitHub only on request.
 
 This conservative fallback deliberately prioritizes native results and limits work on the GNOME Shell thread. It may miss a correction if the original input happens to match another application or the intended conversion is outside the first three candidates. The bundled database covers 600 standard XKB layouts and variants, using physical key positions with default pc105 model, no custom XKB options, and unmodified/Shift states. It does not support IBus composition, dead-key sequences, higher modifiers or custom layouts. This is keyboard-layout conversion, not transliteration.
 
+## Preferences
+
+Open preferences with `gnome-extensions prefs transcode-appsearch@vyachean.github.io`. Both search options are enabled by default; changes apply immediately. The interface follows the system language (English, Russian, Ukrainian, Georgian, German, French, Spanish). The updates section checks stable GitHub releases only when requested and never installs anything.
+
 ## Quick start
 
-GitHub Releases is the only publication channel; this fork is developed with AI assistance. Review the code, tests and release notes before installing. Until real GNOME 51 acceptance, select an explicitly published test release from [Releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases) or a verified CI ZIP (see below). The following commands apply once a stable release is published.
+GitHub Releases is the only publication channel; this fork is developed with AI assistance. Review the code, tests and release notes before installing. Use [GitHub Releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases) for stable releases or explicitly selected test releases. The stable commands below never select a prerelease.
 
 1. Download the inspectable standalone installer (do not execute a network response):
 
@@ -42,11 +46,11 @@ gnome-extensions enable transcode-appsearch@vyachean.github.io
 bash "$HOME/transcode-appsearch-update.sh" update
 ```
 
-Log out and back in after an update. The helper retains enabled state and one previous copy. Download a fresh helper explicitly to update the helper itself. Use the release-specific commands for prereleases (`--tag vX.Y.Z`); the default selects stable releases only. If replacing an existing CI build with the same version, use `update --tag vX.Y.Z --reinstall` so the exact published files are installed.
+Log out and back in after an update. The helper retains enabled state and one previous copy. **When upgrading from v0.1.0 to v0.2.0, download the new helper using step 1 first**: the v0.1.0 helper cannot install the new schema or translations. Use the new helper for rollback as well. If v0.2.0 is still a test release, download its helper from that release page and use the explicit tag; the latest stable link will still provide v0.1.0's helper. Use the release-specific commands for prereleases (`--tag vX.Y.Z`); the default selects stable releases only. If replacing an existing CI build with the same version, use `update --tag vX.Y.Z --reinstall` so the exact published files are installed.
 
 ## Installation details
 
-Requirements: Bash, jq, flock, unzip, sha256sum, GNU coreutils, GNOME Shell and gnome-extensions; curl for online operations. No root access, Node.js, Python or background updater. Run as your desktop user. Disable the old UUID and GNOME Fuzzy App Search before installing and log out/in.
+Requirements: Bash, jq, flock, unzip, sha256sum, GNU coreutils, GLib schema compiler, GNOME Shell and gnome-extensions; curl for online operations. No root access, Node.js, Python or background updater. Run as your desktop user. Disable the old UUID and GNOME Fuzzy App Search before installing and log out/in.
 
 ```bash
 bash "$HOME/transcode-appsearch-update.sh" check
@@ -58,7 +62,7 @@ For interrupted transactions, use `bash "$HOME/transcode-appsearch-update.sh" re
 
 ## Compatibility and manual CI installation
 
-Only GNOME Shell 51 is targeted. Runtime verification is required before the first stable release.
+Only GNOME Shell 51 is targeted. Version 0.1.0 has been verified on Bluefin; v0.2.0 preferences require host acceptance.
 
 Download the ZIP from a successful [CI run](https://github.com/Vyachean/gnome-extension-transcode-searchapp/actions). Disable the original extension if installed, then install:
 
@@ -71,7 +75,7 @@ Log out and back in, then enable `transcode-appsearch@vyachean.github.io` in Ext
 
 ## Build and validate
 
-Requires Node.js 24, npm, Python 3.12 or newer, and GJS for the smoke test. The verified XKB data is checked in; ordinary builds do not compile or require XKB.
+Requires Node.js 24, npm, Python 3.12 or newer, GJS for the smoke test, gettext and GLib schema compiler. The verified XKB data is checked in; ordinary builds do not compile or require XKB.
 
 ```sh
 npm ci

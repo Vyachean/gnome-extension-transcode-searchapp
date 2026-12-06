@@ -13,6 +13,8 @@ uuid=transcode-appsearch@vyachean.github.io
 legacy=transcode-appsearch@k.kubusha@gmail.com
 fuzzy=gnome-fuzzy-app-search@gnome-shell-extensions.Czarlie.gitlab.com
 asset="transcode-appsearch.shell-extension.zip"
+schema=org.gnome.shell.extensions.transcode-appsearch
+schema_file="schemas/$schema.gschema.xml"
 limit=16777216
 die() { printf 'transcode-appsearch: %s\n' "$*" >&2; exit 1; }
 usage() { echo "Usage: bash $0 {install|check|update|rollback|uninstall|recover} [--zip FILE --sha256 HASH] [--reinstall] [--tag vX.Y.Z]"; }
@@ -131,7 +133,7 @@ trap 'exit 143' TERM
 
 meta_ok() {
   jq -e --arg uuid "$uuid" '
-    .uuid == $uuid and (has("settings-schema") | not)
+    .uuid == $uuid and ((has("settings-schema") | not) or .["settings-schema"] == "org.gnome.shell.extensions.transcode-appsearch")
     and (.["version-name"] | type == "string" and test("^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$"))
     and (.["shell-version"] | type == "array" and length > 0
          and all(.[]; type == "string" and test("^[0-9]+$"))
@@ -256,9 +258,11 @@ if [[ "$action" != rollback ]]; then
   total=0
   while IFS= read -r name; do
     case "$name" in
-      metadata.json|LICENSE|AUTHORS.md|XKB-COPYRIGHT) ;;
-      *) [[ "$name" =~ ^[A-Za-z0-9_.-]+\.js$ && "$name" != .* ]] || die "Unexpected archive member: $name";;
+      metadata.json|LICENSE|AUTHORS.md|XKB-COPYRIGHT|"$schema_file") ;;
+      schemas/gschemas.compiled) continue;;
+      *) [[ ( "$name" =~ ^[A-Za-z0-9_.-]+\.js$ && "$name" != .* ) || "$name" =~ ^locale/[a-zA-Z_@-]+/LC_MESSAGES/transcode-appsearch\.mo$ ]] || die "Unexpected archive member: $name";;
     esac
+    mkdir -p -- "$(dirname "$staged/$name")"
     (ulimit -f 16384; unzip -p "$archive" "$name" >"$staged/$name") || die "Cannot extract $name"
     total=$((total + $(wc -c <"$staged/$name")))
     ((total <= limit)) || die "Uncompressed ZIP too large"
@@ -283,11 +287,16 @@ if [[ "$action" != rollback ]]; then
   grep -Fq 'GNU GENERAL PUBLIC LICENSE' "$staged/LICENSE" || die "Missing GPL license"
   version=$(jq -r '.["version-name"]' "$staged/metadata.json")
   if [[ -f "$tmp/manifest.json" ]]; then
-    fields='{uuid,"version-name","shell-version"}'
+    fields='{uuid,"version-name","shell-version","settings-schema"}'
     [[ $(jq -cS "$fields" "$staged/metadata.json") == "$(jq -cS "$fields" "$tmp/manifest.json")" ]] || die "Manifest and archive disagree"
   fi
   if [[ -n "$current" ]] && newer "$current" "$version"; then die "Downgrade refused; use rollback"; fi
   if [[ "$version" == "$current" && "$reinstall" == 0 ]]; then echo "Already installed"; exit 0; fi
+  if jq -e 'has("settings-schema")' "$staged/metadata.json" >/dev/null; then
+    [[ -f "$staged/$schema_file" && -f "$staged/prefs.js" ]] || die "Missing preferences or schema"
+    command -v glib-compile-schemas >/dev/null || die "Missing glib-compile-schemas"
+    glib-compile-schemas --strict "$staged/schemas" || die "Invalid schema"
+  fi
 else
   [[ -n "$current" ]] || die "Not installed"
   previous=$(installed_version "$backup") || exit 1

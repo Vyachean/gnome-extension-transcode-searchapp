@@ -18,6 +18,7 @@ export type SearchMethod<Provider, Token extends Cancellation> = (
 
 export interface SearchState {
   maps: readonly CharacterMap[] | null;
+  typoSearch?: boolean;
 }
 
 export const MAX_EXTRA_SEARCHES = 3;
@@ -81,7 +82,7 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
         onError(error);
       }
     }
-    if (fuzzy === undefined || stopped()) {
+    if (fuzzy === undefined || state.typoSearch === false || stopped()) {
       return native;
     }
     try {

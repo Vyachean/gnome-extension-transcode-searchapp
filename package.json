@@ -1,6 +1,6 @@
 {
   "name": "transcode-app-search",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,8 +9,8 @@
     "lint": "oxlint --type-aware --max-warnings=0 --report-unused-disable-directives-severity error src tests",
     "build": "tsc && tsc -p tests/tsconfig.json",
     "test": "node --test build/tests/*.test.js",
-    "format:check": "oxfmt --check src/extension.ts src/layouts.ts src/search.ts src/fuzzy.ts tests/*.ts",
-    "format:write": "oxfmt --write src/extension.ts src/layouts.ts src/search.ts src/fuzzy.ts tests/*.ts",
+    "format:check": "oxfmt --check src/extension.ts src/layouts.ts src/search.ts src/fuzzy.ts src/prefs.ts src/releases.ts tests/*.ts",
+    "format:write": "oxfmt --write src/extension.ts src/layouts.ts src/search.ts src/fuzzy.ts src/prefs.ts src/releases.ts tests/*.ts",
     "benchmark": "node --expose-gc build/tests/benchmark.js"
   },
   "devDependencies": {
