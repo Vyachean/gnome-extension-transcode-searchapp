@@ -1,0 +1,43 @@
+name: Verify XKB data
+
+on:
+  push:
+    paths:
+      - 'src/layouts.generated.ts'
+      - 'scripts/generate-layouts.py'
+      - 'scripts/build-xkb.sh'
+      - 'XKB-COPYRIGHT'
+      - '.github/workflows/xkb-data.yml'
+  pull_request:
+    paths:
+      - 'src/layouts.generated.ts'
+      - 'scripts/generate-layouts.py'
+      - 'scripts/build-xkb.sh'
+      - 'XKB-COPYRIGHT'
+      - '.github/workflows/xkb-data.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install XKB build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y meson ninja-build bison flex pkg-config xsltproc gettext libxml2-utils
+      - name: Build pinned XKB and verify generated data
+        run: |
+          bash scripts/build-xkb.sh
+          set -a
+          source .xkb-build/env
+          set +a
+          python3 scripts/generate-layouts.py
+          cmp "$TRANSCODE_XKB_LICENSE" XKB-COPYRIGHT
+          git diff --exit-code -- src/layouts.generated.ts XKB-COPYRIGHT

@@ -2,3 +2,10 @@
 dist/
 *.shell-extension.zip
 gschemas.compiled
+node_modules/
+build/
+
+.xkb-build/
+.venv/
+.mypy_cache/
+.ruff_cache/

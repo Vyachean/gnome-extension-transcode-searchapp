@@ -1,16 +1,10 @@
 {
-  "description": "Search GNOME applications without switching keyboard layouts. Supports Latin and Cyrillic conversion and a Russian phonetic layout.",
-  "name": "Transcode App Search",
-  "settings-schema": "org.gnome.shell.extensions.transcode-appsearch",
+  "description": "Search GNOME applications across configured keyboard layouts without switching input sources.",
+  "name": "Layout-aware App Search",
   "shell-version": [
-    "45",
-    "46",
-    "47",
-    "48",
-    "49",
-    "50"
+    "51"
   ],
   "url": "https://github.com/Vyachean/gnome-extension-transcode-searchapp",
-  "uuid": "transcode-appsearch@k.kubusha@gmail.com",
-  "version": 4
+  "uuid": "transcode-appsearch@vyachean.github.io",
+  "version-name": "0.1.0"
 }
