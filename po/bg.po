@@ -1,0 +1,71 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: bg\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Общи"
+
+msgid "Application search"
+msgstr "Търсене на приложения"
+
+msgid "Search across keyboard layouts"
+msgstr "Търсене в различни клавиатурни подредби"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Намирайте приложения, без да превключвате между настроените клавиатурни подредби."
+
+msgid "Search with typos"
+msgstr "Търсене с печатни грешки"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Намерете Firefox дори ако напишете „firfeox“."
+
+msgid "Updates"
+msgstr "Обновявания"
+
+msgid "Installed version"
+msgstr "Инсталирана версия"
+
+msgid "Check for updates"
+msgstr "Проверка за обновявания"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Свързва се с GitHub само при поискване. Не инсталира обновявания."
+
+msgid "Check"
+msgstr "Проверка"
+
+msgid "Open"
+msgstr "Отваряне"
+
+msgid "GitHub releases"
+msgstr "Издания в GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Отворете изданията в GitHub, за да проверите за обновявания."
+
+msgid "Checking…"
+msgstr "Проверяване…"
+
+msgid "New version available:"
+msgstr "Налична е нова версия:"
+
+msgid "No newer stable release."
+msgstr "Няма по-нова стабилна версия."
+
+msgid "No stable release found."
+msgstr "Не е намерено стабилно издание."
+
+msgid "Unable to check for updates."
+msgstr "Неуспешна проверка за обновявания."
+
+msgid "Unknown"
+msgstr "Неизвестна"

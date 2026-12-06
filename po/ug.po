@@ -1,0 +1,71 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: ug\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "ئادەتتىكى"
+
+msgid "Application search"
+msgstr "ئەپ ئىزدەش"
+
+msgid "Search across keyboard layouts"
+msgstr "ھەر خىل ھەرپتاختا ئورۇنلاشتۇرۇشىدا ئىزدەش"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "تەڭشەلگەن ھەرپتاختا ئورۇنلاشتۇرۇشىنى ئالماشتۇرماي ئەپ تېپىڭ."
+
+msgid "Search with typos"
+msgstr "خاتا كىرگۈزۈلگەن خەتلەر بىلەن ئىزدەش"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "«firfeox» دەپ كىرگۈزسىڭىزمۇ Firefox نى تېپىڭ."
+
+msgid "Updates"
+msgstr "يېڭىلانمىلار"
+
+msgid "Installed version"
+msgstr "ئورنىتىلغان نەشرى"
+
+msgid "Check for updates"
+msgstr "يېڭىلانمىلارنى تەكشۈرۈش"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "پەقەت تەلەپ قىلىنغاندا GitHub غا باغلىنىدۇ. يېڭىلانما ئورناتمايدۇ."
+
+msgid "Check"
+msgstr "تەكشۈر"
+
+msgid "Open"
+msgstr "ئاچ"
+
+msgid "GitHub releases"
+msgstr "GitHub نەشرلىرى"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "يېڭىلانمىلارنى تەكشۈرۈش ئۈچۈن GitHub نەشرلىرىنى ئېچىڭ."
+
+msgid "Checking…"
+msgstr "تەكشۈرۈۋاتىدۇ…"
+
+msgid "New version available:"
+msgstr "يېڭى نەشرى بار:"
+
+msgid "No newer stable release."
+msgstr "تېخىمۇ يېڭى مۇقىم نەشرى يوق."
+
+msgid "No stable release found."
+msgstr "مۇقىم نەشرى تېپىلمىدى."
+
+msgid "Unable to check for updates."
+msgstr "يېڭىلانمىلارنى تەكشۈرەلمىدى."
+
+msgid "Unknown"
+msgstr "نامەلۇم"
