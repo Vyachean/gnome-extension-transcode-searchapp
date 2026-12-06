@@ -155,7 +155,7 @@ function makeUFuzzy(haystack: string[]): Engine {
 const clock = (): number => GLib.get_monotonic_time() / 1000;
 function rssKiB(): number {
   const [, bytes] = GLib.file_get_contents("/proc/self/status");
-  return Number(new TextDecoder().decode(bytes).match(/^VmRSS:\s+(\d+)/m)?.[1] ?? 0);
+  return Number(String.fromCharCode(...bytes).match(/^VmRSS:\s+(\d+)/m)?.[1] ?? 0);
 }
 const percentile = (samples: number[], p: number): number => samples[Math.ceil(samples.length * p) - 1] ?? 0;
 const [engine, sizeText] = ARGV;
