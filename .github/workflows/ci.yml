@@ -23,7 +23,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y gjs python3-venv
+          sudo apt-get install -y gjs python3-venv jq unzip shellcheck
           python3 -m venv .venv
           .venv/bin/pip install -r requirements-dev.txt
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
@@ -32,6 +32,11 @@ jobs:
         run: npm audit --audit-level=high
       - name: Validate and package
         run: bash scripts/package.sh
+      - name: Verify independent distribution
+        run: |
+          shellcheck transcode-appsearch-update.sh scripts/assemble-release.sh
+          python3 tests/independent-distribution.py
+          bash scripts/assemble-release.sh "v$(node -p \"require('./package.json').version\")" release-assets
       - name: Upload extension ZIP
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

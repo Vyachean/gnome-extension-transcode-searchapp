@@ -14,7 +14,49 @@ For example, typing `ашкуащч` on a Russian keyboard can find Firefox.
 
 This conservative fallback deliberately prioritizes native results and limits work on the GNOME Shell thread. It may miss a correction if the original input happens to match another application or the intended conversion is outside the first three candidates. The bundled database covers 600 standard XKB layouts and variants, using physical key positions with default pc105 model, no custom XKB options, and unmodified/Shift states. It does not support IBus composition, dead-key sequences, higher modifiers or custom layouts. This is keyboard-layout conversion, not transliteration.
 
-## Compatibility and installation
+## Quick start
+
+GitHub Releases is the only publication channel; this fork is developed with AI assistance. Review the code, tests and release notes before installing. **No stable release exists yet.** Until real GNOME 51 acceptance, select an explicitly published test release from [Releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases) or a verified CI ZIP (see below). The following commands apply once a stable release is published.
+
+1. Download the inspectable standalone installer (do not execute a network response):
+
+```bash
+curl -q -fLsS --proto '=https' --proto-redir '=https' --max-time 60 -o "$HOME/transcode-appsearch-update.sh.download" https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/latest/download/transcode-appsearch-update.sh && mv -- "$HOME/transcode-appsearch-update.sh.download" "$HOME/transcode-appsearch-update.sh"
+```
+
+2. Review the downloaded file or its [source](transcode-appsearch-update.sh), then install:
+
+```bash
+bash "$HOME/transcode-appsearch-update.sh" install
+```
+
+3. Log out and back in, then enable:
+
+```bash
+gnome-extensions enable transcode-appsearch@vyachean.github.io
+```
+
+### Update later
+
+```bash
+bash "$HOME/transcode-appsearch-update.sh" update
+```
+
+Log out and back in after an update. The helper retains enabled state and one previous copy. Download a fresh helper explicitly to update the helper itself. Use the release-specific commands for prereleases (`--tag vX.Y.Z`); the default selects stable releases only.
+
+## Installation details
+
+Requirements: Bash, jq, flock, unzip, sha256sum, GNU coreutils, GNOME Shell and gnome-extensions; curl for online operations. No root access, Node.js, Python or background updater. Run as your desktop user. Disable the old UUID and GNOME Fuzzy App Search before installing and log out/in.
+
+```bash
+bash "$HOME/transcode-appsearch-update.sh" check
+bash "$HOME/transcode-appsearch-update.sh" rollback
+bash "$HOME/transcode-appsearch-update.sh" uninstall
+```
+
+For interrupted transactions, use `bash "$HOME/transcode-appsearch-update.sh" recover`. For repair of the same version, use `update --reinstall`. Offline: download the ZIP and its published checksum from the same release, then `install --zip FILE --sha256 HASH` (substitute the actual path and hash). Updates and rollback require logout/login. The helper rejects downgrades except explicit rollback. It verifies release identity, compatible Shell version and SHA-256 before replacing files. SHA-256 from the same publisher checks corruption/mismatch, not publisher compromise; HTTPS/GitHub are trusted. No independent signature or automatic updater is implemented.
+
+## Compatibility and manual CI installation
 
 Only GNOME Shell 51 is targeted. Runtime verification is required before the first stable release.
 
@@ -47,4 +89,4 @@ Releases are distributed through [GitHub Releases](https://github.com/Vyachean/g
 
 Based on [statyan/gnome-extension-transcode-searchapp](https://github.com/statyan/gnome-extension-transcode-searchapp). Original authors and contributors are credited in the upstream repository and Git history; see [AUTHORS.md](AUTHORS.md).
 
-Distributed under the [GNU General Public License v2.0](LICENSE). XKB copyright notices are included in [XKB-COPYRIGHT](XKB-COPYRIGHT).
+The extension is distributed under the [GNU General Public License v2.0](LICENSE). The standalone, separately executed distribution helper is adapted from [Uupd Indicator](https://github.com/Vyachean/uupd-indicator) and remains GPL-3.0-only ([LICENSE.updater](LICENSE.updater)); it is not bundled into or imported by the extension. XKB copyright notices are included in [XKB-COPYRIGHT](XKB-COPYRIGHT).
