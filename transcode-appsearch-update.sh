@@ -141,7 +141,9 @@ meta_ok() {
 installed_version() {
   [[ ! -L "$1" ]] || die "Refusing to replace symlink: $1"
   if [[ -e "$1" ]]; then
-    [[ -d "$1" ]] && meta_ok "$1/metadata.json" || die "Invalid installed metadata: $1"
+    if [[ ! -d "$1" ]] || ! meta_ok "$1/metadata.json"; then
+      die "Invalid installed metadata: $1"
+    fi
     jq -r '.["version-name"]' "$1/metadata.json"
   else
     printf '\n'
