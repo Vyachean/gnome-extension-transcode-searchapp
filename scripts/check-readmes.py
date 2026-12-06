@@ -27,7 +27,10 @@ def main() -> None:
         download,
         f"gnome-extensions enable {uuid}",
         f"gnome-extensions prefs {uuid}",
-        *(f"{helper} {action}" for action in ("install", "check", "update", "rollback", "uninstall")),
+        *(
+            f"{helper} {action}"
+            for action in ("install", "check", "update", "rollback", "uninstall")
+        ),
     ]
     advertised = [link for link in links(english) if link.startswith("docs/readme/")]
     assert len(advertised) == len(guides), "README language link count"
