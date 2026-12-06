@@ -30,7 +30,13 @@ function words(text: string): Word[] {
       .normalize("NFC")
       .toLowerCase()
       .match(/[\p{L}\p{N}\p{M}]+/gu) ?? []
-  ).map((word) => ({ chars: [...word], text: word }));
+  ).map((word) => {
+    const chars: string[] = [];
+    for (const char of word) {
+      chars.push(char);
+    }
+    return { chars, text: word };
+  });
 }
 
 export function buildCatalog(apps: readonly AppCandidate[]): FuzzyCatalog {
@@ -39,13 +45,15 @@ export function buildCatalog(apps: readonly AppCandidate[]): FuzzyCatalog {
     if (!id.endsWith(".desktop")) {
       continue;
     }
-    catalog.push({ id, names: [...new Set(names)].map((name) => words(name)).filter((name) => name.length > 0) });
+    catalog.push({
+      id,
+      names: [...new Set(names)].map((name) => words(name)).filter((name) => name.length > 0),
+    });
   }
   return catalog;
 }
 
-// Compare a term with a prefix of the candidate. One insertion, deletion,
-// Substitution or adjacent transposition is sufficient; no quadratic DP.
+// Compare a term with a candidate prefix using at most one edit, including transposition.
 export function oneEdit(a: readonly string[], b: readonly string[], length: number): boolean {
   if (length > b.length || Math.abs(a.length - length) > 1) {
     return false;

@@ -72,7 +72,7 @@ export default class LayoutAwareAppSearchExtension extends Extension {
         catalog ??= buildCatalog(
           appSystem.get_installed().flatMap((info) => {
             const id = info.get_id();
-            if (!id || !info.should_show()) {
+            if (id === null || id.length === 0 || !info.should_show()) {
               return [];
             }
             return [{ id, names: [info.get_name(), info.get_display_name()] }];
