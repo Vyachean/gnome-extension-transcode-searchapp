@@ -141,7 +141,10 @@ await test("search preferences independently disable conversion and typo matchin
   assert.deepEqual(await wrapper.call({}, ["firfeox"], token), []);
   state.maps = [];
   state.typoSearch = true;
-  assert.deepEqual(await wrapper.call({}, ["firfeox"], token), ["firefox.desktop"]);
+  assert.deepEqual(await wrapper.call({}, ["firfeox"], token), [
+    "firefox.desktop",
+    "firefox-dev.desktop",
+  ]);
   assert.deepEqual(await wrapper.call({}, ["ашкуащч"], token), []);
   state.typoSearch = false;
   assert.deepEqual(await wrapper.call({}, ["firfeox"], token), []);
