@@ -46,7 +46,9 @@ export default class LayoutAwareAppSearchExtension extends Extension {
     let catalog: FuzzyCatalog | null = null;
     const appSystem = Shell.AppSystem.get_default();
     // Invalidate only; rebuild on the next fuzzy search, not on installation events.
-    const appSignal = appSystem.connect("installed-changed", () => { catalog = null; });
+    const appSignal = appSystem.connect("installed-changed", () => {
+      catalog = null;
+    });
     const clearCatalog = (): void => {
       catalog = null;
       appSystem.disconnect(appSignal);
@@ -67,23 +69,30 @@ export default class LayoutAwareAppSearchExtension extends Extension {
         if (stopped()) {
           return [];
         }
-        catalog ??= buildCatalog(appSystem.get_installed().flatMap((info) => {
-          const id = info.get_id();
-          if (id === null || !info.should_show()) {
-            return [];
-          }
-          return [{ id, names: [info.get_name(), info.get_display_name()] }];
-        }));
-        return fuzzySearch(queries, catalog, (id) => {
-          const app = appSystem.lookup_app(id);
-          // Check visibility and parental controls at query time, never cache permission.
-          // oxlint-disable-next-line eslint/no-underscore-dangle
-          return app !== null && instance._parentalControlsManager.shouldShowApp(app.app_info);
-        }, stopped);
+        catalog ??= buildCatalog(
+          appSystem.get_installed().flatMap((info) => {
+            const id = info.get_id();
+            if (!id || !info.should_show()) {
+              return [];
+            }
+            return [{ id, names: [info.get_name(), info.get_display_name()] }];
+          }),
+        );
+        return fuzzySearch(
+          queries,
+          catalog,
+          (id) => {
+            const app = appSystem.lookup_app(id);
+            // Check visibility and parental controls at query time, never cache permission.
+            // oxlint-disable-next-line eslint/no-underscore-dangle
+            return Boolean(app) && instance._parentalControlsManager.shouldShowApp(app.app_info);
+          },
+          stopped,
+        );
       },
     );
     const restore = installSearchOverride(provider, original, wrapper);
-    this.patch = { restore, settings, signal, state, clearCatalog };
+    this.patch = { clearCatalog, restore, settings, signal, state };
   }
 
   public override disable(): void {

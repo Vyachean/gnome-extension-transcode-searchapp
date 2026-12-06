@@ -22,7 +22,11 @@ export interface SearchState {
 
 export const MAX_EXTRA_SEARCHES = 3;
 
-type FuzzyFallback<Provider> = (provider: Provider, queries: readonly (readonly string[])[], stopped: () => boolean) => string[];
+type FuzzyFallback<Provider> = (
+  provider: Provider,
+  queries: readonly (readonly string[])[],
+  stopped: () => boolean,
+) => string[];
 
 function resultIds(values: readonly unknown[]): string[] {
   return values.filter((value): value is string => typeof value === "string");
@@ -46,18 +50,15 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
       return resultIds(await original.call(this, terms, cancellable));
     }
     const native = resultIds(await original.call(this, terms, cancellable));
-    if (
-      state.maps !== maps ||
-      cancellable.is_cancelled() ||
-      native.some((id) => id.endsWith(".desktop"))
-    ) {
+    const stopped = (): boolean => state.maps !== maps || cancellable.is_cancelled();
+    if (stopped() || native.some((id) => id.endsWith(".desktop"))) {
       return native;
     }
 
     const candidates: string[][] = [terms];
     let attempts = 0;
     for (const query of convertedQueries(terms, maps)) {
-      if (state.maps !== maps || cancellable.is_cancelled() || attempts >= MAX_EXTRA_SEARCHES) {
+      if (stopped() || attempts >= MAX_EXTRA_SEARCHES) {
         break;
       }
       attempts += 1;
@@ -66,7 +67,7 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
         // The native provider performs filtering and ranking. Stop after the first useful correction.
         // oxlint-disable-next-line eslint/no-await-in-loop
         const extra = resultIds(await original.call(this, query, cancellable));
-        if (state.maps !== maps || cancellable.is_cancelled()) {
+        if (stopped()) {
           break;
         }
         const apps = extra.filter((id) => id.endsWith(".desktop"));
@@ -74,19 +75,20 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
           return [...new Set([...native, ...apps])];
         }
       } catch (error) {
-        if (state.maps !== maps || cancellable.is_cancelled()) {
+        if (stopped()) {
           break;
         }
         onError(error);
       }
     }
-    const stopped = (): boolean => state.maps !== maps || cancellable.is_cancelled();
     if (fuzzy === undefined || stopped()) {
       return native;
     }
     try {
       const extras = fuzzy(this, candidates, stopped);
-      return stopped() ? native : [...new Set([...native, ...extras.filter((id) => id.endsWith(".desktop"))])];
+      return stopped()
+        ? native
+        : [...new Set([...native, ...extras.filter((id) => id.endsWith(".desktop"))])];
     } catch (error) {
       if (!stopped()) {
         onError(error);

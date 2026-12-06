@@ -3,6 +3,9 @@ const MIN_FUZZY_LENGTH = 3;
 const MAX_RESULTS = 6;
 const MAX_QUERY_LENGTH = 128;
 const MAX_TERMS = 8;
+const SWAP_WIDTH = 2;
+const EDIT_SCORE = 2;
+const PREFIX_EDIT_SCORE = 3;
 
 interface Word {
   text: string;
@@ -22,9 +25,12 @@ interface Entry {
 export type FuzzyCatalog = readonly Entry[];
 
 function words(text: string): Word[] {
-  return (text.normalize("NFC").toLowerCase().match(/[\p{L}\p{N}\p{M}]+/gu) ?? []).map(
-    (word) => ({ text: word, chars: Array.from(word) }),
-  );
+  return (
+    text
+      .normalize("NFC")
+      .toLowerCase()
+      .match(/[\p{L}\p{N}\p{M}]+/gu) ?? []
+  ).map((word) => ({ chars: [...word], text: word }));
 }
 
 export function buildCatalog(apps: readonly AppCandidate[]): FuzzyCatalog {
@@ -33,13 +39,13 @@ export function buildCatalog(apps: readonly AppCandidate[]): FuzzyCatalog {
     if (!id.endsWith(".desktop")) {
       continue;
     }
-    catalog.push({ id, names: [...new Set(names)].map(words).filter((name) => name.length > 0) });
+    catalog.push({ id, names: [...new Set(names)].map((name) => words(name)).filter((name) => name.length > 0) });
   }
   return catalog;
 }
 
 // Compare a term with a prefix of the candidate. One insertion, deletion,
-// substitution or adjacent transposition is sufficient; no quadratic DP.
+// Substitution or adjacent transposition is sufficient; no quadratic DP.
 export function oneEdit(a: readonly string[], b: readonly string[], length: number): boolean {
   if (length > b.length || Math.abs(a.length - length) > 1) {
     return false;
@@ -55,8 +61,8 @@ export function oneEdit(a: readonly string[], b: readonly string[], length: numb
     y = i;
   if (a.length === length) {
     if (i + 1 < length && a[i] === b[i + 1] && a[i + 1] === b[i]) {
-      x += 2;
-      y += 2;
+      x += SWAP_WIDTH;
+      y += SWAP_WIDTH;
     } else {
       x += 1;
       y += 1;
@@ -80,14 +86,14 @@ function wordScore(term: Word, candidate: Word): number {
   if (candidate.text.startsWith(term.text)) {
     return 1;
   }
-  const length = term.chars.length;
+  const { length } = term.chars;
   if (length < MIN_FUZZY_LENGTH) {
     return Infinity;
   }
   let best = Infinity;
   for (const prefix of [length - 1, length, length + 1]) {
     if (oneEdit(term.chars, candidate.chars, prefix)) {
-      best = Math.min(best, prefix === candidate.chars.length ? 2 : 3);
+      best = Math.min(best, prefix === candidate.chars.length ? EDIT_SCORE : PREFIX_EDIT_SCORE);
     }
   }
   return best;
@@ -130,20 +136,23 @@ export function fuzzySearch(
   const terms = queries
     .map((query) => query.join(" "))
     .filter((query) => query.length <= MAX_QUERY_LENGTH)
-    .map(words)
+    .map((name) => words(name))
     .filter((query) => query.length > 0 && query.length <= MAX_TERMS);
+  if (terms.length === 0) {
+    return [];
+  }
   const hits: Hit[] = [];
   for (const { id, names } of catalog) {
     if (stopped()) {
       return [];
     }
-    let best: Hit = { id, score: Infinity, length: Infinity };
+    let best: Hit = { id, length: Infinity, score: Infinity };
     for (const name of names) {
       const length = name.reduce((sum, word) => sum + word.chars.length, 0);
       for (const query of terms) {
         const score = nameScore(query, name);
         if (score < best.score || (score === best.score && length < best.length)) {
-          best = { id, score, length };
+          best = { id, length, score };
         }
       }
     }
@@ -151,5 +160,8 @@ export function fuzzySearch(
       hits.push(best);
     }
   }
-  return hits.sort(compareHits).slice(0, MAX_RESULTS).map(({ id }) => id);
+  return hits
+    .toSorted(compareHits)
+    .slice(0, MAX_RESULTS)
+    .map(({ id }) => id);
 }

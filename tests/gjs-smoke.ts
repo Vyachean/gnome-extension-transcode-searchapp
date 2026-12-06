@@ -9,6 +9,13 @@ if (![...convertedQueries(["ашкуащч"], maps)].some((query) => query[0] ==
 }
 
 const catalog = buildCatalog([{ id: "firefox.desktop", names: ["Firefox"] }]);
-if (fuzzySearch([["firfeox"]], catalog, () => true, () => false)[0] !== "firefox.desktop") {
+if (
+  fuzzySearch(
+    [["firfeox"]],
+    catalog,
+    () => true,
+    () => false,
+  )[0] !== "firefox.desktop"
+) {
   throw new Error("GJS fuzzy search failed");
 }
