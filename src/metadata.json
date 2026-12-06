@@ -6,7 +6,7 @@
   ],
   "url": "https://github.com/Vyachean/gnome-extension-transcode-searchapp",
   "uuid": "transcode-appsearch@vyachean.github.io",
-  "version-name": "0.2.0",
+  "version-name": "0.2.1",
   "settings-schema": "org.gnome.shell.extensions.transcode-appsearch",
   "gettext-domain": "transcode-appsearch"
 }

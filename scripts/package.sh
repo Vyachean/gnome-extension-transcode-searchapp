@@ -16,16 +16,17 @@ for key in layout-search typo-search; do
   [[ "$(XDG_CONFIG_HOME="$settings_test" GSETTINGS_BACKEND=keyfile gsettings --schemadir build/schemas get org.gnome.shell.extensions.transcode-appsearch "$key")" == false ]]
 done
 xgettext --language=JavaScript --from-code=UTF-8 --keyword=_ --output=build/preferences.pot build/src/prefs.js
-for po in po/*.po; do
-  lang=$(basename "$po" .po)
+while IFS= read -r lang; do
+  po="po/$lang.po"
   dir="build/locale/$lang/LC_MESSAGES"
   mkdir -p "$dir"
   msgcmp "$po" build/preferences.pot
   msgfmt --check -o "$dir/transcode-appsearch.mo" "$po"
-done
+done < po/LINGUAS
 python3 - <<'PY'
 from pathlib import Path
 from io import BytesIO
+from gettext import GNUTranslations
 import stat
 import zipfile
 
@@ -48,7 +49,16 @@ for path in sorted((root / "build/schemas").glob("*")):
     files[f"schemas/{path.name}"] = path
 for path in sorted((root / "build/locale").rglob("*.mo")):
     files[path.relative_to(root / "build").as_posix()] = path
-assert len([name for name in files if name.endswith(".mo")]) == 6
+locales = (root / "po/LINGUAS").read_text().split()
+assert len(set(locales)) == len(locales), "Duplicate locale"
+assert set(locales) == {path.stem for path in (root / "po").glob("*.po")}
+expected = {f"locale/{lang}/LC_MESSAGES/transcode-appsearch.mo" for lang in locales}
+assert expected == {name for name in files if name.endswith(".mo")}
+for name in sorted(expected):
+    with files[name].open("rb") as catalog:
+        translation = GNUTranslations(catalog)
+        assert translation.info()["language"] == name.split("/")[1]
+        assert translation.gettext("General"), name
 
 def bundle_bytes():
     output = BytesIO()

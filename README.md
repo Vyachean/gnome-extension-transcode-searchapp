@@ -16,7 +16,7 @@ This conservative fallback deliberately prioritizes native results and limits wo
 
 ## Preferences
 
-Open preferences with `gnome-extensions prefs transcode-appsearch@vyachean.github.io`. Both search options are enabled by default; changes apply immediately. The interface follows the system language (English, Russian, Ukrainian, Georgian, German, French, Spanish). The updates section checks stable GitHub releases only when requested and never installs anything.
+Open preferences with `gnome-extensions prefs transcode-appsearch@vyachean.github.io`. Both search options are enabled by default; changes apply immediately. The interface follows the system locale. The v0.2.1 source includes 51 gettext locale catalogs plus English fallback; see [localization coverage](docs/localization.md). The updates section checks stable GitHub releases only when requested and never installs anything.
 
 ## Quick start
 
