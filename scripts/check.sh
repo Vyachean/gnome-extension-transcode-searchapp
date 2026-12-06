@@ -3,7 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 python3 -m ruff check scripts
 python3 -m ruff format --check scripts
-python3 -m mypy --strict scripts/generate-layouts.py
+python3 -m mypy --strict scripts/generate-layouts.py scripts/check-readmes.py
+python3 scripts/check-readmes.py
 npm run typecheck
 npm run lint
 npm run format:check

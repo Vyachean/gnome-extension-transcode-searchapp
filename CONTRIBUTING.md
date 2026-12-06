@@ -2,7 +2,7 @@
 
 Target only the current stable GNOME Shell major version. Keep the GNOME dependency boundary small; do not add a legacy compatibility path, background services, or runtime dependencies.
 
-Install development dependencies as described in README, then run `bash scripts/package.sh`. CI requires strict TypeScript, type-aware Oxlint with zero warnings, Oxfmt, Ruff, strict mypy, unit tests, GJS smoke tests, conversion benchmarks and ZIP checks. Do not suppress type or correctness errors. Third-party declaration files are excluded from declaration-library validation, not project type checking.
+Install development dependencies as described in [the development guide](docs/development.md), then run `bash scripts/package.sh`. CI requires strict TypeScript, type-aware Oxlint with zero warnings, Oxfmt, Ruff, strict mypy, unit tests, GJS smoke tests, conversion benchmarks and ZIP checks. Do not suppress type or correctness errors. Third-party declaration files are excluded from declaration-library validation, not project type checking.
 
 ## Dependency maintenance
 

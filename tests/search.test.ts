@@ -253,3 +253,20 @@ await test("cancellation during fallback discards the converted match", async ()
   );
   assert.deepEqual(await wrapped.call({}, ["ашкуащч"], cancellation), []);
 });
+
+await test("localized README layout examples use the bundled XKB mappings", () => {
+  for (const [id, query, expected] of [
+    ["ru", "ашкуащч", "firefox"],
+    ["ua", "тфгешдгі", "nautilus"],
+    ["ge", "ფირეფოხ", "firefox"],
+    ["de", "yotero", "zotero"],
+    ["fr", "qudqcity", "audacity"],
+    ["ara", "بهقثبخء", "firefox"],
+    ["in", "नतम", "vlc"],
+    ["tr", "fırefox", "firefox"],
+  ] as const) {
+    const ids = [id, "us"];
+    const maps = buildMappings(ids, decodeLayouts(ids, encodedLayouts, positions));
+    assert.deepEqual(convertedQueries([query], maps).next().value, [expected], id);
+  }
+});

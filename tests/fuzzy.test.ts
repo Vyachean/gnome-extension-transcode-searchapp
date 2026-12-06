@@ -149,3 +149,15 @@ await test("search preferences independently disable conversion and typo matchin
   state.typoSearch = false;
   assert.deepEqual(await wrapper.call({}, ["firfeox"], token), []);
 });
+
+await test("localized README typo examples match application display names", () => {
+  for (const [query, name] of [
+    ["firfeox", "Firefox"],
+    ["парамтеры", "Параметры"],
+    ["calcladora", "Calculadora"],
+    ["calculdora", "Calculadora"],
+  ] as const) {
+    const example = buildCatalog([{ id: "example.desktop", names: [name] }]);
+    assert.deepEqual(fuzzySearch([[query]], example, allowed, stopped), ["example.desktop"], query);
+  }
+});
