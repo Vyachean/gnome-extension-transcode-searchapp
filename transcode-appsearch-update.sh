@@ -308,10 +308,17 @@ if jq -e 'has("settings-schema")' "$staged/metadata.json" >/dev/null; then
     command -v "$tool" >/dev/null || die "Required command missing: $tool"
   done
   glib-compile-schemas --strict "$staged/schemas" || die "Invalid schema"
-  for key in layout-search typo-search; do
-    [[ "$(GSETTINGS_BACKEND=memory gsettings --schemadir "$staged/schemas" range "$schema:/org/gnome/shell/extensions/transcode-appsearch/" "$key")" == 'type b' ]] || die "Invalid schema key: $key"
-    [[ "$(GSETTINGS_BACKEND=memory gsettings --schemadir "$staged/schemas" get "$schema:/org/gnome/shell/extensions/transcode-appsearch/" "$key")" == true ]] || die "Invalid schema default: $key"
-  done
+  (
+    # Use only the staged schema, with an isolated writable backend.
+    export GSETTINGS_BACKEND=keyfile
+    export XDG_CONFIG_HOME="$tmp/schema-probe" XDG_DATA_HOME="$tmp/schema-probe" XDG_DATA_DIRS="$tmp/schema-probe"
+    for key in layout-search typo-search; do
+      [[ "$(gsettings --schemadir "$staged/schemas" range "$schema" "$key")" == 'type b' ]] || die "Invalid schema key: $key"
+      [[ "$(gsettings --schemadir "$staged/schemas" get "$schema" "$key")" == true ]] || die "Invalid schema default: $key"
+      gsettings --schemadir "$staged/schemas" set "$schema" "$key" false || die "Cannot write schema key: $key"
+    done
+    grep -Fxq '[org/gnome/shell/extensions/transcode-appsearch]' "$XDG_CONFIG_HOME/glib-2.0/settings/keyfile" || die "Invalid schema path"
+  )
 elif [[ -f "$staged/prefs.js" ]]; then
   die "Preferences require schema metadata"
 fi
