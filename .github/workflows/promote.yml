@@ -1,0 +1,93 @@
+name: Promote tested release
+
+on:
+  push:
+    branches: [master]
+    paths: ['.github/stable-request.json']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: independent-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.candidate.outputs.tag }}
+      commit: ${{ steps.candidate.outputs.commit }}
+      digest: ${{ steps.candidate.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Verify accepted published archive without rebuilding
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          request=.github/stable-request.json
+          jq -e '.host_acceptance == true and .publish == true' "$request"
+          tag=$(jq -er .tag "$request")
+          commit=$(jq -er .commit "$request")
+          digest=$(jq -er .sha256 "$request")
+          [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ "$commit" =~ ^[a-f0-9]{40}$ && "$digest" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" == "$commit" ]]
+          gh api "repos/$GH_REPO/releases/tags/$tag" > candidate.json
+          jq -e --arg tag "$tag" --arg digest "sha256:$digest" '
+            .tag_name == $tag and .draft == false and .prerelease == true
+            and ([.assets[] | select(.name == "transcode-appsearch.shell-extension.zip" and .digest == $digest)] | length == 1)
+          ' candidate.json
+          mkdir assets
+          gh release download "$tag" --dir assets
+          cd assets
+          sha256sum -c SHA256SUMS
+          jq -e --arg repo "$GH_REPO" --arg tag "$tag" --arg commit "$commit" --arg digest "$digest" '
+            .repository == $repo and .tag == $tag and .commit == $commit and .sha256 == $digest
+            and ("v" + .["version-name"]) == $tag and .asset == "transcode-appsearch.shell-extension.zip"
+          ' release.json
+          printf '%s  %s\n' "$digest" transcode-appsearch.shell-extension.zip | sha256sum -c -
+          printf 'tag=%s\ncommit=%s\ndigest=%s\n' "$tag" "$commit" "$digest" >> "$GITHUB_OUTPUT"
+
+  promote:
+    needs: verify
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - name: Promote metadata only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          COMMIT: ${{ needs.verify.outputs.commit }}
+          DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/$GH_REPO/git/ref/heads/master" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          [[ "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" == "$COMMIT" ]]
+          gh api "repos/$GH_REPO/releases/tags/$TAG" > candidate.json
+          jq -e --arg tag "$TAG" --arg digest "sha256:$DIGEST" '
+            .tag_name == $tag and .draft == false and .prerelease == true
+            and ([.assets[] | select(.name == "transcode-appsearch.shell-extension.zip" and .digest == $digest)] | length == 1)
+          ' candidate.json
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" --slurp > existing.json
+          python3 - "$TAG" <<'PY'
+          import json, re, sys
+          def version(tag):
+              return tuple(map(int, tag[1:].split(".")))
+          for page in json.load(open("existing.json")):
+              for release in page:
+                  tag = release["tag_name"]
+                  if not release["draft"] and not release["prerelease"] and re.fullmatch(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", tag):
+                      if version(tag) >= version(sys.argv[1]):
+                          raise SystemExit("A stable release is already as new or newer")
+          PY
+          gh release edit "$TAG" --prerelease=false --latest --title "$TAG"
