@@ -8,7 +8,7 @@ Anwendungen in der GNOME-Übersicht finden, ohne das Tastaturlayout zu wechseln,
 
 ## Funktionen
 
-Beispielsweise kann `ашкуащч` Firefox finden. Native GNOME-Ergebnisse haben Vorrang. Layoutkorrektur und Tippfehlerkorrektur sind einzeln abschaltbar. Die Einstellungen folgen der Systemsprache. Keine externen JavaScript-Laufzeitbibliotheken oder Hintergrunddienste.
+Mit deutscher QWERTZ-Belegung kann `yotero` die Anwendung Zotero finden. Native GNOME-Ergebnisse haben Vorrang. Layoutkorrektur und Tippfehlerkorrektur sind einzeln abschaltbar. Die Einstellungen folgen der Systemsprache. Keine externen JavaScript-Laufzeitbibliotheken oder Hintergrunddienste.
 
 ## Kompatibilität
 

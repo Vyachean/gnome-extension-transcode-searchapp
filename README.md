@@ -8,14 +8,14 @@ Find applications in the GNOME overview without switching your keyboard layout, 
 
 ## Features
 
-- Search with the wrong keyboard layout: for example, `ашкуащч` can find Firefox when a Russian keyboard layout is active.
-- Correct small typos in application names, including after layout conversion.
+- Search with the wrong keyboard layout: with German QWERTZ active, `yotero` can find Zotero; with Russian JCUKEN active, `ашкуащч` can find Firefox.
+- Correct small typos in application names (for example, `firfeox` can find Firefox), including after layout conversion.
 - Keep normal GNOME results and their ordering whenever native search finds an application.
 - Enable or disable layout conversion and typo correction independently.
 - Follow the system language in preferences (51 locale catalogs plus English fallback).
 - No third-party JavaScript runtime libraries, background service, or disk index.
 
-Only GNOME 51 is supported. The stable v0.2.1 release was tested by the maintainer on Bluefin. Layout conversion uses standard configured XKB layouts and US English, not transliteration, custom layouts or input-method composition. At most three distinct layout corrections are attempted; typo correction is limited to one edit per word. A native application match takes precedence even if it is not the intended result.
+Only GNOME 51 is supported. The stable v0.2.1 release was tested by the maintainer on Bluefin. Layout conversion uses standard configured XKB layouts and US English, not transliteration, custom layouts or input-method composition. At most three distinct layout corrections are attempted; typo correction is limited to one edit per word. Examples assume the relevant app is installed, the stated layout is configured, and native search finds no application first. A native application match takes precedence even if it is not the intended result.
 
 ## Install
 
@@ -51,12 +51,10 @@ Both search options are on by default; changes apply immediately. The update che
 
 When upgrading from v0.1.0, download the latest helper first using the download command above.
 
-```bash
-bash "$HOME/transcode-appsearch-update.sh" check
-bash "$HOME/transcode-appsearch-update.sh" update
-bash "$HOME/transcode-appsearch-update.sh" rollback
-bash "$HOME/transcode-appsearch-update.sh" uninstall
-```
+- Check: `bash "$HOME/transcode-appsearch-update.sh" check`
+- Update: `bash "$HOME/transcode-appsearch-update.sh" update`
+- Rollback: `bash "$HOME/transcode-appsearch-update.sh" rollback`
+- Uninstall: `bash "$HOME/transcode-appsearch-update.sh" uninstall`
 
 Run only the command for the action you want. Log out and back in after updating or rolling back. The helper preserves enabled state during updates and retains one previous copy. Default operations select stable releases only. SHA-256 verifies integrity against the publisher's checksum, not independent authenticity.
 

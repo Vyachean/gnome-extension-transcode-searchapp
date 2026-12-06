@@ -8,7 +8,7 @@ Klavye düzenini değiştirmeden, küçük yazım hataları olsa bile GNOME gene
 
 ## Özellikler
 
-Örneğin `ашкуащч` Firefox'u bulabilir. GNOME'un yerleşik arama sonuçları önceliklidir. Düzen dönüşümü ve yazım düzeltmesi ayrı ayrı kapatılabilir. Tercihler sistem dilini kullanır. Çalışma sırasında harici JavaScript kitaplıkları veya arka plan hizmetleri yoktur.
+Türkçe Q klavye düzeninde `fırefox` yazarak Firefox'u bulabilirsiniz. GNOME'un yerleşik arama sonuçları önceliklidir. Düzen dönüşümü ve yazım düzeltmesi ayrı ayrı kapatılabilir. Tercihler sistem dilini kullanır. Çalışma sırasında harici JavaScript kitaplıkları veya arka plan hizmetleri yoktur.
 
 ## Uyumluluk
 

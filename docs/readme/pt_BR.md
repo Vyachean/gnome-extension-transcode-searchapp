@@ -8,7 +8,7 @@ Encontre aplicativos na visão geral do GNOME sem trocar o layout do teclado, me
 
 ## Recursos
 
-Por exemplo, `ашкуащч` pode encontrar o Firefox. Os resultados nativos do GNOME têm prioridade. A conversão de layout e a correção de erros podem ser desativadas separadamente. As preferências seguem o idioma do sistema. Sem bibliotecas JavaScript externas em execução ou serviços em segundo plano.
+No teclado brasileiro ABNT2, um erro como `calculdora` pode encontrar um aplicativo chamado «Calculadora». As letras comuns de QWERTY coincidem com as do teclado americano; nem sempre há algo a converter. Os resultados nativos do GNOME têm prioridade. A conversão de layout e a correção de erros podem ser desativadas separadamente. As preferências seguem o idioma do sistema. Sem bibliotecas JavaScript externas em execução ou serviços em segundo plano.
 
 ## Compatibilidade
 

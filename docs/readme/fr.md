@@ -8,7 +8,7 @@ Trouvez vos applications dans la vue d’ensemble de GNOME sans changer de dispo
 
 ## Fonctionnalités
 
-Par exemple, `ашкуащч` peut trouver Firefox. Les résultats natifs de GNOME restent prioritaires. Conversion de disposition et correction des fautes sont désactivables séparément. Les préférences suivent la langue du système. Aucune bibliothèque JavaScript tierce à l’exécution ni service en arrière-plan.
+Avec la disposition AZERTY française standard, `qudqcity` peut trouver Audacity. Les résultats natifs de GNOME restent prioritaires. Conversion de disposition et correction des fautes sont désactivables séparément. Les préférences suivent la langue du système. Aucune bibliothèque JavaScript tierce à l’exécution ni service en arrière-plan.
 
 ## Compatibilité
 

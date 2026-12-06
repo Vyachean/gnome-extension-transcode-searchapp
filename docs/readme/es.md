@@ -8,7 +8,7 @@ Encuentra aplicaciones en la vista general de GNOME sin cambiar la distribución
 
 ## Funciones
 
-Por ejemplo, `ашкуащч` puede encontrar Firefox. Los resultados nativos de GNOME tienen prioridad. La conversión de distribución y la corrección de erratas se desactivan por separado. Las preferencias siguen el idioma del sistema. Sin bibliotecas JavaScript externas en ejecución ni servicios en segundo plano.
+En un teclado español, una pequeña errata como `calcladora` puede encontrar una aplicación llamada «Calculadora». Las letras comunes de QWERTY coinciden con las del teclado estadounidense; no siempre hay algo que convertir. Los resultados nativos de GNOME tienen prioridad. La conversión de distribución y la corrección de erratas se desactivan por separado. Las preferencias siguen el idioma del sistema. Sin bibliotecas JavaScript externas en ejecución ni servicios en segundo plano.
 
 ## Compatibilidad
 
