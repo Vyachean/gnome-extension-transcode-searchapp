@@ -5,10 +5,15 @@ bash scripts/check.sh
 mkdir -p dist build/schemas
 cp src/schemas/*.gschema.xml build/schemas/
 glib-compile-schemas --strict build/schemas
+for key in layout-search typo-search; do
+  [[ "$(GSETTINGS_BACKEND=memory gsettings --schemadir build/schemas get org.gnome.shell.extensions.transcode-appsearch "$key")" == true ]]
+done
+xgettext --language=JavaScript --from-code=UTF-8 --keyword=_ --output=build/preferences.pot build/src/prefs.js
 for po in po/*.po; do
   lang=$(basename "$po" .po)
   dir="build/locale/$lang/LC_MESSAGES"
   mkdir -p "$dir"
+  msgcmp "$po" build/preferences.pot
   msgfmt --check -o "$dir/transcode-appsearch.mo" "$po"
 done
 python3 - <<'PY'

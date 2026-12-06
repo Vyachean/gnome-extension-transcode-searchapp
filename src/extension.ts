@@ -24,6 +24,18 @@ interface Patch {
   clearCatalog: () => void;
 }
 
+function readCatalog(appSystem: Shell.AppSystem): FuzzyCatalog {
+  return buildCatalog(
+    appSystem.get_installed().flatMap((info) => {
+      const id = info.get_id();
+      if (id === null || id.length === 0 || !info.should_show()) {
+        return [];
+      }
+      return [{ id, names: [info.get_name(), info.get_display_name()] }];
+    }),
+  );
+}
+
 export default class LayoutAwareAppSearchExtension extends Extension {
   private patch: Patch | null = null;
 
@@ -84,15 +96,7 @@ export default class LayoutAwareAppSearchExtension extends Extension {
         if (stopped()) {
           return [];
         }
-        catalog ??= buildCatalog(
-          appSystem.get_installed().flatMap((info) => {
-            const id = info.get_id();
-            if (id === null || id.length === 0 || !info.should_show()) {
-              return [];
-            }
-            return [{ id, names: [info.get_name(), info.get_display_name()] }];
-          }),
-        );
+        catalog ??= readCatalog(appSystem);
         return fuzzySearch(
           queries,
           catalog,
