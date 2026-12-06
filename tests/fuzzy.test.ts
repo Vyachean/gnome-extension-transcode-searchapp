@@ -156,10 +156,6 @@ await test("localized README typo examples match application display names", () 
     ["парамтеры", "Параметры"],
     ["calcladora", "Calculadora"],
     ["calculdora", "Calculadora"],
-    ["计算气", "计算器"],
-    ["計算肌", "計算機"],
-    ["ファイヌ", "ファイル"],
-    ["계상기", "계산기"],
   ] as const) {
     const example = buildCatalog([{ id: "example.desktop", names: [name] }]);
     assert.deepEqual(fuzzySearch([[query]], example, allowed, stopped), ["example.desktop"], query);

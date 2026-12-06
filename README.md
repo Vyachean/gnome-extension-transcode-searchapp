@@ -2,7 +2,7 @@
 
 Find applications in the GNOME overview without switching your keyboard layout, even when you make a small typo.
 
-[Русский](docs/readme/ru.md) · [Українська](docs/readme/uk.md) · [ქართული](docs/readme/ka.md) · [Deutsch](docs/readme/de.md) · [Français](docs/readme/fr.md) · [Español](docs/readme/es.md) · [Português (Brasil)](docs/readme/pt_BR.md) · [简体中文](docs/readme/zh_CN.md) · [繁體中文](docs/readme/zh_TW.md) · [日本語](docs/readme/ja.md) · [한국어](docs/readme/ko.md) · [العربية](docs/readme/ar.md) · [हिन्दी](docs/readme/hi.md) · [Türkçe](docs/readme/tr.md)
+[Русский](docs/readme/ru.md) · [Українська](docs/readme/uk.md) · [ქართული](docs/readme/ka.md) · [Deutsch](docs/readme/de.md) · [Français](docs/readme/fr.md) · [Español](docs/readme/es.md) · [Português (Brasil)](docs/readme/pt_BR.md) · [العربية](docs/readme/ar.md) · [हिन्दी](docs/readme/hi.md) · [Türkçe](docs/readme/tr.md)
 
 **GNOME Shell 51** · [Stable download](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/latest) · [All releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases)
 
