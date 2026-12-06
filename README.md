@@ -1,96 +1,71 @@
 # Layout-aware App Search
 
-Find applications in the GNOME overview without switching keyboard layouts. Fork of Transcode App Search.
+Find applications in the GNOME overview without switching your keyboard layout, even when you make a small typo.
 
-For example, typing `ашкуащч` on a Russian keyboard can find Firefox.
+[Русский](docs/readme/ru.md) · [Українська](docs/readme/uk.md) · [ქართული](docs/readme/ka.md) · [Deutsch](docs/readme/de.md) · [Français](docs/readme/fr.md) · [Español](docs/readme/es.md) · [Português (Brasil)](docs/readme/pt_BR.md) · [简体中文](docs/readme/zh_CN.md) · [繁體中文](docs/readme/zh_TW.md) · [日本語](docs/readme/ja.md) · [한국어](docs/readme/ko.md) · [العربية](docs/readme/ar.md) · [हिन्दी](docs/readme/hi.md) · [Türkçe](docs/readme/tr.md)
 
-## Behavior
+**GNOME Shell 51** · [Stable download](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/latest) · [All releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases)
 
-- Native GNOME application search always runs first. If it finds an application, its results are returned unchanged.
-- If no application matches, try up to three distinct keyboard-layout corrections, stopping at the first one with application matches. Native system actions are kept; converted system actions are not added.
-- If native and corrected searches find no app, a bounded one-edit matcher searches application names (including a typo plus a wrong layout). No external runtime library or disk index.
-- Uses configured XKB layouts and variants plus US English. US targets are tried first within each source layout, in configured source order.
-- No runtime dependencies, background services or timers. The optional preferences window checks GitHub only on request.
+## Features
 
-This conservative fallback deliberately prioritizes native results and limits work on the GNOME Shell thread. It may miss a correction if the original input happens to match another application or the intended conversion is outside the first three candidates. The bundled database covers 600 standard XKB layouts and variants, using physical key positions with default pc105 model, no custom XKB options, and unmodified/Shift states. It does not support IBus composition, dead-key sequences, higher modifiers or custom layouts. This is keyboard-layout conversion, not transliteration.
+- Search with the wrong keyboard layout: for example, `ашкуащч` can find Firefox when a Russian keyboard layout is active.
+- Correct small typos in application names, including after layout conversion.
+- Keep normal GNOME results and their ordering whenever native search finds an application.
+- Enable or disable layout conversion and typo correction independently.
+- Follow the system language in preferences (51 locale catalogs plus English fallback).
+- No third-party JavaScript runtime libraries, background service, or disk index.
 
-## Preferences
+Only GNOME 51 is supported. The stable v0.2.1 release was tested by the maintainer on Bluefin. Layout conversion uses standard configured XKB layouts and US English, not transliteration, custom layouts or input-method composition. At most three distinct layout corrections are attempted; typo correction is limited to one edit per word. A native application match takes precedence even if it is not the intended result.
 
-Open preferences with `gnome-extensions prefs transcode-appsearch@vyachean.github.io`. Both search options are enabled by default; changes apply immediately. The interface follows the system locale. The v0.2.1 source includes 51 gettext locale catalogs plus English fallback; see [localization coverage](docs/localization.md). The updates section checks stable GitHub releases only when requested, verifies GNOME 51 compatibility for newer releases and never installs anything.
+## Install
 
-## Quick start
+Run as your desktop user, without sudo. Requires Bash, jq, flock, unzip, GNU coreutils, curl, GLib schema tools and GNOME's extension tools. If you use the original Transcode App Search or GNOME Fuzzy App Search, disable them and log out and back in first: they modify the same search provider.
 
-GitHub Releases is the only publication channel; this fork is developed with AI assistance. Review the code, tests and release notes before installing. Use [GitHub Releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases) for stable releases or explicitly selected test releases. The stable commands below never select a prerelease.
-
-1. Download the inspectable standalone installer (do not execute a network response):
+1. Download the standalone helper from the latest stable release:
 
 ```bash
 curl -q -fLsS --proto '=https' --proto-redir '=https' --max-time 60 -o "$HOME/transcode-appsearch-update.sh.download" https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/latest/download/transcode-appsearch-update.sh && mv -- "$HOME/transcode-appsearch-update.sh.download" "$HOME/transcode-appsearch-update.sh"
 ```
 
-2. Review the downloaded file or its [source](transcode-appsearch-update.sh), then install:
+2. Review the downloaded script or its [source](transcode-appsearch-update.sh), then install:
 
 ```bash
 bash "$HOME/transcode-appsearch-update.sh" install
 ```
 
-3. Log out and back in, then enable:
+3. Log out and back in, then enable the extension:
 
 ```bash
 gnome-extensions enable transcode-appsearch@vyachean.github.io
 ```
 
-### Update later
+## Settings
 
 ```bash
-bash "$HOME/transcode-appsearch-update.sh" update
+gnome-extensions prefs transcode-appsearch@vyachean.github.io
 ```
 
-Log out and back in after an update. The helper retains enabled state and one previous copy. **When upgrading from v0.1.0 to v0.2.0 or newer, download the corresponding new helper first**: the v0.1.0 helper cannot install the new schema or translations. Use the new helper for rollback as well. For a test release, download the helper from its release page and use the explicit tag; the latest stable link may still provide v0.1.0's helper. Use the release-specific commands for prereleases (`--tag vX.Y.Z`); the default selects stable releases only. If replacing an existing CI build with the same version, use `update --tag vX.Y.Z --reinstall` so the exact published files are installed.
+Both search options are on by default; changes apply immediately. The update check is optional and only queries GitHub when requested. It does not install anything.
 
-## Installation details
+## Update and remove
 
-Requirements: Bash, jq, flock, unzip, sha256sum, GNU coreutils, GLib schema compiler, GNOME Shell and gnome-extensions; curl for online operations. No root access, Node.js, Python or background updater. Run as your desktop user. Disable the old UUID and GNOME Fuzzy App Search before installing and log out/in.
+When upgrading from v0.1.0, download the latest helper first using the download command above.
 
 ```bash
 bash "$HOME/transcode-appsearch-update.sh" check
+bash "$HOME/transcode-appsearch-update.sh" update
 bash "$HOME/transcode-appsearch-update.sh" rollback
 bash "$HOME/transcode-appsearch-update.sh" uninstall
 ```
 
-For interrupted transactions, use `bash "$HOME/transcode-appsearch-update.sh" recover`. For repair of the same version, use `update --reinstall`. Offline: download the ZIP and its published checksum from the same release, then `install --zip FILE --sha256 HASH` (substitute the actual path and hash). Updates and rollback require logout/login. The helper rejects downgrades except explicit rollback. It verifies release identity, compatible Shell version and SHA-256 before replacing files. SHA-256 from the same publisher checks corruption/mismatch, not publisher compromise; HTTPS/GitHub are trusted. No independent signature or automatic updater is implemented.
+Run only the command for the action you want. Log out and back in after updating or rolling back. The helper preserves enabled state during updates and retains one previous copy. Default operations select stable releases only. SHA-256 verifies integrity against the publisher's checksum, not independent authenticity.
 
-## Compatibility and manual CI installation
+[Advanced installation, recovery, prerequisites and prereleases](docs/installation.md) · [Extstream](https://github.com/Vyachean/extstream) (independent updater; consult its current documentation for available commands).
 
-Only GNOME Shell 51 is targeted. Version 0.1.0 has been verified on Bluefin; v0.2.x preferences require host acceptance.
+## Project
 
-Download the ZIP from a successful [CI run](https://github.com/Vyachean/gnome-extension-transcode-searchapp/actions). Disable the original extension if installed, then install:
+GitHub Releases is the only distribution channel. This AI-assisted fork of [Transcode App Search](https://github.com/statyan/gnome-extension-transcode-searchapp) is maintained for the supported GNOME version.
 
-```sh
-gnome-extensions disable transcode-appsearch@k.kubusha@gmail.com
-gnome-extensions install --force transcode-appsearch.shell-extension.zip
-```
+[Development and validation](docs/development.md) · [Architecture](docs/architecture.md) · [Localization](docs/localization.md) · [Contributing](CONTRIBUTING.md) · [Authors](AUTHORS.md)
 
-Log out and back in, then enable `transcode-appsearch@vyachean.github.io` in Extensions or via the CLI. Do not run both forks simultaneously. Disable GNOME Fuzzy App Search as well; it overrides the same GNOME method.
-
-## Build and validate
-
-Requires Node.js 24, npm, Python 3.12 or newer, GJS for the smoke test, gettext and GLib schema compiler. The verified XKB data is checked in; ordinary builds do not compile or require XKB.
-
-```sh
-npm ci
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
-bash scripts/package.sh
-```
-
-CI checks strict TypeScript, type-aware Oxlint, Oxfmt, Ruff, mypy, unit tests, GJS smoke tests, and deterministic ZIP assembly. The ZIP is in `dist/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for updating the XKB data and [architecture](docs/architecture.md) for the runtime design.
-
-## Releases and license
-
-Releases are distributed through [GitHub Releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases), not GNOME Extensions.
-
-Based on [statyan/gnome-extension-transcode-searchapp](https://github.com/statyan/gnome-extension-transcode-searchapp). Original authors and contributors are credited in the upstream repository and Git history; see [AUTHORS.md](AUTHORS.md).
-
-The extension is distributed under the [GNU General Public License v2.0](LICENSE). The standalone, separately executed distribution helper is adapted from [Uupd Indicator](https://github.com/Vyachean/uupd-indicator) and remains GPL-3.0-only ([LICENSE.updater](LICENSE.updater)); it is not bundled into or imported by the extension. XKB copyright notices are included in [XKB-COPYRIGHT](XKB-COPYRIGHT).
+The extension is [GPL-2.0](LICENSE); the separate helper adapted from [Uupd Indicator](https://github.com/Vyachean/uupd-indicator) is [GPL-3.0-only](LICENSE.updater). [XKB copyright notices](XKB-COPYRIGHT). Translations are AI-assisted and have not received independent native-speaker review. Corrections are welcome.
