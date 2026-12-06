@@ -75,7 +75,7 @@ function releaseSubtitle(result: ReleaseResult): string {
     case "unavailable": {
       return _("No stable release found.");
     }
-    case "error": {
+    default: {
       return _("Unable to check for updates.");
     }
   }
@@ -83,11 +83,7 @@ function releaseSubtitle(result: ReleaseResult): string {
 
 type PreferencesWindow = Parameters<ExtensionPreferences["fillPreferencesWindow"]>[0];
 
-function addUpdates(
-  page: Adw.PreferencesPage,
-  window: PreferencesWindow,
-  version: string,
-): void {
+function addUpdates(page: Adw.PreferencesPage, window: PreferencesWindow, version: string): void {
   const group = new Adw.PreferencesGroup({ title: _("Updates") });
   const check = new Adw.ActionRow({
     subtitle: _("Contacts GitHub only when requested. Does not install updates."),

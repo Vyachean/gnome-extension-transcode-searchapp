@@ -2,6 +2,7 @@ export type ReleaseResult =
   | { status: "available"; version: string }
   | { status: "current" | "unavailable" | "error" };
 
+const NOT_FOUND = -1;
 const VERSION = /^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$/u;
 
 function components(value: string): number[] | null {
@@ -24,7 +25,7 @@ function isNewer(latest: readonly number[], current: readonly number[]): boolean
 
 export function parseRelease(response: string, installed: string): ReleaseResult {
   const separator = response.lastIndexOf("\n");
-  if (separator === -1) {
+  if (separator === NOT_FOUND) {
     return { status: "error" };
   }
   const code = response.slice(separator + 1).trim();
