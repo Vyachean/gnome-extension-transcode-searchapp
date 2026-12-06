@@ -18,6 +18,8 @@ interface Patch {
   restore: () => void;
   settings: Gio.Settings;
   signal: number;
+  preferences: Gio.Settings;
+  preferenceSignal: number;
   state: SearchState;
   clearCatalog: () => void;
 }
@@ -31,10 +33,15 @@ export default class LayoutAwareAppSearchExtension extends Extension {
       // oxlint-disable-next-line typescript/unbound-method
       original: NativeMethod = provider.getInitialResultSet,
       settings = new Gio.Settings({ schema_id: "org.gnome.desktop.input-sources" }),
+      preferences = this.getSettings(),
       logger = this.getLogger(),
-      state: SearchState = { maps: [] },
+      state: SearchState = { maps: [], typoSearch: true },
       refresh = (): void => {
         try {
+          if (!preferences.get_boolean("layout-search")) {
+            state.maps = [];
+            return;
+          }
           const sources: unknown = settings.get_value("sources").deep_unpack(),
             ids = selectLayouts(sources, encodedLayouts);
           state.maps = buildMappings(ids, decodeLayouts(ids, encodedLayouts, positions));
@@ -55,7 +62,15 @@ export default class LayoutAwareAppSearchExtension extends Extension {
     };
     // GSettings requires a read after connecting to changed::sources.
     const signal = settings.connect("changed::sources", refresh);
-    refresh();
+    const refreshPreferences = (): void => {
+      state.typoSearch = preferences.get_boolean("typo-search");
+      if (!state.typoSearch) {
+        catalog = null;
+      }
+      refresh();
+    };
+    const preferenceSignal = preferences.connect("changed", refreshPreferences);
+    refreshPreferences();
     const wrapper = createSearchWrapper(
       original,
       state,
@@ -92,7 +107,7 @@ export default class LayoutAwareAppSearchExtension extends Extension {
       },
     );
     const restore = installSearchOverride(provider, original, wrapper);
-    this.patch = { clearCatalog, restore, settings, signal, state };
+    this.patch = { clearCatalog, preferenceSignal, preferences, restore, settings, signal, state };
   }
 
   public override disable(): void {
@@ -105,6 +120,7 @@ export default class LayoutAwareAppSearchExtension extends Extension {
     this.patch = null;
     patch.restore();
     patch.settings.disconnect(patch.signal);
+    patch.preferences.disconnect(patch.preferenceSignal);
     patch.clearCatalog();
   }
 }

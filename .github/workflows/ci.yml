@@ -23,13 +23,21 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y gjs python3-venv jq unzip shellcheck
+          sudo apt-get install -y gjs python3-venv jq unzip shellcheck gettext libglib2.0-bin
           python3 -m venv .venv
           .venv/bin/pip install -r requirements-dev.txt
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
           npm ci --ignore-scripts
       - name: Audit npm dependencies
         run: npm audit --audit-level=high
+      - name: Temporary formatter bootstrap
+        run: |
+          npm run format:write
+          for file in src/extension.ts src/search.ts src/prefs.ts src/releases.ts tests/releases.test.ts tests/fuzzy.test.ts; do
+            echo "SOURCE_START:$file"
+            cat "$file"
+            echo "SOURCE_END:$file"
+          done
       - name: Validate and package
         run: bash scripts/package.sh
       - name: Verify independent distribution

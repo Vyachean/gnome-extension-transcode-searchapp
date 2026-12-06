@@ -163,6 +163,29 @@ exec /usr/bin/mv "$@"
         self.assertEqual(self.version(), VERSION)
         self.assertEqual(self.state.read_text(), UUID + "\n")
 
+    def test_migrate_schema_free_release_and_rollback(self):
+        out = io.BytesIO()
+        with zipfile.ZipFile(io.BytesIO(DATA)) as old, zipfile.ZipFile(out, "w") as new:
+            for info in old.infolist():
+                if info.filename.startswith(("locale/", "schemas/")) or info.filename in ("prefs.js", "releases.js"):
+                    continue
+                data = old.read(info)
+                if info.filename == "metadata.json":
+                    meta = {**META, "version-name": "0.1.0"}
+                    meta.pop("settings-schema")
+                    meta.pop("gettext-domain")
+                    data = json.dumps(meta).encode()
+                new.writestr(info, data)
+        self.local(out.getvalue())
+        self.assertEqual(self.version(), "0.1.0")
+        self.local(DATA, "update")
+        self.assertEqual(self.version(), VERSION)
+        self.assertTrue((self.target / "schemas/gschemas.compiled").is_file())
+        self.assertTrue((self.target / "locale/ru/LC_MESSAGES/transcode-appsearch.mo").is_file())
+        self.run_helper("rollback")
+        self.assertEqual(self.version(), "0.1.0")
+        self.assertFalse((self.target / "schemas").exists())
+
     def test_online(self):
         repo = "Vyachean/gnome-extension-transcode-searchapp"
         tag = f"v{VERSION}"

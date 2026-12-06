@@ -1,0 +1,67 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.0\n"
+"Language: ka\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "ზოგადი"
+
+msgid "Application search"
+msgstr "აპლიკაციების ძებნა"
+
+msgid "Search across keyboard layouts"
+msgstr "ძებნა კლავიატურის სხვადასხვა განლაგებით"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "იპოვეთ აპლიკაციები კლავიატურის დაყენებულ განლაგებებს შორის გადართვის გარეშე."
+
+msgid "Search with typos"
+msgstr "ძებნა ბეჭდვითი შეცდომებით"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "იპოვეთ Firefox მაშინაც კი, თუ აკრეფთ „firfeox“."
+
+msgid "Updates"
+msgstr "განახლებები"
+
+msgid "Installed version"
+msgstr "დაყენებული ვერსია"
+
+msgid "Check for updates"
+msgstr "განახლებების შემოწმება"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "GitHub-ს უკავშირდება მხოლოდ მოთხოვნისას. განახლებებს არ აყენებს."
+
+msgid "Check"
+msgstr "შემოწმება"
+
+msgid "Open"
+msgstr "გახსნა"
+
+msgid "GitHub releases"
+msgstr "GitHub-ის რელიზები"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "განახლებების შესამოწმებლად გახსენით GitHub-ის რელიზები."
+
+msgid "Checking…"
+msgstr "მოწმდება…"
+
+msgid "New version available:"
+msgstr "ხელმისაწვდომია ახალი ვერსია:"
+
+msgid "No newer stable release."
+msgstr "უფრო ახალი სტაბილური ვერსია არ არის."
+
+msgid "No stable release found."
+msgstr "სტაბილური რელიზი ვერ მოიძებნა."
+
+msgid "Unable to check for updates."
+msgstr "განახლებების შემოწმება ვერ მოხერხდა."
+
+msgid "Unknown"
+msgstr "უცნობია"

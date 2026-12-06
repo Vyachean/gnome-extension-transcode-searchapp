@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="transcode-appsearch">
+  <schema id="org.gnome.shell.extensions.transcode-appsearch" path="/org/gnome/shell/extensions/transcode-appsearch/">
+    <key name="layout-search" type="b">
+      <default>true</default>
+      <summary>Search across keyboard layouts</summary>
+    </key>
+    <key name="typo-search" type="b">
+      <default>true</default>
+      <summary>Search with typos</summary>
+    </key>
+  </schema>
+</schemalist>

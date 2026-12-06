@@ -21,6 +21,8 @@ from pathlib import Path
 metadata = json.loads(Path("src/metadata.json").read_text())
 assert metadata["shell-version"] == ["51"]
 assert metadata["uuid"] == "transcode-appsearch@vyachean.github.io"
-assert "settings-schema" not in metadata
+assert metadata["settings-schema"] == "org.gnome.shell.extensions.transcode-appsearch"
+assert metadata["gettext-domain"] == "transcode-appsearch"
+assert metadata["version-name"] == json.loads(Path("package.json").read_text())["version"]
 assert Path("build/src/extension.js").is_file()
 PY

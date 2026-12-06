@@ -1,0 +1,67 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.0\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "General"
+
+msgid "Application search"
+msgstr "Búsqueda de aplicaciones"
+
+msgid "Search across keyboard layouts"
+msgstr "Búsqueda en distintas distribuciones de teclado"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Encuentre aplicaciones sin cambiar entre las distribuciones de teclado configuradas."
+
+msgid "Search with typos"
+msgstr "Búsqueda con errores de escritura"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Encuentre Firefox aunque escriba «firfeox»."
+
+msgid "Updates"
+msgstr "Actualizaciones"
+
+msgid "Installed version"
+msgstr "Versión instalada"
+
+msgid "Check for updates"
+msgstr "Buscar actualizaciones"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Contacta con GitHub solo cuando se solicita. No instala actualizaciones."
+
+msgid "Check"
+msgstr "Comprobar"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "GitHub releases"
+msgstr "Versiones en GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Abra las versiones en GitHub para buscar actualizaciones."
+
+msgid "Checking…"
+msgstr "Comprobando…"
+
+msgid "New version available:"
+msgstr "Nueva versión disponible:"
+
+msgid "No newer stable release."
+msgstr "No hay una versión estable más reciente."
+
+msgid "No stable release found."
+msgstr "No se encontró una versión estable."
+
+msgid "Unable to check for updates."
+msgstr "No se pudieron buscar actualizaciones."
+
+msgid "Unknown"
+msgstr "Desconocida"

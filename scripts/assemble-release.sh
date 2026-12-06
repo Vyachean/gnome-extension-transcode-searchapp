@@ -15,7 +15,7 @@ cp transcode-appsearch-update.sh LICENSE.updater "$out/"
 hash=$(sha256sum "$out/$asset")
 unzip -p "$out/$asset" metadata.json | jq -e --arg tag "$tag" --arg commit "$commit" --arg hash "${hash%% *}" --arg asset "$asset" '
   select(.uuid == "transcode-appsearch@vyachean.github.io" and ("v" + .["version-name"]) == $tag)
-  | {uuid,"version-name","shell-version",repository:"Vyachean/gnome-extension-transcode-searchapp",tag:$tag,commit:$commit,asset:$asset,sha256:$hash}
+  | {uuid,"version-name","shell-version","settings-schema",repository:"Vyachean/gnome-extension-transcode-searchapp",tag:$tag,commit:$commit,asset:$asset,sha256:$hash}
 ' > "$out/release.json"
 git archive --format=tar.gz --prefix="transcode-appsearch-$tag/" --output="$out/transcode-appsearch-$tag-source.tar.gz" "$commit"
 cat > "$out/RELEASE-NOTES.md" <<EOF

@@ -43,7 +43,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y gjs python3-venv jq unzip shellcheck
+          sudo apt-get install -y gjs python3-venv jq unzip shellcheck gettext libglib2.0-bin
           python3 -m venv .venv
           .venv/bin/pip install -r requirements-dev.txt
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"

@@ -119,3 +119,17 @@ await test("fuzzy fallback failures preserve native actions and cancellation ski
   assert.deepEqual(await wrapper.call({}, ["test"], { is_cancelled: () => true }), ["lock-screen"]);
   assert.equal(calls, 1);
 });
+
+await test("search preferences independently disable conversion and typo matching", async () => {
+  const state = { maps: buildMappings(["ru", "us"], decodeLayouts(["ru", "us"], encodedLayouts, positions)), typoSearch: false };
+  const native: SearchMethod<object, typeof token> = (terms) => Promise.resolve(terms[0] === "firefox" ? ["firefox.desktop"] : []);
+  const wrapper = createSearchWrapper(native, state, () => true, (error) => { throw new Error("Unexpected", { cause: error }); }, (_provider, queries, cancelled) => fuzzySearch(queries, catalog, allowed, cancelled));
+  assert.deepEqual(await wrapper.call({}, ["ашкуащч"], token), ["firefox.desktop"]);
+  assert.deepEqual(await wrapper.call({}, ["firfeox"], token), []);
+  state.maps = [];
+  state.typoSearch = true;
+  assert.deepEqual(await wrapper.call({}, ["firfeox"], token), ["firefox.desktop"]);
+  assert.deepEqual(await wrapper.call({}, ["ашкуащч"], token), []);
+  state.typoSearch = false;
+  assert.deepEqual(await wrapper.call({}, ["firfeox"], token), []);
+});
