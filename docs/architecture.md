@@ -2,12 +2,12 @@
 
 Four handwritten Shell runtime modules, plus separate preferences UI:
 
-- `extension.ts`: read system input sources, connect one settings signal, install one owned override and restore it on disable.
+- `extension.ts`: read system input sources, connect settings and catalog invalidation signals, install one owned override and restore it on disable.
 - `layouts.ts`: decode selected layouts, build directional maps, lazily yield unique converted queries. No inverted index or persistent query cache.
 - `fuzzy.ts`: one-edit Unicode matching against a lazily cached application-name catalog.
 - `search.ts`: native-first bounded fallback using the original GNOME application provider.
 
-`layouts.generated.ts` is static build-time XKB data, checked in and readable one layout per line. The separate XKB verification workflow reproduces it from pinned upstream sources. No XKB library, Node, Python, subprocess or network access is required at runtime.
+`layouts.generated.ts` is static build-time XKB data, checked in and readable one layout per line. The separate XKB verification workflow reproduces it from pinned upstream sources. The Shell runtime requires no XKB library, Node, Python, subprocess or network access.
 
 ## Search policy
 
@@ -19,7 +19,7 @@ The cap is a deliberate performance policy, not a guarantee of finding every pos
 
 ## Lifecycle and costs
 
-The three subscriptions are changed::sources, preferences changed and installed-changed; the key is read after connection (GSettings requirement). Maps are rebuilt on source changes; only selected layouts are decoded. With n selected sources, at most n(n-1) directional maps are built, with no secondary character index. Idle behavior has no polling or scheduled work. A single nullable maps reference invalidates pending corrections on disable or settings changes. The original method is restored only when the extension owns the override; if a foreign wrapper retains it, the disabled wrapper delegates without retaining maps or settings. Arbitrary extension conflicts cannot be completely prevented.
+The three subscriptions are changed::sources, preferences changed and installed-changed; the key is read after connection (GSettings requirement). Maps are rebuilt on source changes; only selected layouts are decoded. With n selected sources, at most n(n-1) directional maps are built, with no secondary character index. Idle behavior has no polling or scheduled work. A single nullable maps reference invalidates pending corrections on disable or settings changes. The original method is restored only when the extension owns the override; if a foreign wrapper retains it, the disabled wrapper delegates without retaining maps or the app catalog. Arbitrary extension conflicts cannot be completely prevented.
 
 The native search does synchronous work in the Shell process; awaiting its result does not move that work off-thread. There are at most four native calls per search (one normal and up to three fallback calls). Node conversion benchmarks do not measure full GNOME latency.
 

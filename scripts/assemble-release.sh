@@ -29,11 +29,16 @@ Download the installer:
 curl -q -fLsS --proto '=https' --proto-redir '=https' --max-time 60 -o "\$HOME/transcode-appsearch-update.sh.download" https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/download/$tag/transcode-appsearch-update.sh && mv -- "\$HOME/transcode-appsearch-update.sh.download" "\$HOME/transcode-appsearch-update.sh"
 \`\`\`
 
-Install (if a CI build of the same version is already installed, use the second command instead):
+Install for the first time:
+
 
 \`\`\`bash
 bash "\$HOME/transcode-appsearch-update.sh" install --tag $tag
-# For an existing installation of the same version:
+\`\`\`
+
+Upgrade an existing installation using the helper downloaded above (including v0.1.0):
+
+\`\`\`bash
 bash "\$HOME/transcode-appsearch-update.sh" update --tag $tag --reinstall
 \`\`\`
 

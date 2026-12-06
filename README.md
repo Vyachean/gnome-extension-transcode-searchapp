@@ -20,7 +20,7 @@ Open preferences with `gnome-extensions prefs transcode-appsearch@vyachean.githu
 
 ## Quick start
 
-GitHub Releases is the only publication channel; this fork is developed with AI assistance. Review the code, tests and release notes before installing. Until real GNOME 51 acceptance, select an explicitly published test release from [Releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases) or a verified CI ZIP (see below). The following commands apply once a stable release is published.
+GitHub Releases is the only publication channel; this fork is developed with AI assistance. Review the code, tests and release notes before installing. Use [GitHub Releases](https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases) for stable releases or explicitly selected test releases. The stable commands below never select a prerelease.
 
 1. Download the inspectable standalone installer (do not execute a network response):
 
@@ -46,7 +46,7 @@ gnome-extensions enable transcode-appsearch@vyachean.github.io
 bash "$HOME/transcode-appsearch-update.sh" update
 ```
 
-Log out and back in after an update. The helper retains enabled state and one previous copy. **When upgrading from v0.1.0 to v0.2.0, download the new helper using step 1 first**: the v0.1.0 helper cannot install the new schema or translations. Use the new helper for rollback as well. Use the release-specific commands for prereleases (`--tag vX.Y.Z`); the default selects stable releases only. If replacing an existing CI build with the same version, use `update --tag vX.Y.Z --reinstall` so the exact published files are installed.
+Log out and back in after an update. The helper retains enabled state and one previous copy. **When upgrading from v0.1.0 to v0.2.0, download the new helper using step 1 first**: the v0.1.0 helper cannot install the new schema or translations. Use the new helper for rollback as well. If v0.2.0 is still a test release, download its helper from that release page and use the explicit tag; the latest stable link will still provide v0.1.0's helper. Use the release-specific commands for prereleases (`--tag vX.Y.Z`); the default selects stable releases only. If replacing an existing CI build with the same version, use `update --tag vX.Y.Z --reinstall` so the exact published files are installed.
 
 ## Installation details
 

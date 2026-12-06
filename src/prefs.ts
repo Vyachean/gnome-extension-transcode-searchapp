@@ -65,20 +65,16 @@ function requestRelease(curl: string, cancel: Gio.Cancellable): Promise<string> 
 }
 
 function releaseSubtitle(result: ReleaseResult): string {
-  switch (result.status) {
-    case "available": {
-      return `${_("New version available:")} ${result.version}`;
-    }
-    case "current": {
-      return _("No newer stable release.");
-    }
-    case "unavailable": {
-      return _("No stable release found.");
-    }
-    default: {
-      return _("Unable to check for updates.");
-    }
+  if (result.status === "available") {
+    return `${_("New version available:")} ${result.version}`;
   }
+  if (result.status === "current") {
+    return _("No newer stable release.");
+  }
+  if (result.status === "unavailable") {
+    return _("No stable release found.");
+  }
+  return _("Unable to check for updates.");
 }
 
 type PreferencesWindow = Parameters<ExtensionPreferences["fillPreferencesWindow"]>[0];

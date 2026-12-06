@@ -112,7 +112,9 @@ printf '200\\n'
     def test_bad_archive_and_conflicts(self):
         for data in (modified({"uuid": "wrong"}), modified({"shell-version": ["50"]}),
                      modified(extra=("../evil", "bad")), modified(extra=("evil.sh", "bad")),
-                     modified(omit="fuzzy.js")):
+                     modified(omit="fuzzy.js"), modified(omit="prefs.js"),
+                     modified(omit="schemas/org.gnome.shell.extensions.transcode-appsearch.gschema.xml"),
+                     modified(extra=("locale/../LC_MESSAGES/transcode-appsearch.mo", "bad"))):
             self.local(data, ok=False)
         self.local(checksum="0" * 64, ok=False)
         for uuid in (LEGACY, "gnome-fuzzy-app-search@gnome-shell-extensions.Czarlie.gitlab.com"):

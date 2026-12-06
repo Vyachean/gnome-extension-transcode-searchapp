@@ -2,11 +2,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 bash scripts/check.sh
+rm -rf -- build/schemas build/locale
 mkdir -p dist build/schemas
 cp src/schemas/*.gschema.xml build/schemas/
 glib-compile-schemas --strict build/schemas
 for key in layout-search typo-search; do
   [[ "$(GSETTINGS_BACKEND=memory gsettings --schemadir build/schemas get org.gnome.shell.extensions.transcode-appsearch "$key")" == true ]]
+done
+settings_test=$(mktemp -d)
+trap 'rm -rf -- "$settings_test"' EXIT
+for key in layout-search typo-search; do
+  XDG_CONFIG_HOME="$settings_test" GSETTINGS_BACKEND=keyfile gsettings --schemadir build/schemas set org.gnome.shell.extensions.transcode-appsearch "$key" false
+  [[ "$(XDG_CONFIG_HOME="$settings_test" GSETTINGS_BACKEND=keyfile gsettings --schemadir build/schemas get org.gnome.shell.extensions.transcode-appsearch "$key")" == false ]]
 done
 xgettext --language=JavaScript --from-code=UTF-8 --keyword=_ --output=build/preferences.pot build/src/prefs.js
 for po in po/*.po; do
@@ -41,6 +48,7 @@ for path in sorted((root / "build/schemas").glob("*")):
     files[f"schemas/{path.name}"] = path
 for path in sorted((root / "build/locale").rglob("*.mo")):
     files[path.relative_to(root / "build").as_posix()] = path
+assert len([name for name in files if name.endswith(".mo")]) == 6
 
 def bundle_bytes():
     output = BytesIO()
