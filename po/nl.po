@@ -1,0 +1,71 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: nl\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Algemeen"
+
+msgid "Application search"
+msgstr "Toepassingen zoeken"
+
+msgid "Search across keyboard layouts"
+msgstr "Zoeken met verschillende toetsenbordindelingen"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Vind toepassingen zonder tussen de ingestelde toetsenbordindelingen te wisselen."
+
+msgid "Search with typos"
+msgstr "Zoeken met typefouten"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Vind Firefox zelfs als u ‘firfeox’ typt."
+
+msgid "Updates"
+msgstr "Updates"
+
+msgid "Installed version"
+msgstr "Geïnstalleerde versie"
+
+msgid "Check for updates"
+msgstr "Controleren op updates"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Maakt alleen op verzoek verbinding met GitHub. Installeert geen updates."
+
+msgid "Check"
+msgstr "Controleren"
+
+msgid "Open"
+msgstr "Openen"
+
+msgid "GitHub releases"
+msgstr "GitHub-releases"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Open de GitHub-releases om op updates te controleren."
+
+msgid "Checking…"
+msgstr "Bezig met controleren…"
+
+msgid "New version available:"
+msgstr "Nieuwe versie beschikbaar:"
+
+msgid "No newer stable release."
+msgstr "Geen nieuwere stabiele versie."
+
+msgid "No stable release found."
+msgstr "Geen stabiele release gevonden."
+
+msgid "Unable to check for updates."
+msgstr "Kan niet controleren op updates."
+
+msgid "Unknown"
+msgstr "Onbekend"

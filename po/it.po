@@ -1,0 +1,71 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: it\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Generale"
+
+msgid "Application search"
+msgstr "Ricerca di applicazioni"
+
+msgid "Search across keyboard layouts"
+msgstr "Ricerca con diverse disposizioni di tastiera"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Trova applicazioni senza passare da una disposizione di tastiera configurata all’altra."
+
+msgid "Search with typos"
+msgstr "Ricerca con errori di digitazione"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Trova Firefox anche digitando «firfeox»."
+
+msgid "Updates"
+msgstr "Aggiornamenti"
+
+msgid "Installed version"
+msgstr "Versione installata"
+
+msgid "Check for updates"
+msgstr "Controlla aggiornamenti"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Contatta GitHub solo su richiesta. Non installa aggiornamenti."
+
+msgid "Check"
+msgstr "Controlla"
+
+msgid "Open"
+msgstr "Apri"
+
+msgid "GitHub releases"
+msgstr "Rilasci su GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Apri i rilasci su GitHub per controllare gli aggiornamenti."
+
+msgid "Checking…"
+msgstr "Controllo in corso…"
+
+msgid "New version available:"
+msgstr "Nuova versione disponibile:"
+
+msgid "No newer stable release."
+msgstr "Nessuna versione stabile più recente."
+
+msgid "No stable release found."
+msgstr "Nessun rilascio stabile trovato."
+
+msgid "Unable to check for updates."
+msgstr "Impossibile controllare gli aggiornamenti."
+
+msgid "Unknown"
+msgstr "Sconosciuta"

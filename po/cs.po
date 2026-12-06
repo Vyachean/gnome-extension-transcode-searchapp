@@ -1,0 +1,71 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: cs\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Obecné"
+
+msgid "Application search"
+msgstr "Vyhledávání aplikací"
+
+msgid "Search across keyboard layouts"
+msgstr "Vyhledávání v různých rozloženích klávesnice"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Najděte aplikace bez přepínání mezi nastavenými rozloženími klávesnice."
+
+msgid "Search with typos"
+msgstr "Vyhledávání s překlepy"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Najděte Firefox, i když napíšete „firfeox“."
+
+msgid "Updates"
+msgstr "Aktualizace"
+
+msgid "Installed version"
+msgstr "Nainstalovaná verze"
+
+msgid "Check for updates"
+msgstr "Zkontrolovat aktualizace"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Kontaktuje GitHub pouze na vyžádání. Neinstaluje aktualizace."
+
+msgid "Check"
+msgstr "Zkontrolovat"
+
+msgid "Open"
+msgstr "Otevřít"
+
+msgid "GitHub releases"
+msgstr "Vydání na GitHubu"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Otevřete vydání na GitHubu a zkontrolujte aktualizace."
+
+msgid "Checking…"
+msgstr "Kontroluje se…"
+
+msgid "New version available:"
+msgstr "Je dostupná nová verze:"
+
+msgid "No newer stable release."
+msgstr "Žádná novější stabilní verze."
+
+msgid "No stable release found."
+msgstr "Nenalezeno žádné stabilní vydání."
+
+msgid "Unable to check for updates."
+msgstr "Nelze zkontrolovat aktualizace."
+
+msgid "Unknown"
+msgstr "Neznámá"
