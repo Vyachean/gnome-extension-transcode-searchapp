@@ -24,6 +24,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gjs python3-venv jq unzip shellcheck gettext libglib2.0-bin gir1.2-adw-1 xvfb xauth libglib2.0-dev-bin locales fonts-noto-core
+          sudo locale-gen en_US.UTF-8
           python3 -m venv .venv
           .venv/bin/pip install -r requirements-dev.txt
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
@@ -31,7 +32,9 @@ jobs:
       - name: Audit npm dependencies
         run: npm audit --audit-level=high
       - name: Validate and package
-        run: bash scripts/package.sh
+        run: |
+          bash scripts/package.sh
+          bash scripts/prefs-smoke.sh
       - name: Verify independent distribution
         run: |
           shellcheck transcode-appsearch-update.sh scripts/assemble-release.sh

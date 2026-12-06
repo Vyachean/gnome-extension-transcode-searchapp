@@ -11,3 +11,5 @@ The exact list is maintained in [po/LINGUAS](../po/LINGUAS). All translations ar
 ## Validation and maintenance
 
 Build-time xgettext extracts the strings from compiled preferences code, msgcmp checks completeness and msgfmt validates catalogs. The packager checks that the locale list, source PO files and compiled MO files agree, and loads every compiled catalog. Keep new strings translated in every listed locale; add new locales explicitly to LINGUAS. GTK/Libadwaita handles directionality; verify long labels, RTL layout, focus order and mixed Latin text on a real GNOME 51 session before stable promotion. These checks do not establish linguistic quality.
+
+CI launches the compiled preferences module with real GTK4/Libadwaita widgets in Xvfb for English, Russian, German, Arabic, Persian, Hebrew, Uyghur, Urdu, Simplified Chinese and Japanese. It verifies locale loading, RTL direction, mapped rows and bidirectional settings bindings. The GNOME preferences resource is replaced by a small test fixture, not a running Shell service; actual Shell integration, visual clipping and native-speaker review remain separate acceptance checks.
