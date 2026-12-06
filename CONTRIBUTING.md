@@ -4,6 +4,10 @@ Target only the current stable GNOME Shell major version. Keep the GNOME depende
 
 Install development dependencies as described in README, then run `bash scripts/package.sh`. CI requires strict TypeScript, type-aware Oxlint with zero warnings, Oxfmt, Ruff, strict mypy, unit tests, GJS smoke tests, conversion benchmarks and ZIP checks. Do not suppress type or correctness errors. Third-party declaration files are excluded from declaration-library validation, not project type checking.
 
+## Dependency maintenance
+
+Dependabot checks npm, pip and GitHub Actions version updates monthly. Keep Dependabot alerts and security updates enabled in the repository's security settings: security updates are advisory-triggered and must not wait for the monthly version-update schedule. Review security PRs promptly, require CI, and do not enable automatic merges. The npm audit in CI remains enabled. XKB is build-time data only; review the pinned upstream releases and security advisories quarterly and regenerate the database only when justified. Security fixes to the XKB generation toolchain should be reviewed promptly, irrespective of the quarterly cadence. Do not change the published stable ZIP for maintenance-only changes.
+
 ## Update XKB data
 
 Only when updating the keyboard database, install the XKB build tools listed in `.github/workflows/xkb-data.yml` and run:
