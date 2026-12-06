@@ -1,0 +1,71 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: vi\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Chung"
+
+msgid "Application search"
+msgstr "Tìm kiếm ứng dụng"
+
+msgid "Search across keyboard layouts"
+msgstr "Tìm kiếm qua các bố cục bàn phím"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Tìm ứng dụng mà không cần chuyển đổi giữa các bố cục bàn phím đã cấu hình."
+
+msgid "Search with typos"
+msgstr "Tìm kiếm khi gõ sai"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Tìm Firefox ngay cả khi bạn gõ “firfeox”."
+
+msgid "Updates"
+msgstr "Bản cập nhật"
+
+msgid "Installed version"
+msgstr "Phiên bản đã cài đặt"
+
+msgid "Check for updates"
+msgstr "Kiểm tra cập nhật"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Chỉ kết nối với GitHub khi được yêu cầu. Không cài đặt bản cập nhật."
+
+msgid "Check"
+msgstr "Kiểm tra"
+
+msgid "Open"
+msgstr "Mở"
+
+msgid "GitHub releases"
+msgstr "Bản phát hành trên GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Mở các bản phát hành trên GitHub để kiểm tra cập nhật."
+
+msgid "Checking…"
+msgstr "Đang kiểm tra…"
+
+msgid "New version available:"
+msgstr "Có phiên bản mới:"
+
+msgid "No newer stable release."
+msgstr "Không có phiên bản ổn định mới hơn."
+
+msgid "No stable release found."
+msgstr "Không tìm thấy bản phát hành ổn định."
+
+msgid "Unable to check for updates."
+msgstr "Không thể kiểm tra cập nhật."
+
+msgid "Unknown"
+msgstr "Không rõ"

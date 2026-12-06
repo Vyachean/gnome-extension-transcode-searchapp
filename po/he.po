@@ -1,0 +1,71 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: he\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "כללי"
+
+msgid "Application search"
+msgstr "חיפוש יישומים"
+
+msgid "Search across keyboard layouts"
+msgstr "חיפוש בין פריסות מקלדת"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "אפשר למצוא יישומים בלי להחליף בין פריסות המקלדת שהוגדרו."
+
+msgid "Search with typos"
+msgstr "חיפוש עם שגיאות הקלדה"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "אפשר למצוא את Firefox גם בהקלדת „firfeox”."
+
+msgid "Updates"
+msgstr "עדכונים"
+
+msgid "Installed version"
+msgstr "גרסה מותקנת"
+
+msgid "Check for updates"
+msgstr "בדיקת עדכונים"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "מתחבר ל־GitHub רק לפי בקשה. אינו מתקין עדכונים."
+
+msgid "Check"
+msgstr "בדיקה"
+
+msgid "Open"
+msgstr "פתיחה"
+
+msgid "GitHub releases"
+msgstr "מהדורות ב־GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "יש לפתוח את המהדורות ב־GitHub כדי לבדוק עדכונים."
+
+msgid "Checking…"
+msgstr "מתבצעת בדיקה…"
+
+msgid "New version available:"
+msgstr "גרסה חדשה זמינה:"
+
+msgid "No newer stable release."
+msgstr "אין גרסה יציבה חדשה יותר."
+
+msgid "No stable release found."
+msgstr "לא נמצאה מהדורה יציבה."
+
+msgid "Unable to check for updates."
+msgstr "לא ניתן לבדוק עדכונים."
+
+msgid "Unknown"
+msgstr "לא ידוע"

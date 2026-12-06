@@ -1,0 +1,71 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: bn\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "সাধারণ"
+
+msgid "Application search"
+msgstr "অ্যাপ্লিকেশন অনুসন্ধান"
+
+msgid "Search across keyboard layouts"
+msgstr "বিভিন্ন কীবোর্ড বিন্যাসে অনুসন্ধান"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "কনফিগার করা কীবোর্ড বিন্যাস পরিবর্তন না করেই অ্যাপ খুঁজুন।"
+
+msgid "Search with typos"
+msgstr "টাইপের ভুলসহ অনুসন্ধান"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "“firfeox” লিখলেও Firefox খুঁজে পাবেন।"
+
+msgid "Updates"
+msgstr "হালনাগাদ"
+
+msgid "Installed version"
+msgstr "ইনস্টল করা সংস্করণ"
+
+msgid "Check for updates"
+msgstr "হালনাগাদ পরীক্ষা করুন"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "শুধু অনুরোধ করলে GitHub-এর সাথে যোগাযোগ করে। হালনাগাদ ইনস্টল করে না।"
+
+msgid "Check"
+msgstr "পরীক্ষা করুন"
+
+msgid "Open"
+msgstr "খুলুন"
+
+msgid "GitHub releases"
+msgstr "GitHub প্রকাশনা"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "হালনাগাদ পরীক্ষা করতে GitHub প্রকাশনা খুলুন।"
+
+msgid "Checking…"
+msgstr "পরীক্ষা করা হচ্ছে…"
+
+msgid "New version available:"
+msgstr "নতুন সংস্করণ উপলব্ধ:"
+
+msgid "No newer stable release."
+msgstr "আরও নতুন স্থিতিশীল সংস্করণ নেই।"
+
+msgid "No stable release found."
+msgstr "কোনো স্থিতিশীল প্রকাশনা পাওয়া যায়নি।"
+
+msgid "Unable to check for updates."
+msgstr "হালনাগাদ পরীক্ষা করা যায়নি।"
+
+msgid "Unknown"
+msgstr "অজানা"

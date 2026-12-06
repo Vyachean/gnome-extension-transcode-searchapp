@@ -1,0 +1,71 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: ur\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "عمومی"
+
+msgid "Application search"
+msgstr "ایپلی کیشنز کی تلاش"
+
+msgid "Search across keyboard layouts"
+msgstr "مختلف کی بورڈ لے آؤٹس میں تلاش"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "ترتیب دیے گئے کی بورڈ لے آؤٹس تبدیل کیے بغیر ایپس تلاش کریں۔"
+
+msgid "Search with typos"
+msgstr "ٹائپنگ کی غلطیوں کے ساتھ تلاش"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "“firfeox” لکھنے پر بھی Firefox تلاش کریں۔"
+
+msgid "Updates"
+msgstr "تازہ کاریاں"
+
+msgid "Installed version"
+msgstr "نصب شدہ ورژن"
+
+msgid "Check for updates"
+msgstr "تازہ کاریاں چیک کریں"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "صرف درخواست پر GitHub سے رابطہ کرتا ہے۔ تازہ کاریاں نصب نہیں کرتا۔"
+
+msgid "Check"
+msgstr "چیک کریں"
+
+msgid "Open"
+msgstr "کھولیں"
+
+msgid "GitHub releases"
+msgstr "GitHub ریلیزز"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "تازہ کاریاں چیک کرنے کے لیے GitHub ریلیزز کھولیں۔"
+
+msgid "Checking…"
+msgstr "چیک ہو رہا ہے…"
+
+msgid "New version available:"
+msgstr "نیا ورژن دستیاب ہے:"
+
+msgid "No newer stable release."
+msgstr "کوئی نیا مستحکم ورژن نہیں ہے۔"
+
+msgid "No stable release found."
+msgstr "کوئی مستحکم ریلیز نہیں ملی۔"
+
+msgid "Unable to check for updates."
+msgstr "تازہ کاریاں چیک نہیں ہو سکیں۔"
+
+msgid "Unknown"
+msgstr "نامعلوم"

@@ -1,0 +1,71 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: th\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "ทั่วไป"
+
+msgid "Application search"
+msgstr "ค้นหาแอปพลิเคชัน"
+
+msgid "Search across keyboard layouts"
+msgstr "ค้นหาข้ามผังแป้นพิมพ์"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "ค้นหาแอปได้โดยไม่ต้องสลับผังแป้นพิมพ์ที่ตั้งค่าไว้"
+
+msgid "Search with typos"
+msgstr "ค้นหาเมื่อพิมพ์ผิด"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "ค้นหา Firefox ได้แม้พิมพ์ว่า “firfeox”"
+
+msgid "Updates"
+msgstr "การอัปเดต"
+
+msgid "Installed version"
+msgstr "รุ่นที่ติดตั้ง"
+
+msgid "Check for updates"
+msgstr "ตรวจสอบการอัปเดต"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "เชื่อมต่อ GitHub เมื่อร้องขอเท่านั้น ไม่ติดตั้งการอัปเดต"
+
+msgid "Check"
+msgstr "ตรวจสอบ"
+
+msgid "Open"
+msgstr "เปิด"
+
+msgid "GitHub releases"
+msgstr "รุ่นเผยแพร่บน GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "เปิดรุ่นเผยแพร่บน GitHub เพื่อตรวจสอบการอัปเดต"
+
+msgid "Checking…"
+msgstr "กำลังตรวจสอบ…"
+
+msgid "New version available:"
+msgstr "มีรุ่นใหม่:"
+
+msgid "No newer stable release."
+msgstr "ไม่มีรุ่นเสถียรที่ใหม่กว่า"
+
+msgid "No stable release found."
+msgstr "ไม่พบรุ่นเผยแพร่ที่เสถียร"
+
+msgid "Unable to check for updates."
+msgstr "ไม่สามารถตรวจสอบการอัปเดตได้"
+
+msgid "Unknown"
+msgstr "ไม่ทราบ"

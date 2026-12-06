@@ -1,0 +1,71 @@
+# AI-assisted translation; native review welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: Layout-aware App Search 0.2.1\n"
+"Language: id\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: AI-assisted project translation\n"
+"Language-Team: Layout-aware App Search\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "General"
+msgstr "Umum"
+
+msgid "Application search"
+msgstr "Pencarian aplikasi"
+
+msgid "Search across keyboard layouts"
+msgstr "Pencarian lintas tata letak papan ketik"
+
+msgid "Find apps without switching between your configured keyboard layouts."
+msgstr "Temukan aplikasi tanpa beralih di antara tata letak papan ketik yang telah diatur."
+
+msgid "Search with typos"
+msgstr "Pencarian dengan salah ketik"
+
+msgid "Find Firefox even if you type “firfeox”."
+msgstr "Temukan Firefox meskipun Anda mengetik “firfeox”."
+
+msgid "Updates"
+msgstr "Pembaruan"
+
+msgid "Installed version"
+msgstr "Versi terpasang"
+
+msgid "Check for updates"
+msgstr "Periksa pembaruan"
+
+msgid "Contacts GitHub only when requested. Does not install updates."
+msgstr "Menghubungi GitHub hanya saat diminta. Tidak memasang pembaruan."
+
+msgid "Check"
+msgstr "Periksa"
+
+msgid "Open"
+msgstr "Buka"
+
+msgid "GitHub releases"
+msgstr "Rilis GitHub"
+
+msgid "Open GitHub releases to check for updates."
+msgstr "Buka rilis GitHub untuk memeriksa pembaruan."
+
+msgid "Checking…"
+msgstr "Memeriksa…"
+
+msgid "New version available:"
+msgstr "Versi baru tersedia:"
+
+msgid "No newer stable release."
+msgstr "Tidak ada versi stabil yang lebih baru."
+
+msgid "No stable release found."
+msgstr "Tidak ditemukan rilis stabil."
+
+msgid "Unable to check for updates."
+msgstr "Tidak dapat memeriksa pembaruan."
+
+msgid "Unknown"
+msgstr "Tidak diketahui"
