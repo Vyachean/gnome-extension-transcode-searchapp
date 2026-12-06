@@ -6,7 +6,7 @@
   "scripts": {
     "generate": "python3 scripts/generate-layouts.py",
     "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit",
-    "lint": "oxlint --type-aware --max-warnings=0 --report-unused-disable-directives-severity error src tests",
+    "lint": "oxlint --type-aware --max-warnings=0 --report-unused-disable-directives-severity error src tests/*.ts",
     "build": "tsc && tsc -p tests/tsconfig.json",
     "test": "node --test build/tests/*.test.js",
     "format:check": "oxfmt --check src/extension.ts src/layouts.ts src/search.ts src/fuzzy.ts src/prefs.ts src/releases.ts tests/*.ts",
