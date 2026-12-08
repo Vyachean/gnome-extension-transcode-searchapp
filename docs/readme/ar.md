@@ -16,23 +16,25 @@
 
 ## التثبيت
 
-نفّذ بحساب مستخدم سطح المكتب دون sudo. يلزم Bash وjq وflock وunzip وGNU coreutils وcurl وأدوات مخططات GLib وامتدادات GNOME. عطّل Transcode App Search الأصلي وGNOME Fuzzy App Search إن كانا مثبتين، ثم سجّل الخروج والدخول: فهما يعدّلان البحث نفسه.
+نفّذ الأوامر بحساب مستخدم سطح المكتب دون sudo. عطّل Transcode App Search الأصلي وGNOME Fuzzy App Search إن كانا مثبتين، ثم أعد تسجيل الدخول؛ فهما يعدّلان البحث نفسه.
 
-1. نزّل السكربت من الإصدار المستقر:
+ثبّت [Extstream](https://github.com/Vyachean/extstream) بالإصدار 1.1.0 أو أحدث (تخطّ هذه الخطوة إن كان مثبتًا). باستخدام Homebrew:
 
-```bash
-curl -q -fLsS --proto '=https' --proto-redir '=https' --max-time 60 -o "$HOME/transcode-appsearch-update.sh.download" https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/latest/download/transcode-appsearch-update.sh && mv -- "$HOME/transcode-appsearch-update.sh.download" "$HOME/transcode-appsearch-update.sh"
+```sh
+brew tap vyachean/extstream https://github.com/Vyachean/extstream
+brew install vyachean/extstream/extstream
+extstream --version
 ```
 
-2. راجع السكربت قبل التثبيت: ([Source](../../transcode-appsearch-update.sh))
+دون Homebrew، اتبع [دليل Extstream](https://github.com/Vyachean/extstream/blob/v1.1.0/docs/user-guide.md). ثم في جلسة GNOME Wayland عادية:
 
-```bash
-bash "$HOME/transcode-appsearch-update.sh" install
+```sh
+extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp
 ```
 
-3. سجّل الخروج ثم الدخول وفعّل الامتداد:
+راجع المصدر واختر الإشعارات (`y`، موصى به) أو التسليم التلقائي (`a`). إذا كان الامتداد مثبتًا بالفعل، اتبع تعليمات ضمّه للإدارة. بعد التثبيت الجديد، سجّل الخروج ثم الدخول وفعّل الامتداد:
 
-```bash
+```sh
 gnome-extensions enable transcode-appsearch@vyachean.github.io
 ```
 
@@ -46,14 +48,12 @@ gnome-extensions prefs transcode-appsearch@vyachean.github.io
 
 ## التحديث والإزالة
 
-عند الترقية من v0.1.0، نزّل السكربت الجديد أولًا بالأمر أعلاه. نفّذ الإجراء المطلوب فقط.
+يمكن لـ Extstream إرسال إشعارات بالتحديثات. للتحقق أو التسليم يدويًا، اختر الأمر المناسب:
 
-- التحقق: `bash "$HOME/transcode-appsearch-update.sh" check`
-- التحديث: `bash "$HOME/transcode-appsearch-update.sh" update`
-- الرجوع إلى الإصدار السابق: `bash "$HOME/transcode-appsearch-update.sh" rollback`
-- إلغاء التثبيت: `bash "$HOME/transcode-appsearch-update.sh" uninstall`
+- `extstream check transcode-appsearch@vyachean.github.io`
+- `extstream update transcode-appsearch@vyachean.github.io`
 
-سجّل الدخول مجددًا بعد التحديث أو الرجوع. تُحفظ حالة التفعيل ونسخة سابقة واحدة. تُختار الإصدارات المستقرة افتراضيًا. يتحقق SHA-256 من سلامة الملفات وليس من أصالة مستقلة.
+يطبّق GNOME التحديث المُعدّ عند بدء Shell في المرة التالية. لا تُنشأ نسخة احتياطية جديدة للتراجع. للإزالة والاسترداد والانتقال من السكربت القديم، راجع [الدليل المفصل](../installation.md).
 
 ## معلومات إضافية
 

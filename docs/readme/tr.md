@@ -16,23 +16,25 @@ Yalnızca GNOME Shell 51; v0.2.1 Bluefin üzerinde test edildi. Standart XKB ve 
 
 ## Kurulum
 
-Masaüstü kullanıcısı olarak sudo olmadan çalıştırın. Bash, jq, flock, unzip, GNU coreutils, curl, GLib şema araçları ve GNOME uzantı araçları gerekir. Özgün Transcode App Search veya GNOME Fuzzy App Search kuruluysa devre dışı bırakıp yeniden oturum açın: aynı aramayı değiştirirler.
+Komutları masaüstü kullanıcısı olarak sudo olmadan çalıştırın. Kuruluysa özgün Transcode App Search ve GNOME Fuzzy App Search'ü devre dışı bırakıp oturumu yeniden açın: aynı aramayı değiştirirler.
 
-1. Kararlı sürümden betiği indirin:
+[Extstream](https://github.com/Vyachean/extstream) 1.1.0 veya daha yeni sürümünü kurun (zaten kuruluysa bu adımı atlayın). Homebrew ile:
 
-```bash
-curl -q -fLsS --proto '=https' --proto-redir '=https' --max-time 60 -o "$HOME/transcode-appsearch-update.sh.download" https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/latest/download/transcode-appsearch-update.sh && mv -- "$HOME/transcode-appsearch-update.sh.download" "$HOME/transcode-appsearch-update.sh"
+```sh
+brew tap vyachean/extstream https://github.com/Vyachean/extstream
+brew install vyachean/extstream/extstream
+extstream --version
 ```
 
-2. Kurulumdan önce betiği inceleyin: ([Source](../../transcode-appsearch-update.sh))
+Homebrew yoksa [Extstream kılavuzunu](https://github.com/Vyachean/extstream/blob/v1.1.0/docs/user-guide.md) izleyin. Ardından normal bir GNOME Wayland oturumunda:
 
-```bash
-bash "$HOME/transcode-appsearch-update.sh" install
+```sh
+extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp
 ```
 
-3. Oturumu kapatıp yeniden açın ve uzantıyı etkinleştirin:
+Kaynağı inceleyip bildirimleri (`y`, önerilir) veya otomatik teslimi (`a`) seçin. Uzantı zaten kuruluysa yönetim altına alma yönergelerini izleyin. Yeni kurulumdan sonra oturumu kapatıp tekrar açın ve uzantıyı etkinleştirin:
 
-```bash
+```sh
 gnome-extensions enable transcode-appsearch@vyachean.github.io
 ```
 
@@ -46,14 +48,12 @@ gnome-extensions prefs transcode-appsearch@vyachean.github.io
 
 ## Güncelleme ve kaldırma
 
-v0.1.0 sürümünden geçerken önce yukarıdaki komutla yeni betiği indirin. Yalnızca istediğiniz işlemi çalıştırın.
+Extstream güncellemeleri bildirebilir. Elle kontrol veya teslim için uygun komutu seçin:
 
-- Denetle: `bash "$HOME/transcode-appsearch-update.sh" check`
-- Güncelle: `bash "$HOME/transcode-appsearch-update.sh" update`
-- Önceki sürüme dön: `bash "$HOME/transcode-appsearch-update.sh" rollback`
-- Kaldır: `bash "$HOME/transcode-appsearch-update.sh" uninstall`
+- `extstream check transcode-appsearch@vyachean.github.io`
+- `extstream update transcode-appsearch@vyachean.github.io`
 
-Güncelleme veya geri alma sonrasında yeniden oturum açın. Etkinlik durumu ve önceki bir kopya korunur. Varsayılan olarak kararlı sürümler seçilir. SHA-256 bütünlüğü doğrular, bağımsız özgünlüğü değil.
+GNOME hazırlanan güncellemeyi sonraki Shell başlangıcında uygular. Geri alma için yeni yedek oluşturulmaz. Kaldırma, kurtarma ve eski betikten geçiş: [ayrıntılı kılavuz](../installation.md).
 
 ## Daha fazla bilgi
 
