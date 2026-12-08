@@ -16,23 +16,25 @@
 
 ## Встановлення
 
-Виконуйте від свого користувача без sudo. Потрібні Bash, jq, flock, unzip, GNU coreutils, curl, інструменти схем GLib і розширень GNOME. Вимкніть оригінальний Transcode App Search і GNOME Fuzzy App Search, якщо встановлені, та повторно увійдіть: вони змінюють той самий пошук.
+Виконуйте команди від свого користувача без sudo. Вимкніть оригінальний Transcode App Search і GNOME Fuzzy App Search, якщо вони встановлені, та увійдіть у сеанс знову: вони змінюють той самий пошук.
 
-1. Завантажте скрипт зі стабільного випуску:
+Встановіть [Extstream](https://github.com/Vyachean/extstream) версії 1.1.0 або новішої (пропустіть цей крок, якщо вже встановлено). З Homebrew:
 
-```bash
-curl -q -fLsS --proto '=https' --proto-redir '=https' --max-time 60 -o "$HOME/transcode-appsearch-update.sh.download" https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/latest/download/transcode-appsearch-update.sh && mv -- "$HOME/transcode-appsearch-update.sh.download" "$HOME/transcode-appsearch-update.sh"
+```sh
+brew tap vyachean/extstream https://github.com/Vyachean/extstream
+brew install vyachean/extstream/extstream
+extstream --version
 ```
 
-2. Перегляньте скрипт перед встановленням: ([Source](../../transcode-appsearch-update.sh))
+Без Homebrew дотримуйтеся [інструкції Extstream](https://github.com/Vyachean/extstream/blob/v1.1.0/docs/user-guide.md). Потім у звичайному сеансі GNOME Wayland:
 
-```bash
-bash "$HOME/transcode-appsearch-update.sh" install
+```sh
+extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp
 ```
 
-3. Вийдіть із сеансу, увійдіть знову й увімкніть розширення:
+Перевірте джерело й виберіть сповіщення (`y`, рекомендовано) або автоматичне доставлення (`a`). Якщо розширення вже встановлене, дотримуйтеся запропонованої процедури прийняття під керування. Після нового встановлення вийдіть і знову увійдіть у сеанс, тоді увімкніть розширення:
 
-```bash
+```sh
 gnome-extensions enable transcode-appsearch@vyachean.github.io
 ```
 
@@ -46,14 +48,12 @@ gnome-extensions prefs transcode-appsearch@vyachean.github.io
 
 ## Оновлення та видалення
 
-Переходячи з v0.1.0, спочатку завантажте новий скрипт командою вище. Виконайте лише потрібну дію.
+Extstream може сповіщати про оновлення. Для ручної перевірки та доставлення виберіть потрібну команду:
 
-- Перевірити: `bash "$HOME/transcode-appsearch-update.sh" check`
-- Оновити: `bash "$HOME/transcode-appsearch-update.sh" update`
-- Відкотити: `bash "$HOME/transcode-appsearch-update.sh" rollback`
-- Видалити: `bash "$HOME/transcode-appsearch-update.sh" uninstall`
+- `extstream check transcode-appsearch@vyachean.github.io`
+- `extstream update transcode-appsearch@vyachean.github.io`
 
-Після оновлення або відкоту повторно увійдіть до сеансу. Зберігаються стан увімкнення й одна попередня копія. За замовчуванням вибираються стабільні випуски. SHA-256 перевіряє цілісність, а не незалежну автентичність.
+GNOME застосовує підготовлене оновлення під час наступного запуску Shell. Нова резервна копія для відкату не створюється. Видалення, відновлення та перехід зі старого скрипту: [докладна інструкція](../installation.md).
 
 ## Докладніше
 

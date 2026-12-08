@@ -19,23 +19,29 @@ Only GNOME 51 is supported. The stable v0.2.1 release was tested by the maintain
 
 ## Install
 
-Run as your desktop user, without sudo. Requires Bash, jq, flock, unzip, GNU coreutils, curl, GLib schema tools and GNOME's extension tools. If you use the original Transcode App Search or GNOME Fuzzy App Search, disable them and log out and back in first: they modify the same search provider.
+Run as your desktop user, without sudo. If you use the original Transcode App Search or GNOME Fuzzy App Search, disable them and log out and back in first: they modify the same search provider.
 
-1. Download the standalone helper from the latest stable release:
+1. Install [Extstream](https://github.com/Vyachean/extstream) 1.1.0 or newer (skip this step if already installed). With Homebrew:
 
-```bash
-curl -q -fLsS --proto '=https' --proto-redir '=https' --max-time 60 -o "$HOME/transcode-appsearch-update.sh.download" https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/latest/download/transcode-appsearch-update.sh && mv -- "$HOME/transcode-appsearch-update.sh.download" "$HOME/transcode-appsearch-update.sh"
+```sh
+brew tap vyachean/extstream https://github.com/Vyachean/extstream
+brew install vyachean/extstream/extstream
+extstream --version
 ```
 
-2. Review the downloaded script or its [source](transcode-appsearch-update.sh), then install:
+Without Homebrew, follow the [Extstream installation guide](https://github.com/Vyachean/extstream/blob/v1.1.0/docs/user-guide.md).
 
-```bash
-bash "$HOME/transcode-appsearch-update.sh" install
+2. In your normal GNOME Wayland session, run:
+
+```sh
+extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp
 ```
 
-3. Log out and back in, then enable the extension:
+Review the source and choose notification approval (`y`, recommended) or automatic delivery (`a`). If the extension is already installed, follow Extstream's adoption instructions.
 
-```bash
+3. After a fresh installation, log out and back in, then enable the extension:
+
+```sh
 gnome-extensions enable transcode-appsearch@vyachean.github.io
 ```
 
@@ -45,20 +51,18 @@ gnome-extensions enable transcode-appsearch@vyachean.github.io
 gnome-extensions prefs transcode-appsearch@vyachean.github.io
 ```
 
-Both search options are on by default; changes apply immediately. The update check is optional and only queries GitHub when requested. It does not install anything.
+Both search options are on by default; changes apply immediately. The update check in the extension's preferences is optional and only queries GitHub when requested. It does not install anything.
 
 ## Update and remove
 
-When upgrading from v0.1.0, download the latest helper first using the download command above.
+Extstream attempts to set up daily checks for fresh installations. Use `extstream setup` if scheduling fails. To check or deliver updates manually, run the command you need:
 
-- Check: `bash "$HOME/transcode-appsearch-update.sh" check`
-- Update: `bash "$HOME/transcode-appsearch-update.sh" update`
-- Rollback: `bash "$HOME/transcode-appsearch-update.sh" rollback`
-- Uninstall: `bash "$HOME/transcode-appsearch-update.sh" uninstall`
+- Check: `extstream check transcode-appsearch@vyachean.github.io`
+- Update: `extstream update transcode-appsearch@vyachean.github.io`
 
-Run only the command for the action you want. Log out and back in after updating or rolling back. The helper preserves enabled state during updates and retains one previous copy. Default operations select stable releases only. SHA-256 verifies integrity against the publisher's checksum, not independent authenticity.
+GNOME applies prepared updates at the next Shell startup. Native delivery does not create a new rollback backup. Extstream never activates extensions or changes their settings.
 
-[Advanced installation, recovery, prerequisites and prereleases](docs/installation.md) · [Extstream](https://github.com/Vyachean/extstream) (independent updater; consult its current documentation for available commands).
+[Removal, recovery, manual installation and migration from the legacy helper](docs/installation.md) · [Extstream user guide](https://github.com/Vyachean/extstream/blob/v1.1.0/docs/user-guide.md).
 
 ## Project
 

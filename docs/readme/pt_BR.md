@@ -16,23 +16,25 @@ Apenas GNOME Shell 51; v0.2.1 testada no Bluefin. Até três conversões de layo
 
 ## Instalação
 
-Execute como usuário da sessão, sem sudo. São necessários Bash, jq, flock, unzip, GNU coreutils, curl, ferramentas de esquemas GLib e extensões GNOME. Desative o Transcode App Search original e o GNOME Fuzzy App Search, se instalados, e entre novamente na sessão: alteram a mesma pesquisa.
+Execute os comandos como usuário do desktop, sem sudo. Desative o Transcode App Search original e o GNOME Fuzzy App Search, se instalados, e entre novamente na sessão: eles alteram a mesma busca.
 
-1. Baixe o script da versão estável:
+Instale o [Extstream](https://github.com/Vyachean/extstream) 1.1.0 ou posterior (pule esta etapa se já estiver instalado). Com Homebrew:
 
-```bash
-curl -q -fLsS --proto '=https' --proto-redir '=https' --max-time 60 -o "$HOME/transcode-appsearch-update.sh.download" https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/latest/download/transcode-appsearch-update.sh && mv -- "$HOME/transcode-appsearch-update.sh.download" "$HOME/transcode-appsearch-update.sh"
+```sh
+brew tap vyachean/extstream https://github.com/Vyachean/extstream
+brew install vyachean/extstream/extstream
+extstream --version
 ```
 
-2. Revise o script antes de instalar: ([Source](../../transcode-appsearch-update.sh))
+Sem Homebrew, siga o [guia do Extstream](https://github.com/Vyachean/extstream/blob/v1.1.0/docs/user-guide.md). Depois, em uma sessão normal do GNOME Wayland:
 
-```bash
-bash "$HOME/transcode-appsearch-update.sh" install
+```sh
+extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp
 ```
 
-3. Encerre e inicie novamente a sessão e ative a extensão:
+Confira a fonte e escolha notificações (`y`, recomendado) ou entrega automática (`a`). Se a extensão já estiver instalada, siga as instruções de adoção. Após uma nova instalação, encerre a sessão, entre novamente e ative a extensão:
 
-```bash
+```sh
 gnome-extensions enable transcode-appsearch@vyachean.github.io
 ```
 
@@ -46,14 +48,12 @@ As duas funções estão ativadas por padrão; as alterações são imediatas. A
 
 ## Atualização e remoção
 
-Ao migrar da v0.1.0, baixe primeiro o novo script com o comando acima. Execute somente a ação desejada.
+O Extstream pode notificar sobre atualizações. Para verificar ou entregar uma atualização manualmente, escolha o comando adequado:
 
-- Verificar: `bash "$HOME/transcode-appsearch-update.sh" check`
-- Atualizar: `bash "$HOME/transcode-appsearch-update.sh" update`
-- Voltar à versão anterior: `bash "$HOME/transcode-appsearch-update.sh" rollback`
-- Desinstalar: `bash "$HOME/transcode-appsearch-update.sh" uninstall`
+- `extstream check transcode-appsearch@vyachean.github.io`
+- `extstream update transcode-appsearch@vyachean.github.io`
 
-Entre novamente na sessão após atualizar ou reverter. O estado de ativação e uma cópia anterior são preservados. Por padrão, são selecionadas versões estáveis. SHA-256 verifica a integridade, não a autenticidade independente.
+O GNOME aplica a atualização preparada na próxima inicialização do Shell. Nenhuma nova cópia de reversão é criada. Desinstalação, recuperação e migração do script antigo: [guia detalhado](../installation.md).
 
 ## Mais informações
 

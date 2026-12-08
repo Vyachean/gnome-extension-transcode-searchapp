@@ -16,23 +16,25 @@
 
 ## इंस्टॉलेशन
 
-डेस्कटॉप उपयोगकर्ता के रूप में बिना sudo के चलाएँ। Bash, jq, flock, unzip, GNU coreutils, curl, GLib स्कीमा टूल और GNOME एक्सटेंशन टूल आवश्यक हैं। मूल Transcode App Search या GNOME Fuzzy App Search स्थापित हों तो बंद करके फिर लॉगिन करें: वे उसी खोज को बदलते हैं।
+डेस्कटॉप उपयोगकर्ता के रूप में बिना sudo के कमांड चलाएँ। यदि मूल Transcode App Search या GNOME Fuzzy App Search इंस्टॉल हैं, तो उन्हें बंद करके दोबारा लॉग इन करें: वे उसी खोज को बदलते हैं।
 
-1. स्थिर रिलीज़ से स्क्रिप्ट डाउनलोड करें:
+[Extstream](https://github.com/Vyachean/extstream) 1.1.0 या नया इंस्टॉल करें (पहले से इंस्टॉल है तो यह चरण छोड़ें)। Homebrew से:
 
-```bash
-curl -q -fLsS --proto '=https' --proto-redir '=https' --max-time 60 -o "$HOME/transcode-appsearch-update.sh.download" https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases/latest/download/transcode-appsearch-update.sh && mv -- "$HOME/transcode-appsearch-update.sh.download" "$HOME/transcode-appsearch-update.sh"
+```sh
+brew tap vyachean/extstream https://github.com/Vyachean/extstream
+brew install vyachean/extstream/extstream
+extstream --version
 ```
 
-2. इंस्टॉल करने से पहले स्क्रिप्ट की समीक्षा करें: ([Source](../../transcode-appsearch-update.sh))
+Homebrew के बिना [Extstream गाइड](https://github.com/Vyachean/extstream/blob/v1.1.0/docs/user-guide.md) देखें। फिर सामान्य GNOME Wayland सत्र में:
 
-```bash
-bash "$HOME/transcode-appsearch-update.sh" install
+```sh
+extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp
 ```
 
-3. लॉगआउट करके फिर लॉगिन करें और एक्सटेंशन चालू करें:
+स्रोत की समीक्षा करें और सूचनाएँ (`y`, अनुशंसित) या स्वचालित डिलीवरी (`a`) चुनें। एक्सटेंशन पहले से इंस्टॉल है तो उसे प्रबंधन में लेने के निर्देशों का पालन करें। नई स्थापना के बाद लॉग आउट करके फिर लॉग इन करें और एक्सटेंशन चालू करें:
 
-```bash
+```sh
 gnome-extensions enable transcode-appsearch@vyachean.github.io
 ```
 
@@ -46,14 +48,12 @@ gnome-extensions prefs transcode-appsearch@vyachean.github.io
 
 ## अपडेट और हटाना
 
-v0.1.0 से अपग्रेड करते समय पहले ऊपर दिए कमांड से नई स्क्रिप्ट डाउनलोड करें। केवल आवश्यक कार्रवाई चलाएँ।
+Extstream अपडेट की सूचना दे सकता है। मैन्युअल जाँच या डिलीवरी के लिए उपयुक्त कमांड चुनें:
 
-- जाँचें: `bash "$HOME/transcode-appsearch-update.sh" check`
-- अपडेट करें: `bash "$HOME/transcode-appsearch-update.sh" update`
-- पिछले संस्करण पर लौटें: `bash "$HOME/transcode-appsearch-update.sh" rollback`
-- अनइंस्टॉल करें: `bash "$HOME/transcode-appsearch-update.sh" uninstall`
+- `extstream check transcode-appsearch@vyachean.github.io`
+- `extstream update transcode-appsearch@vyachean.github.io`
 
-अपडेट या रोलबैक के बाद फिर लॉगिन करें। सक्रियण स्थिति और पिछली एक प्रति सुरक्षित रहती है। डिफ़ॉल्ट रूप से स्थिर रिलीज़ चुनी जाती हैं। SHA-256 अखंडता जाँचता है, स्वतंत्र प्रामाणिकता नहीं।
+GNOME अगले Shell स्टार्टअप पर तैयार अपडेट लागू करता है। रोलबैक के लिए नया बैकअप नहीं बनता। हटाने, रिकवरी और पुरानी स्क्रिप्ट से माइग्रेशन के लिए [विस्तृत गाइड](../installation.md) देखें।
 
 ## अधिक जानकारी
 
