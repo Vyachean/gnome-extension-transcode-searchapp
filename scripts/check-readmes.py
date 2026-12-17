@@ -21,16 +21,15 @@ def main() -> None:
     metadata = json.loads((ROOT / "src/metadata.json").read_text(encoding="utf-8"))
     uuid = metadata["uuid"]
     major = metadata["shell-version"][0]
-    helper = 'bash "$HOME/transcode-appsearch-update.sh"'
-    download = next(line for line in english.splitlines() if line.startswith("curl "))
     commands = [
-        download,
+        "brew tap vyachean/extstream https://github.com/Vyachean/extstream",
+        "brew install vyachean/extstream/extstream",
+        "extstream --version",
+        f"extstream install {metadata['url']}",
         f"gnome-extensions enable {uuid}",
         f"gnome-extensions prefs {uuid}",
-        *(
-            f"{helper} {action}"
-            for action in ("install", "check", "update", "rollback", "uninstall")
-        ),
+        f"extstream check {uuid}",
+        f"extstream update {uuid}",
     ]
     advertised = [link for link in links(english) if link.startswith("docs/readme/")]
     assert len(advertised) == len(guides), "README language link count"
@@ -41,7 +40,7 @@ def main() -> None:
         assert f"GNOME Shell {major}" in text, f"{path}: GNOME version"
         for command in commands:
             assert command in text, f"{path}: missing command {command}"
-        assert [line for line in text.splitlines() if line.startswith("curl ")] == [download]
+        assert "transcode-appsearch-update.sh" not in text, f"{path}: legacy helper in quick start"
         if path != readme:
             assert "../../README.md" in links(text), f"{path}: missing language navigation"
     pages = [readme, *guides, ROOT / "docs/installation.md", ROOT / "docs/development.md"]
