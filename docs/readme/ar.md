@@ -1,5 +1,7 @@
 # Layout-aware App Search
 
+<img src="../assets/logo.svg" alt="" width="96" height="96">
+
 [English / All languages](../../README.md) · العربية
 
 اعثر على التطبيقات في نظرة GNOME العامة دون تبديل تخطيط لوحة المفاتيح، حتى مع أخطاء الكتابة البسيطة.
