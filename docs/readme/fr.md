@@ -1,5 +1,7 @@
 # Layout-aware App Search
 
+<img src="../assets/logo.svg" alt="" width="96" height="96">
+
 [English / All languages](../../README.md) · Français
 
 Trouvez vos applications dans la vue d’ensemble de GNOME sans changer de disposition de clavier, même avec de petites fautes de frappe.
