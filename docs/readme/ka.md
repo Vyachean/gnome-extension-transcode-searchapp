@@ -1,5 +1,7 @@
 # Layout-aware App Search
 
+<img src="../assets/logo.svg" alt="" width="96" height="96">
+
 [English / All languages](../../README.md) · ქართული
 
 მოძებნეთ პროგრამები GNOME-ის მიმოხილვაში კლავიატურის განლაგების შეუცვლელად, მცირე შეცდომების შემთხვევაშიც.

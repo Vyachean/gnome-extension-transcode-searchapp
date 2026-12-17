@@ -1,5 +1,7 @@
 # Layout-aware App Search
 
+<img src="../assets/logo.svg" alt="" width="96" height="96">
+
 [English / All languages](../../README.md) · Русский
 
 Поиск приложений в обзоре GNOME без переключения раскладки, даже с небольшими опечатками.

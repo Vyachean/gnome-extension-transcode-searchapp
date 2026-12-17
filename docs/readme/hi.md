@@ -1,5 +1,7 @@
 # Layout-aware App Search
 
+<img src="../assets/logo.svg" alt="" width="96" height="96">
+
 [English / All languages](../../README.md) · हिन्दी
 
 कीबोर्ड लेआउट बदले बिना GNOME के अवलोकन में ऐप्लिकेशन खोजें, छोटी टाइपिंग गलतियों के साथ भी।

@@ -1,5 +1,7 @@
 # Layout-aware App Search
 
+<img src="../assets/logo.svg" alt="" width="96" height="96">
+
 [English / All languages](../../README.md) · Deutsch
 
 Anwendungen in der GNOME-Übersicht finden, ohne das Tastaturlayout zu wechseln, auch mit kleinen Tippfehlern.

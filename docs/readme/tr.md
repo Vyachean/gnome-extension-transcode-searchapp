@@ -1,5 +1,7 @@
 # Layout-aware App Search
 
+<img src="../assets/logo.svg" alt="" width="96" height="96">
+
 [English / All languages](../../README.md) · Türkçe
 
 Klavye düzenini değiştirmeden, küçük yazım hataları olsa bile GNOME genel görünümünde uygulamaları bulun.
