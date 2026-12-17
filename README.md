@@ -1,5 +1,7 @@
 # Layout-aware App Search
 
+<img src="docs/assets/logo.svg" alt="" width="96" height="96">
+
 Find applications in the GNOME overview without switching your keyboard layout, even when you make a small typo.
 
 [Русский](docs/readme/ru.md) · [Українська](docs/readme/uk.md) · [ქართული](docs/readme/ka.md) · [Deutsch](docs/readme/de.md) · [Français](docs/readme/fr.md) · [Español](docs/readme/es.md) · [Português (Brasil)](docs/readme/pt_BR.md) · [العربية](docs/readme/ar.md) · [हिन्दी](docs/readme/hi.md) · [Türkçe](docs/readme/tr.md)
