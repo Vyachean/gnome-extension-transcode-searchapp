@@ -18,6 +18,23 @@
 
 ## التثبيت
 
+### الطريقة الموصى بها: Extstream
+
+ثبّت [Extstream](https://github.com/Vyachean/extstream) أولاً. لا تستخدم sudo. عطّل Transcode App Search الأصلي وGNOME Fuzzy App Search إن كانا مثبتين، ثم سجّل الخروج والدخول مجدداً.
+
+```bash
+extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp
+```
+
+بعد التثبيت سجّل الخروج والدخول مجدداً ثم فعّل الإضافة. لا يفعّل Extstream الإضافات تلقائياً. راجع وثائقه للتحديث واعتماد تثبيت موجود. لا تستخدم أداتي التحديث معاً.
+
+```bash
+gnome-extensions enable transcode-appsearch@vyachean.github.io
+extstream update transcode-appsearch@vyachean.github.io
+```
+
+### البديل: البرنامج النصي المستقل
+
 نفّذ بحساب مستخدم سطح المكتب دون sudo. يلزم Bash وjq وflock وunzip وGNU coreutils وcurl وأدوات مخططات GLib وامتدادات GNOME. عطّل Transcode App Search الأصلي وGNOME Fuzzy App Search إن كانا مثبتين، ثم سجّل الخروج والدخول: فهما يعدّلان البحث نفسه.
 
 1. نزّل السكربت من الإصدار المستقر:
@@ -46,7 +63,7 @@ gnome-extensions prefs transcode-appsearch@vyachean.github.io
 
 الوظيفتان مفعّلتان افتراضيًا، وتُطبّق التغييرات فورًا. لا يتصل فحص التحديثات بـ GitHub إلا عند الطلب، ولا يثبّت شيئًا.
 
-## التحديث والإزالة
+## التحديث والإزالة بالبرنامج النصي المستقل
 
 عند الترقية من v0.1.0، نزّل السكربت الجديد أولًا بالأمر أعلاه. نفّذ الإجراء المطلوب فقط.
 
