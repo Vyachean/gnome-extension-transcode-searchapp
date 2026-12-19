@@ -21,6 +21,23 @@ Only GNOME 51 is supported. The stable v0.2.1 release was tested by the maintain
 
 ## Install
 
+### Recommended: Extstream
+
+Install [Extstream](https://github.com/Vyachean/extstream) first. Run as your desktop user, without sudo. Disable the original Transcode App Search and GNOME Fuzzy App Search if installed, then log out and back in.
+
+```bash
+extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp
+```
+
+After installation, log out and back in, then enable the extension. Extstream does not enable extensions automatically. For updates and adoption of an existing installation, see the [Extstream user guide](https://github.com/Vyachean/extstream). Do not use both updaters on the same installation.
+
+```bash
+gnome-extensions enable transcode-appsearch@vyachean.github.io
+extstream update transcode-appsearch@vyachean.github.io
+```
+
+### Alternative: standalone helper
+
 Run as your desktop user, without sudo. Requires Bash, jq, flock, unzip, GNU coreutils, curl, GLib schema tools and GNOME's extension tools. If you use the original Transcode App Search or GNOME Fuzzy App Search, disable them and log out and back in first: they modify the same search provider.
 
 1. Download the standalone helper from the latest stable release:
@@ -49,7 +66,7 @@ gnome-extensions prefs transcode-appsearch@vyachean.github.io
 
 Both search options are on by default; changes apply immediately. The update check is optional and only queries GitHub when requested. It does not install anything.
 
-## Update and remove
+## Update and remove with the standalone helper
 
 When upgrading from v0.1.0, download the latest helper first using the download command above.
 
