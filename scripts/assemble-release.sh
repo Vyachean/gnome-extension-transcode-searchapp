@@ -23,6 +23,8 @@ cat > "$out/RELEASE-NOTES.md" <<EOF
 
 Independent GitHub distribution. AI-assisted development; inspect the source and installer before executing. This is a test release until real GNOME 51 acceptance of this exact ZIP.
 
+For normal stable installations and updates, use [Extstream](https://github.com/Vyachean/extstream). This prerelease is intended for explicit testing with the standalone helper below.
+
 Download the installer:
 
 \`\`\`bash
@@ -48,6 +50,6 @@ Log out and back in, then enable the extension:
 gnome-extensions enable transcode-appsearch@vyachean.github.io
 \`\`\`
 
-[Installation, rollback, checksums and trust model](https://github.com/Vyachean/gnome-extension-transcode-searchapp#installation-details).
+[Installation, rollback, checksums and trust model](https://github.com/Vyachean/gnome-extension-transcode-searchapp/blob/master/docs/installation.md).
 EOF
 (cd "$out"; sha256sum -- ./* > SHA256SUMS; sha256sum -c SHA256SUMS)
