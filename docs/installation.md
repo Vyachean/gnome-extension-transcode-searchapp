@@ -4,13 +4,36 @@ For the basic installation and updates, see the [user guide](../README.md).
 
 ## Recommended: Extstream
 
-Install [Extstream](https://github.com/Vyachean/extstream) first. Disable conflicting extensions and log out and back in before installing.
+Install Extstream 1.1.0 or newer first. On a supported Linux host with Homebrew:
+
+```sh
+brew tap vyachean/extstream https://github.com/Vyachean/extstream
+brew install vyachean/extstream/extstream
+```
+
+For other installation methods, see the [Extstream v1.2.0 user guide](https://github.com/Vyachean/extstream/blob/v1.2.0/docs/user-guide.md). Disable conflicting extensions and log out and back in before installing.
 
 ```sh
 extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp
 ```
 
-Review the release and select an update mode. For an existing standalone installation, use the same command and follow Extstream's adoption prompts; consult its user guide before replacing unmanaged files. Stop using the standalone helper for this installation once adopted. Log out and back in as needed and enable the extension manually. For subsequent updates, use `extstream update transcode-appsearch@vyachean.github.io`. A queued update is applied at a later supported Shell startup. Extstream removal stops tracking and does not uninstall extension files. Use the standalone helper instructions below for explicit prerelease testing.
+Review the release and select an update mode. For an existing standalone installation, use the same command and follow Extstream's adoption prompts; consult its user guide before replacing unmanaged files. Stop using the standalone helper for this installation once adopted. Log out and back in as needed and enable the extension manually. For subsequent updates, use `extstream update transcode-appsearch@vyachean.github.io`. A queued update is applied at a later supported Shell startup. Native delivery creates no new rollback backup.
+
+If installation succeeds but scheduling daily checks fails, resolve the reported integration issue, inspect `extstream status`, and run `extstream resume`. You can also use `extstream setup` to enable scheduling; see the linked user guide for details.
+
+To uninstall, first stop tracking the extension:
+
+```sh
+extstream remove transcode-appsearch@vyachean.github.io
+```
+
+Extstream removal does not uninstall extension files. Only after the removal succeeds, uninstall the extension:
+
+```sh
+gnome-extensions uninstall transcode-appsearch@vyachean.github.io
+```
+
+If removal refuses because a previous tree is recorded, follow the linked Extstream user guide to handle the backup before retrying. Use the standalone helper instructions below for explicit prerelease testing.
 
 ## Installation details (standalone helper)
 
