@@ -83,6 +83,6 @@ Run only the command for the action you want. Log out and back in after updating
 
 GitHub Releases is the only distribution channel. This AI-assisted fork of [Transcode App Search](https://github.com/statyan/gnome-extension-transcode-searchapp) is maintained for the supported GNOME version.
 
-[Development and validation](docs/development.md) · [Architecture](docs/architecture.md) · [Localization](docs/localization.md) · [Contributing](CONTRIBUTING.md) · [Authors](AUTHORS.md)
+[Development and validation](docs/development.md) · [Manager workflow](docs/task-setter-workflow.md) · [Architecture](docs/architecture.md) · [Localization](docs/localization.md) · [Contributing](CONTRIBUTING.md) · [Authors](AUTHORS.md)
 
 The extension is [GPL-2.0](LICENSE); the separate helper adapted from [Uupd Indicator](https://github.com/Vyachean/uupd-indicator) is [GPL-3.0-only](LICENSE.updater). [XKB copyright notices](XKB-COPYRIGHT). Translations are AI-assisted and have not received independent native-speaker review. Corrections are welcome.

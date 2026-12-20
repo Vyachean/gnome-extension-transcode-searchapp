@@ -1,0 +1,94 @@
+# Manager and task-setter workflow
+
+The manager-architect sets tasks and owns semantic acceptance. ProPR executors
+(GPT/Codex) implement them; GitHub Actions verifies the exact head; Vyachean owns
+releases. Follow [AGENTS.md](../AGENTS.md) for repository instructions and the
+[development guide](development.md), [architecture](architecture.md), and
+[contributing guide](../CONTRIBUTING.md) for project constraints and checks.
+
+## Start with the outcome
+
+State the observable result, current documented and implemented behavior, the
+owning boundary, behavior to preserve, and evidence that would prove the result.
+Trace an architectural problem to its owning boundary instead of issuing a point
+fix that leaves the underlying problem intact.
+
+## Make an issue ready
+
+Before applying `AI`, record the baseline SHA and observed behavior. Resolve the
+contract, leaving no architecture choice to the executor. Define one coherent
+increment, identify merged prerequisites and named overlapping work, and map
+each acceptance criterion to the cheapest check that could falsify it. State
+"no release/version bump". Link to AGENTS.md rather than copying its rules.
+For research, specify the decision, method, bounds, deliverable, and stop
+condition. If material input is missing, resolve it before applying `AI`.
+
+Choose checks appropriate to the criterion, for example:
+
+- Documentation or architectural claims: review the changed documents against
+  the implementation and existing guides; CI does not provide a dedicated docs
+  lint job.
+- Search, lifecycle, preferences or packaging: `CI` job `validate`, including
+  its `Validate and package` step (`bash scripts/package.sh` and
+  `bash scripts/prefs-smoke.sh`). The package script runs `scripts/check.sh`;
+  individual checks include `npm run typecheck`, `npm run lint`,
+  `npm run format:check`, and, after `npm run build`, `npm test`.
+- Independent distribution: the `Verify independent distribution` step of
+  `CI` / `validate` exercises the updater and release assembly.
+- Generated XKB data: the path-filtered `Verify XKB data` job `verify`
+  rebuilds pinned inputs and compares generated data and copyright. It does not
+  run for unrelated changes.
+- Real Shell behavior: owner verification in a GNOME 51 session, as described
+  in the contributing guide; automated smoke tests do not replace it.
+
+## ProPR mechanics
+
+Apply `AI` only to ready issues, with a model label when used. `AI-processing`,
+`AI-done`, and `propr` labels describe integration state, not acceptance. Every
+owner comment on a ProPR PR launches a follow-up run: use actionable corrections
+only, beginning `Manager review: ...`. Put informational comments in the issue,
+or start a PR comment with `<!-- propr-ignore -->` on its own line. Use slash
+commands only if verified to work in this repository. Never push to ProPR
+branches.
+
+## Completion-first cycle
+
+Resolve release and security blockers first, then review and accept existing
+work before admitting new work. Route CI failures using the actual failing job
+and step evidence. Admit ready, independent, non-overlapping work; defer
+discretionary work when acceptance is backed up. Deduplicate triggers and
+corrections by issue and head. End the cycle when nothing useful is authorized.
+
+## Review the current head
+
+Review the exact current head for the stated outcome, consistency with the docs
+and architecture, unnecessary mechanisms or dependencies, tests that can detect
+an incomplete implementation, and stale documentation. Respect the GNOME
+Shell 51 constraints in the project guides. A green check never overrides a
+semantic defect.
+
+## Correct and reassess
+
+Classify a finding as an implementation defect, missing test, documentation
+drift, new design decision, or invalid assumption. For the first three, send a
+bounded correction with exact evidence and the expected result. For a design
+decision or invalid assumption, resolve the contract before dispatching more
+work. Before a second recurrence of the same failure, reassess its cause, the
+contract, and the proof method. Route environment or CI problems to their owner.
+
+## Merge and complete
+
+Squash-merge only after semantic acceptance and all required checks are green on
+the exact final head and the branch is up to date with the base. Immediately
+before merging, recheck the live head SHA and its checks, and merge using the
+reviewed `sha`. Do not use auto-merge or merge release/version PRs or
+owner-authored PRs. A merge is not completion while acceptance criteria remain
+unverified. The manager does not make releases, tags, version bumps, or settings
+changes.
+
+## Report
+
+Keep reports short: identify merged work with its head SHA, work sent back with
+findings, and dispatched work. Call out owner-only items, including release
+decisions, real GNOME-session verification, and blockers with a condition for
+resumption.
