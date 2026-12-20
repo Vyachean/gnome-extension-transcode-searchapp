@@ -2,7 +2,17 @@
 
 For the basic installation and updates, see the [user guide](../README.md).
 
-## Installation details
+## Recommended: Extstream
+
+Install [Extstream](https://github.com/Vyachean/extstream) first. Disable conflicting extensions and log out and back in before installing.
+
+```sh
+extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp
+```
+
+Review the release and select an update mode. For an existing standalone installation, use the same command and follow Extstream's adoption prompts; consult its user guide before replacing unmanaged files. Stop using the standalone helper for this installation once adopted. Log out and back in as needed and enable the extension manually. For subsequent updates, use `extstream update transcode-appsearch@vyachean.github.io`. A queued update is applied at a later supported Shell startup. Extstream removal stops tracking and does not uninstall extension files. Use the standalone helper instructions below for explicit prerelease testing.
+
+## Installation details (standalone helper)
 
 Requirements: Bash, jq, flock, unzip, sha256sum, GNU coreutils, GLib schema compiler, GNOME Shell and gnome-extensions; curl for online operations. No root access, Node.js, Python or background updater. Run as your desktop user. Disable the original extension (`transcode-appsearch@k.kubusha@gmail.com`) and GNOME Fuzzy App Search if installed before installing and log out/in.
 
