@@ -1,8 +1,9 @@
 # Manager and task-setter workflow
 
 The manager-architect sets tasks and owns semantic acceptance. ProPR executors
-(GPT/Codex) implement them; GitHub Actions verifies the exact head; Vyachean owns
-releases. Follow [AGENTS.md](../AGENTS.md) for repository instructions and the
+(GPT/Codex) implement them; GitHub Actions verifies the exact head. Vyachean owns the release process and
+real-host acceptance; the manager may drive releases under the owner’s standing
+approval of 2026-12-20. Follow [AGENTS.md](../AGENTS.md) for repository instructions and the
 [development guide](development.md), [architecture](architecture.md), and
 [contributing guide](../CONTRIBUTING.md) for project constraints and checks.
 
@@ -76,19 +77,30 @@ decision or invalid assumption, resolve the contract before dispatching more
 work. Before a second recurrence of the same failure, reassess its cause, the
 contract, and the proof method. Route environment or CI problems to their owner.
 
+## Releases
+
+When `master` has merged user-visible product changes and `CI` / `validate` is
+green, the manager may drive one release per cycle, following [independent
+distribution](independent-release.md) exactly. Delegate the version, release
+notes, and request-file PR to ProPR as an ordinary ready issue; review and
+squash-merge it, then verify the published release, its assets, and SHA-256.
+Never move or recreate tags, overwrite assets, bypass checks, or change settings.
+Never assert a check that was not performed (such as `host_acceptance: true`
+without recorded real-host acceptance); that step stays with the owner.
+
 ## Merge and complete
 
 Squash-merge only after semantic acceptance and all required checks are green on
 the exact final head and the branch is up to date with the base. Immediately
 before merging, recheck the live head SHA and its checks, and merge using the
-reviewed `sha`. Do not use auto-merge or merge release/version PRs or
-owner-authored PRs. A merge is not completion while acceptance criteria remain
-unverified. The manager does not make releases, tags, version bumps, or settings
-changes.
+reviewed `sha`. Reviewed release/version PRs may be merged under the Releases
+section. Do not use auto-merge, merge owner-authored PRs, create tags by hand, or
+change settings. A merge is not completion while acceptance criteria remain
+unverified.
 
 ## Report
 
 Keep reports short: identify merged work with its head SHA, work sent back with
-findings, and dispatched work. Call out owner-only items, including release
-decisions, real GNOME-session verification, and blockers with a condition for
+findings, dispatched work, and released versions. Call out owner-only items,
+including real GNOME-session verification, and blockers with a condition for
 resumption.
