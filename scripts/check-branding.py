@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Validate the canonical SVG branding assets and README references."""
 
-from pathlib import Path
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SVG = "{http://www.w3.org/2000/svg}"
