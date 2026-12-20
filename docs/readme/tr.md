@@ -18,6 +18,23 @@ Yalnızca GNOME Shell 51; v0.2.1 Bluefin üzerinde test edildi. Standart XKB ve 
 
 ## Kurulum
 
+### Önerilen: Extstream
+
+Önce [Extstream](https://github.com/Vyachean/extstream) kurun. sudo kullanmayın. Kuruluysa özgün Transcode App Search ve GNOME Fuzzy App Search uzantılarını devre dışı bırakıp yeniden oturum açın.
+
+```bash
+extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp
+```
+
+Kurulumdan sonra yeniden oturum açıp uzantıyı etkinleştirin. Extstream uzantıları otomatik etkinleştirmez. Güncelleme ve mevcut kurulumu devralma için Extstream belgelerine bakın. İki güncelleyiciyi aynı anda kullanmayın.
+
+```bash
+gnome-extensions enable transcode-appsearch@vyachean.github.io
+extstream update transcode-appsearch@vyachean.github.io
+```
+
+### Alternatif: bağımsız betik
+
 Masaüstü kullanıcısı olarak sudo olmadan çalıştırın. Bash, jq, flock, unzip, GNU coreutils, curl, GLib şema araçları ve GNOME uzantı araçları gerekir. Özgün Transcode App Search veya GNOME Fuzzy App Search kuruluysa devre dışı bırakıp yeniden oturum açın: aynı aramayı değiştirirler.
 
 1. Kararlı sürümden betiği indirin:
@@ -46,7 +63,7 @@ gnome-extensions prefs transcode-appsearch@vyachean.github.io
 
 İki özellik varsayılan olarak açıktır; değişiklikler hemen uygulanır. Güncelleme denetimi yalnızca istendiğinde GitHub'a başvurur ve hiçbir şey kurmaz.
 
-## Güncelleme ve kaldırma
+## Bağımsız betikle güncelleme ve kaldırma
 
 v0.1.0 sürümünden geçerken önce yukarıdaki komutla yeni betiği indirin. Yalnızca istediğiniz işlemi çalıştırın.
 

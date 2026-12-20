@@ -18,6 +18,23 @@
 
 ## Встановлення
 
+### Рекомендовано: Extstream
+
+Спочатку встановіть [Extstream](https://github.com/Vyachean/extstream). Не використовуйте sudo. Вимкніть оригінальний Transcode App Search і GNOME Fuzzy App Search, якщо встановлені, та повторно увійдіть у сеанс.
+
+```bash
+extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp
+```
+
+Після встановлення повторно увійдіть у сеанс та увімкніть розширення. Extstream не вмикає розширення автоматично. Оновлення та перехід з наявної установки описані в документації Extstream. Не використовуйте обидва засоби оновлення одночасно.
+
+```bash
+gnome-extensions enable transcode-appsearch@vyachean.github.io
+extstream update transcode-appsearch@vyachean.github.io
+```
+
+### Альтернатива: автономний скрипт
+
 Виконуйте від свого користувача без sudo. Потрібні Bash, jq, flock, unzip, GNU coreutils, curl, інструменти схем GLib і розширень GNOME. Вимкніть оригінальний Transcode App Search і GNOME Fuzzy App Search, якщо встановлені, та повторно увійдіть: вони змінюють той самий пошук.
 
 1. Завантажте скрипт зі стабільного випуску:
@@ -46,7 +63,7 @@ gnome-extensions prefs transcode-appsearch@vyachean.github.io
 
 Обидві функції ввімкнено за замовчуванням; зміни діють одразу. Перевірка оновлень звертається до GitHub лише за запитом і нічого не встановлює.
 
-## Оновлення та видалення
+## Оновлення та видалення автономним скриптом
 
 Переходячи з v0.1.0, спочатку завантажте новий скрипт командою вище. Виконайте лише потрібну дію.
 
