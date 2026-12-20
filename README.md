@@ -23,7 +23,7 @@ Only GNOME 51 is supported. The stable v0.2.1 release was tested by the maintain
 
 ### Recommended: Extstream
 
-Install [Extstream](https://github.com/Vyachean/extstream) first. Run as your desktop user, without sudo. Disable the original Transcode App Search and GNOME Fuzzy App Search if installed, then log out and back in.
+Install [Extstream](https://github.com/Vyachean/extstream) 1.1.0 or newer first. Run as your desktop user, without sudo. Disable the original Transcode App Search and GNOME Fuzzy App Search if installed, then log out and back in.
 
 ```bash
 extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp

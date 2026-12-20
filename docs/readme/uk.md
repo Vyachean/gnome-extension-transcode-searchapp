@@ -20,7 +20,7 @@
 
 ### Рекомендовано: Extstream
 
-Спочатку встановіть [Extstream](https://github.com/Vyachean/extstream). Не використовуйте sudo. Вимкніть оригінальний Transcode App Search і GNOME Fuzzy App Search, якщо встановлені, та повторно увійдіть у сеанс.
+Спочатку встановіть [Extstream](https://github.com/Vyachean/extstream) 1.1.0 або новішої версії. Не використовуйте sudo. Вимкніть оригінальний Transcode App Search і GNOME Fuzzy App Search, якщо встановлені, та повторно увійдіть у сеанс.
 
 ```bash
 extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp

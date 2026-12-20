@@ -20,7 +20,7 @@ GNOME Shell 51 uniquement ; v0.2.1 testée sur Bluefin. Jusqu’à trois convers
 
 ### Recommandé : Extstream
 
-Installez d’abord [Extstream](https://github.com/Vyachean/extstream). N’utilisez pas sudo. Désactivez Transcode App Search original et GNOME Fuzzy App Search s’ils sont installés, puis reconnectez-vous.
+Installez d’abord [Extstream](https://github.com/Vyachean/extstream) 1.1.0 ou version ultérieure. N’utilisez pas sudo. Désactivez Transcode App Search original et GNOME Fuzzy App Search s’ils sont installés, puis reconnectez-vous.
 
 ```bash
 extstream install https://github.com/Vyachean/gnome-extension-transcode-searchapp
