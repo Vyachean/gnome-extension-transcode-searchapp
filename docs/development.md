@@ -26,3 +26,21 @@ CI checks strict TypeScript, type-aware Oxlint, Oxfmt, Ruff, mypy, unit tests, G
 
 
 See [independent distribution](independent-release.md) and [localization](localization.md).
+
+## Targeted checks and diagnostics
+
+Install the locked dependencies once as above. Reuse `node_modules`, `.venv` and the container image between iterations. Examples from the repository root:
+
+In a ProPR executor, `bash .propr/setup.sh` prepares the locked npm dependencies with lifecycle scripts disabled. It can be rerun; each run reinstalls from the lockfile. Python and system prerequisites remain separate.
+
+```sh
+npm run build
+node --test build/tests/search.test.js  # search changes; select other affected tests as needed
+gjs -m build/tests/gjs-smoke.js         # built GJS-compatible modules
+bash scripts/prefs-smoke.sh             # after package.sh; requires Xvfb, xauth, libadwaita and en_US.UTF-8
+bash scripts/extension-diagnostics.sh   # status and recent matching Shell journal lines in the current session
+```
+
+For a native integration smoke, first run `bash scripts/package.sh`, then `bash scripts/shell-smoke.sh`. Docker builds a reusable Fedora 45 image; the runtime has no network, host display, host bus, host home or Docker socket. It mounts the archive and test scripts read-only, starts a disposable system bus and runs Shell unprivileged. The image's package layer is cached by Docker; Fedora packages can change on a fresh build. The test checks GNOME 51, native result preservation, a typo fallback and disable cleanup using a synthetic desktop entry. It does not replace the existing preferences smoke or real-host checks. Do not run the image entrypoint directly on a host: it changes container-only system files. A rootless container engine can be used with equivalent isolation, but the provided command requires Docker.
+
+For optional profiling, `npm run benchmark` after a build measures the pure conversion code, not Shell latency. For runtime investigation, use the diagnostics command in the session being examined; journal output may contain private information, so review it before sharing. For a real GNOME 51 host, perform the [runtime validation](../CONTRIBUTING.md#runtime-validation), including latency, layout changes and parental controls. See GNOME 51's [application search provider](https://github.com/GNOME/gnome-shell/blob/51.0/js/ui/appDisplay.js), [test tool](https://github.com/GNOME/gnome-shell/blob/51.0/src/gnome-shell-test-tool.in) and [scripting API](https://github.com/GNOME/gnome-shell/blob/51.0/js/ui/scripting.js). The container approach follows [Dash Suggestions](https://github.com/Vyachean/gnome-extension-dash-suggestions/blob/main/docs/shell-testing.md); status and log diagnostics follow [UUPD](https://github.com/Vyachean/uupd-indicator/tree/main/scripts).
