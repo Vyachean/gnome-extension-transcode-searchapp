@@ -1,4 +1,9 @@
 Managers: follow [the task-setter workflow](docs/task-setter-workflow.md).
+
+Stable promotion requires the reviewed `acceptance: "isolated-gnome51"` mode
+and a successful isolated GNOME Shell 51 run against the exact downloaded
+release ZIP. Do not claim Bluefin or physical-input acceptance from automation;
+owner machine reports are optional feedback.
 # Agent preflight
 
 Use the smallest relevant checks during iteration, then retain the full CI gate described in [development and validation](docs/development.md). Install locked dependencies with `npm ci --ignore-scripts` and `pip install -r requirements-dev.txt`. Node 24 and Python 3.12+ match CI. Do not regenerate checked-in XKB data for ordinary changes; follow [the XKB update procedure](CONTRIBUTING.md#update-xkb-data) only when changing that data.
