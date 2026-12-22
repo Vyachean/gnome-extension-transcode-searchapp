@@ -16,6 +16,14 @@ async function until(predicate, description) {
     }
     throw new Error(`Timed out: ${description}`);
 }
+function overviewDiagnostics(query) {
+    const view = Main.overview.searchController._searchResults;
+    const provider = view._providers.find(p => p.id === 'applications');
+    let configuredSources = [];
+    try { configuredSources = sources().get_value('sources').deep_unpack(); } catch (error) { configuredSources = [String(error)]; }
+    const nativeResults = provider?._results?.map(result => typeof result === 'string' ? result : result.get_id?.() ?? String(result)) ?? [];
+    return `query=${JSON.stringify(query)} terms=${JSON.stringify(view.terms)} nativeResults=${JSON.stringify(nativeResults)} visibleIds=${JSON.stringify(visibleIds())} sources=${JSON.stringify(configuredSources)}`;
+}
 const sources = () => new Gio.Settings({schema_id: 'org.gnome.desktop.input-sources'});
 function visibleIds() {
     const view = Main.overview.searchController._searchResults;
@@ -31,7 +39,7 @@ async function overviewSearch(query, expected, absent = false) {
     await until(() => !view.searchInProgress && view.terms.length === 0 && visibleIds().length === 0, 'Overview reset');
     Main.overview.searchEntry.set_text(query);
     await until(() => !view.searchInProgress && view.terms.join(' ') === query, `completed Overview search ${query}`);
-    await until(() => absent ? !visibleIds().includes(expected) : visibleIds().includes(expected), `Overview result ${expected} for ${query}`);
+    await until(() => absent ? !visibleIds().includes(expected) : visibleIds().includes(expected), `Overview result ${expected} for ${query}; ${overviewDiagnostics(query)}`);
     return [...visibleIds()];
 }
 export async function run() {
@@ -62,6 +70,9 @@ export async function run() {
 
         Main.extensionManager.disableExtension(uuid);
         await until(() => Number(Main.extensionManager.lookup(uuid)?.state) === 2, 'native ordering baseline disabled');
+        const directUkrainian = await overviewSearch('іїє', 'transcode-fixture-uk.desktop');
+        assert(directUkrainian.includes('transcode-fixture-uk.desktop'), 'native Ukrainian fixture is not indexed');
+        print('TRANSCODE_CASE native-ukrainian OK');
         const baselineOrder = await overviewSearch('Transcode Firefox', id);
         assert(baselineOrder.includes('transcode-fixture-friends.desktop'), 'second native ordering fixture absent');
         Main.extensionManager.enableExtension(uuid);
@@ -72,10 +83,25 @@ export async function run() {
         const converted = await overviewSearch('ашкуащч', id);
         assert(converted.includes(id), 'Russian conversion absent in Overview');
         print('TRANSCODE_CASE russian-layout OK');
-        await overviewSearch("s]'", 'transcode-fixture-uk.desktop');
+        input.set_value('sources', new GLib.Variant('a(ss)', [['xkb', 'us'], ['xkb', 'ua']]));
+        settings.set_boolean('typo-search', false);
+        const ukrainianMistype = await overviewSearch("s]'", 'transcode-fixture-uk.desktop');
+        assert(ukrainianMistype.includes('transcode-fixture-uk.desktop'), 'US to Ukrainian native correction missing');
+        await overviewSearch('іїє', 'transcode-fixture-uk.desktop');
         print('TRANSCODE_CASE ukrainian-layout OK');
 
+        input.set_value('sources', new GLib.Variant('a(ss)', [['xkb', 'us'], ['xkb', 'ru'], ['xkb', 'ru+phonetic']]));
+        const phoneticBaseline = await overviewSearch('Fable', 'transcode-fixture-variant.desktop');
+        assert(phoneticBaseline.includes('transcode-fixture-variant.desktop'), 'native Fable baseline missing');
         await overviewSearch('фабле', 'transcode-fixture-variant.desktop');
+        print('TRANSCODE_CASE phonetic-layout OK');
+
+        input.set_value('sources', new GLib.Variant('a(ss)', [['xkb', 'us'], ['xkb', 'ru'], ['xkb', 'ua'], ['xkb', 'ru+phonetic']]));
+        const combinedMaps = await overviewSearch('фабле', 'transcode-fixture-variant.desktop');
+        print(`TRANSCODE_CASE combined-maps query=фабле candidates=bounded-native-fallback maxExtraSearches=3 visibleIds=${JSON.stringify(combinedMaps)}`);
+        input.set_value('sources', new GLib.Variant('a(ss)', [['xkb', 'us'], ['xkb', 'ru']]));
+        await Scripting.sleep(300);
+        await overviewSearch('ашкуащч', id);
         print('TRANSCODE_CASE variant OK');
         settings.set_boolean('typo-search', true);
         await overviewSearch('Transcode Firefoz Fixture', id);
