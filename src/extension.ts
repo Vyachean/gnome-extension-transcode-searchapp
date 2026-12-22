@@ -8,10 +8,11 @@ import { buildMappings, decodeLayouts, selectLayouts } from "./layouts.js";
 import {
   type NativeSearchMethod,
   type SearchState,
+  acquireSearchLifetime,
   createSearchWrapper,
   installSearchOverride,
   ownConnection,
-  SearchLifetime,
+  type SearchLifetime,
 } from "./search.js";
 
 type NativeMethod = NativeSearchMethod<AppSearchProvider, Gio.Cancellable>;
@@ -51,44 +52,48 @@ export default class LayoutAwareAppSearchExtension extends Extension {
       settings = new Gio.Settings({ schema_id: "org.gnome.desktop.input-sources" }),
       preferences = this.getSettings(),
       logger = this.getLogger(),
-      lifetime = new SearchLifetime((error) => logger.warn("Search cleanup failed", error)),
       state: SearchState = { maps: [], typoSearch: true };
-    let catalog: FuzzyCatalog | null = null;
-    const appSystem = Shell.AppSystem.get_default();
-    lifetime.onRetire(() => {
-      state.maps = null;
-      catalog = null;
-    });
-    try {
-      this.connectSignals(lifetime, appSystem, settings, preferences, state, () => {
-        catalog = null;
-      });
-      this.refreshPreferences(
-        preferences,
-        settings,
-        state,
-        () => {
+    const lifetime = acquireSearchLifetime(
+      (error) => {
+        logger.warn("Search cleanup failed", error);
+      },
+      (acquired) => {
+        let catalog: FuzzyCatalog | null = null;
+        const appSystem = Shell.AppSystem.get_default();
+        acquired.onRetire(() => {
+          state.maps = null;
           catalog = null;
-        },
-        lifetime,
-      );
-      const wrapper = LayoutAwareAppSearchExtension.makeWrapper(
-        original,
-        state,
-        lifetime,
-        appSystem,
-        logger,
-        () => catalog,
-        (next) => {
-          catalog = next;
-        },
-      );
-      lifetime.onRetire(installSearchOverride(provider, original, wrapper));
-      return { lifetime };
-    } catch (error) {
-      lifetime.retire();
-      throw error;
-    }
+        });
+        this.connectSignals(acquired, appSystem, settings, preferences, state, () => {
+          catalog = null;
+        });
+        const refresh = (): void => {
+          this.refreshPreferences(
+            preferences,
+            settings,
+            state,
+            () => {
+              catalog = null;
+            },
+            acquired,
+          );
+        };
+        refresh();
+        const wrapper = LayoutAwareAppSearchExtension.makeWrapper(
+          original,
+          state,
+          acquired,
+          appSystem,
+          logger,
+          () => catalog,
+          (next) => {
+            catalog = next;
+          },
+        );
+        acquired.onRetire(installSearchOverride(provider, original, wrapper));
+      },
+    );
+    return { lifetime };
   }
 
   private connectSignals(
@@ -101,7 +106,12 @@ export default class LayoutAwareAppSearchExtension extends Extension {
   ): void {
     ownConnection(
       lifetime,
-      () => appSystem.connect("installed-changed", invalidateCatalog),
+      () =>
+        appSystem.connect("installed-changed", () => {
+          if (lifetime.active) {
+            invalidateCatalog();
+          }
+        }),
       (id) => {
         appSystem.disconnect(id);
       },
@@ -109,9 +119,9 @@ export default class LayoutAwareAppSearchExtension extends Extension {
     ownConnection(
       lifetime,
       () =>
-        settings.connect("changed::sources", () =>
-          this.refreshLayouts(lifetime, settings, preferences, state),
-        ),
+        settings.connect("changed::sources", () => {
+          this.refreshLayouts(lifetime, settings, preferences, state);
+        }),
       (id) => {
         settings.disconnect(id);
       },
@@ -120,14 +130,9 @@ export default class LayoutAwareAppSearchExtension extends Extension {
       lifetime,
       () =>
         preferences.connect("changed", () => {
-          if (!lifetime.active) {
-            return;
+          if (lifetime.active) {
+            this.refreshPreferences(preferences, settings, state, invalidateCatalog, lifetime);
           }
-          state.typoSearch = preferences.get_boolean("typo-search");
-          if (!state.typoSearch) {
-            invalidateCatalog();
-          }
-          this.refreshLayouts(lifetime, settings, preferences, state);
         }),
       (id) => {
         preferences.disconnect(id);
@@ -190,7 +195,9 @@ export default class LayoutAwareAppSearchExtension extends Extension {
       // GNOME 51 defers the native search until the parental controls manager is ready.
       // oxlint-disable-next-line eslint/no-underscore-dangle
       (instance) => instance._parentalControlsManager.initialized,
-      (error) => logger.warn("Additional application search failed", error),
+      (error) => {
+        logger.warn("Additional application search failed", error);
+      },
       (instance, queries, stopped) => {
         if (stopped() || !lifetime.active) {
           return [];

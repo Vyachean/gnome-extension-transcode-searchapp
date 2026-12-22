@@ -60,13 +60,28 @@ export class SearchLifetime {
         this.onCleanupError(error);
       }
     }
-    for (const action of this.cleanups.splice(0)) {
+    for (const action of this.cleanups.splice(0).toReversed()) {
       try {
         action();
       } catch (error) {
         this.onCleanupError(error);
       }
     }
+  }
+}
+
+/** Create a lifetime and retire it if setup fails partway through acquisition. */
+export function acquireSearchLifetime(
+  onCleanupError: (error: unknown) => void,
+  setup: (lifetime: SearchLifetime) => void,
+): SearchLifetime {
+  const lifetime = new SearchLifetime(onCleanupError);
+  try {
+    setup(lifetime);
+    return lifetime;
+  } catch (error) {
+    lifetime.retire();
+    throw error;
   }
 }
 
