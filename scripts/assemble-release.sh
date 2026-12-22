@@ -25,7 +25,7 @@ Independent GitHub distribution. AI-assisted development; inspect the source and
 
 ### Changes in v0.2.2
 
-- Search-provider enable now rolls back partial setup if registration or signal subscription fails, and disable cleans up registered providers and subscriptions.
+- Partial enable failures now roll back acquired signal subscriptions and search overrides; disable restores the owned search method, retires callbacks and releases cached search state.
 - Automated validation now includes GNOME Shell 51 native-search smoke coverage, including repeated enable/disable cleanup. This does not establish real-host acceptance.
 
 For normal stable installations and updates, use [Extstream](https://github.com/Vyachean/extstream). This prerelease is intended for explicit testing with the standalone helper below.
