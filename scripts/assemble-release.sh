@@ -23,6 +23,11 @@ cat > "$out/RELEASE-NOTES.md" <<EOF
 
 Independent GitHub distribution. AI-assisted development; inspect the source and installer before executing. This is a test release until real GNOME 51 acceptance of this exact ZIP.
 
+### Changes in v0.2.2
+
+- Partial enable failures now roll back acquired signal subscriptions and search overrides; disable restores the owned search method, retires callbacks and releases cached search state.
+- Automated validation now includes GNOME Shell 51 native-search smoke coverage, including repeated enable/disable cleanup. This does not establish real-host acceptance.
+
 For normal stable installations and updates, use [Extstream](https://github.com/Vyachean/extstream). This prerelease is intended for explicit testing with the standalone helper below.
 
 Download the installer:
