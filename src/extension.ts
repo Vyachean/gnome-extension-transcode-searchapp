@@ -10,6 +10,7 @@ import {
   type SearchState,
   createSearchWrapper,
   installSearchOverride,
+  ownConnection,
   SearchLifetime,
 } from "./search.js";
 
@@ -17,7 +18,6 @@ type NativeMethod = NativeSearchMethod<AppSearchProvider, Gio.Cancellable>;
 
 interface Patch {
   lifetime: SearchLifetime;
-  state: SearchState;
 }
 
 function readCatalog(appSystem: Shell.AppSystem): FuzzyCatalog {
@@ -35,8 +35,15 @@ function readCatalog(appSystem: Shell.AppSystem): FuzzyCatalog {
 export default class LayoutAwareAppSearchExtension extends Extension {
   private patch: Patch | null = null;
 
-  // oxlint-disable eslint(max-lines-per-function)
   public override enable(): void {
+    if (this.patch !== null) {
+      return;
+    }
+    const patch = this.createPatch();
+    this.patch = patch;
+  }
+
+  private createPatch(): Patch {
     const provider = AppSearchProvider.prototype,
       // Forward the actual provider instance, not a bound prototype method.
       // oxlint-disable-next-line typescript/unbound-method
@@ -44,25 +51,8 @@ export default class LayoutAwareAppSearchExtension extends Extension {
       settings = new Gio.Settings({ schema_id: "org.gnome.desktop.input-sources" }),
       preferences = this.getSettings(),
       logger = this.getLogger(),
-      state: SearchState = { maps: [], typoSearch: true },
-      lifetime = new SearchLifetime(),
-      refresh = (): void => {
-        if (!lifetime.active) {
-          return;
-        }
-        try {
-          if (!preferences.get_boolean("layout-search")) {
-            state.maps = [];
-            return;
-          }
-          const sources: unknown = settings.get_value("sources").deep_unpack(),
-            ids = selectLayouts(sources, encodedLayouts);
-          state.maps = buildMappings(ids, decodeLayouts(ids, encodedLayouts, positions));
-        } catch (error) {
-          state.maps = [];
-          logger.warn("Unable to refresh keyboard layouts", error);
-        }
-      };
+      lifetime = new SearchLifetime((error) => logger.warn("Search cleanup failed", error)),
+      state: SearchState = { maps: [], typoSearch: true };
     let catalog: FuzzyCatalog | null = null;
     const appSystem = Shell.AppSystem.get_default();
     lifetime.onRetire(() => {
@@ -70,72 +60,158 @@ export default class LayoutAwareAppSearchExtension extends Extension {
       catalog = null;
     });
     try {
-      // Invalidate only; rebuild on the next fuzzy search, not on installation events.
-      const appSignal = appSystem.connect("installed-changed", () => {
-        if (lifetime.active) {
+      this.connectSignals(lifetime, appSystem, settings, preferences, state, () => {
+        catalog = null;
+      });
+      this.refreshPreferences(
+        preferences,
+        settings,
+        state,
+        () => {
           catalog = null;
-        }
-      });
-      lifetime.own(() => {
-        appSystem.disconnect(appSignal);
-      });
-      // GSettings requires a read after connecting to changed::sources.
-      const signal = settings.connect("changed::sources", refresh);
-      lifetime.own(() => {
-        settings.disconnect(signal);
-      });
-      const refreshPreferences = (): void => {
-        if (!lifetime.active) {
-          return;
-        }
-        state.typoSearch = preferences.get_boolean("typo-search");
-        if (!state.typoSearch) {
-          catalog = null;
-        }
-        refresh();
-      };
-      const preferenceSignal = preferences.connect("changed", refreshPreferences);
-      lifetime.own(() => {
-        preferences.disconnect(preferenceSignal);
-      });
-      refreshPreferences();
-      const wrapper = createSearchWrapper(
+        },
+        lifetime,
+      );
+      const wrapper = LayoutAwareAppSearchExtension.makeWrapper(
         original,
         state,
-        // GNOME 51 defers the native search until the parental controls manager is ready.
-        // oxlint-disable-next-line eslint/no-underscore-dangle
-        (instance) => instance._parentalControlsManager.initialized,
-        (error) => {
-          logger.warn("Additional application search failed", error);
-        },
-        (instance, queries, stopped) => {
-          if (stopped()) {
-            return [];
-          }
-          if (!lifetime.active) {
-            return [];
-          }
-          catalog ??= readCatalog(appSystem);
-          return fuzzySearch(
-            queries,
-            catalog,
-            (id) => {
-              const app = appSystem.lookup_app(id);
-              // Check visibility and parental controls at query time, never cache permission.
-              // oxlint-disable-next-line eslint/no-underscore-dangle
-              return Boolean(app) && instance._parentalControlsManager.shouldShowApp(app.app_info);
-            },
-            stopped,
-          );
+        lifetime,
+        appSystem,
+        logger,
+        () => catalog,
+        (next) => {
+          catalog = next;
         },
       );
-      const restore = installSearchOverride(provider, original, wrapper);
-      lifetime.onRetire(restore);
-      this.patch = { lifetime, state };
+      lifetime.onRetire(installSearchOverride(provider, original, wrapper));
+      return { lifetime };
     } catch (error) {
       lifetime.retire();
       throw error;
     }
+  }
+
+  private connectSignals(
+    lifetime: SearchLifetime,
+    appSystem: Shell.AppSystem,
+    settings: Gio.Settings,
+    preferences: Gio.Settings,
+    state: SearchState,
+    invalidateCatalog: () => void,
+  ): void {
+    ownConnection(
+      lifetime,
+      () => appSystem.connect("installed-changed", invalidateCatalog),
+      (id) => {
+        appSystem.disconnect(id);
+      },
+    );
+    ownConnection(
+      lifetime,
+      () =>
+        settings.connect("changed::sources", () =>
+          this.refreshLayouts(lifetime, settings, preferences, state),
+        ),
+      (id) => {
+        settings.disconnect(id);
+      },
+    );
+    ownConnection(
+      lifetime,
+      () =>
+        preferences.connect("changed", () => {
+          if (!lifetime.active) {
+            return;
+          }
+          state.typoSearch = preferences.get_boolean("typo-search");
+          if (!state.typoSearch) {
+            invalidateCatalog();
+          }
+          this.refreshLayouts(lifetime, settings, preferences, state);
+        }),
+      (id) => {
+        preferences.disconnect(id);
+      },
+    );
+  }
+
+  private refreshLayouts(
+    lifetime: SearchLifetime,
+    settings: Gio.Settings,
+    preferences: Gio.Settings,
+    state: SearchState,
+  ): void {
+    if (!lifetime.active) {
+      return;
+    }
+    try {
+      if (!preferences.get_boolean("layout-search")) {
+        state.maps = [];
+        return;
+      }
+      const sources: unknown = settings.get_value("sources").deep_unpack(),
+        ids = selectLayouts(sources, encodedLayouts);
+      state.maps = buildMappings(ids, decodeLayouts(ids, encodedLayouts, positions));
+    } catch (error) {
+      state.maps = [];
+      this.getLogger().warn("Unable to refresh keyboard layouts", error);
+    }
+  }
+
+  private refreshPreferences(
+    preferences: Gio.Settings,
+    settings: Gio.Settings,
+    state: SearchState,
+    invalidateCatalog: () => void,
+    lifetime: SearchLifetime,
+  ): void {
+    if (!lifetime.active) {
+      return;
+    }
+    state.typoSearch = preferences.get_boolean("typo-search");
+    if (!state.typoSearch) {
+      invalidateCatalog();
+    }
+    this.refreshLayouts(lifetime, settings, preferences, state);
+  }
+
+  private static makeWrapper(
+    original: NativeMethod,
+    state: SearchState,
+    lifetime: SearchLifetime,
+    appSystem: Shell.AppSystem,
+    logger: ReturnType<Extension["getLogger"]>,
+    getCatalog: () => FuzzyCatalog | null,
+    setCatalog: (catalog: FuzzyCatalog | null) => void,
+  ): ReturnType<typeof createSearchWrapper<AppSearchProvider, Gio.Cancellable>> {
+    return createSearchWrapper(
+      original,
+      state,
+      // GNOME 51 defers the native search until the parental controls manager is ready.
+      // oxlint-disable-next-line eslint/no-underscore-dangle
+      (instance) => instance._parentalControlsManager.initialized,
+      (error) => logger.warn("Additional application search failed", error),
+      (instance, queries, stopped) => {
+        if (stopped() || !lifetime.active) {
+          return [];
+        }
+        let catalog = getCatalog();
+        if (catalog === null) {
+          catalog = readCatalog(appSystem);
+          setCatalog(catalog);
+        }
+        return fuzzySearch(
+          queries,
+          catalog,
+          (id) => {
+            const app = appSystem.lookup_app(id);
+            // oxlint-disable-next-line eslint/no-underscore-dangle
+            return Boolean(app) && instance._parentalControlsManager.shouldShowApp(app.app_info);
+          },
+          stopped,
+        );
+      },
+    );
   }
 
   public override disable(): void {
@@ -143,7 +219,6 @@ export default class LayoutAwareAppSearchExtension extends Extension {
     if (patch === null) {
       return;
     }
-    // Invalidate in-flight requests and release maps even if a foreign override retains ours.
     this.patch = null;
     patch.lifetime.retire();
   }

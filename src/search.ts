@@ -26,6 +26,11 @@ export class SearchLifetime {
   private readonly cleanups: (() => void)[] = [];
   private readonly retirements: (() => void)[] = [];
   public active = true;
+  private readonly onCleanupError: (error: unknown) => void;
+
+  public constructor(onCleanupError: (error: unknown) => void) {
+    this.onCleanupError = onCleanupError;
+  }
 
   public onRetire(action: () => void): void {
     if (this.active) {
@@ -51,18 +56,31 @@ export class SearchLifetime {
     for (const action of this.retirements.splice(0)) {
       try {
         action();
-      } catch {
-        /* Continue retiring the lifetime. */
+      } catch (error) {
+        this.onCleanupError(error);
       }
     }
     for (const action of this.cleanups.splice(0)) {
       try {
         action();
-      } catch {
-        /* Continue releasing every owned resource. */
+      } catch (error) {
+        this.onCleanupError(error);
       }
     }
   }
+}
+
+/** Connect and immediately attach the matching disconnect to the lifetime. */
+export function ownConnection<Id>(
+  lifetime: SearchLifetime,
+  connect: () => Id,
+  disconnect: (id: Id) => void,
+): Id {
+  const id = connect();
+  lifetime.own(() => {
+    disconnect(id);
+  });
+  return id;
 }
 
 export const MAX_EXTRA_SEARCHES = 3;
