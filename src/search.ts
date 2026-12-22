@@ -21,6 +21,83 @@ export interface SearchState {
   typoSearch?: boolean;
 }
 
+/** Owns resources acquired during one enable cycle. Cleanup is best effort and idempotent. */
+export class SearchLifetime {
+  private readonly cleanups: (() => void)[] = [];
+  private readonly retirements: (() => void)[] = [];
+  public active = true;
+  private readonly onCleanupError: (error: unknown) => void;
+
+  public constructor(onCleanupError: (error: unknown) => void) {
+    this.onCleanupError = onCleanupError;
+  }
+
+  public onRetire(action: () => void): void {
+    if (this.active) {
+      this.retirements.push(action);
+    } else {
+      action();
+    }
+  }
+
+  public own(cleanup: () => void): void {
+    if (this.active) {
+      this.cleanups.push(cleanup);
+    } else {
+      cleanup();
+    }
+  }
+
+  public retire(): void {
+    if (!this.active) {
+      return;
+    }
+    this.active = false;
+    for (const action of this.retirements.splice(0)) {
+      try {
+        action();
+      } catch (error) {
+        this.onCleanupError(error);
+      }
+    }
+    for (const action of this.cleanups.splice(0).toReversed()) {
+      try {
+        action();
+      } catch (error) {
+        this.onCleanupError(error);
+      }
+    }
+  }
+}
+
+/** Create a lifetime and retire it if setup fails partway through acquisition. */
+export function acquireSearchLifetime(
+  onCleanupError: (error: unknown) => void,
+  setup: (lifetime: SearchLifetime) => void,
+): SearchLifetime {
+  const lifetime = new SearchLifetime(onCleanupError);
+  try {
+    setup(lifetime);
+    return lifetime;
+  } catch (error) {
+    lifetime.retire();
+    throw error;
+  }
+}
+
+/** Connect and immediately attach the matching disconnect to the lifetime. */
+export function ownConnection<Id>(
+  lifetime: SearchLifetime,
+  connect: () => Id,
+  disconnect: (id: Id) => void,
+): Id {
+  const id = connect();
+  lifetime.own(() => {
+    disconnect(id);
+  });
+  return id;
+}
+
 export const MAX_EXTRA_SEARCHES = 3;
 
 type FuzzyFallback<Provider> = (
