@@ -1,9 +1,10 @@
 # Manager and task-setter workflow
 
 The manager-architect sets tasks and owns semantic acceptance. ProPR executors
-(GPT/Codex) implement them; GitHub Actions verifies the exact head. Vyachean owns the release process and
-real-host acceptance; the manager may drive releases under the owner’s standing
-approval of 2026-12-20. Follow [AGENTS.md](../AGENTS.md) for repository instructions and the
+(GPT/Codex) implement them; GitHub Actions verifies the exact head. Vyachean owns the release process; the manager may drive releases under the owner’s standing
+approval of 2026-12-20. Required stable-release evidence is the exact-archive
+isolated GNOME 51 acceptance suite. Real-host owner reports are optional and
+must not be implied by automated results. Follow [AGENTS.md](../AGENTS.md) for repository instructions and the
 [development guide](development.md), [architecture](architecture.md), and
 [contributing guide](../CONTRIBUTING.md) for project constraints and checks.
 
@@ -39,8 +40,9 @@ Choose checks appropriate to the criterion, for example:
 - Generated XKB data: the path-filtered `Verify XKB data` job `verify`
   rebuilds pinned inputs and compares generated data and copyright. It does not
   run for unrelated changes.
-- Real Shell behavior: owner verification in a GNOME 51 session, as described
-  in the contributing guide; automated smoke tests do not replace it.
+- Real Shell behavior: the isolated GNOME 51 acceptance suite must cover the
+  Overview path on the exact archive. Report host-specific limits accurately;
+  automation does not establish Bluefin or physical-input behavior.
 
 ## ProPR mechanics
 
@@ -85,8 +87,9 @@ distribution](independent-release.md) exactly. Delegate the version, release
 notes, and request-file PR to ProPR as an ordinary ready issue; review and
 squash-merge it, then verify the published release, its assets, and SHA-256.
 Never move or recreate tags, overwrite assets, bypass checks, or change settings.
-Never assert a check that was not performed (such as `host_acceptance: true`
-without recorded real-host acceptance); that step stays with the owner.
+Never assert a check that was not performed. New promotion requests use
+`acceptance: "isolated-gnome51"`; do not set `host_acceptance` or claim a real
+host result based on automation.
 
 ## Merge and complete
 

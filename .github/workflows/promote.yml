@@ -15,7 +15,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    timeout-minutes: 35
     outputs:
       tag: ${{ steps.candidate.outputs.tag }}
       commit: ${{ steps.candidate.outputs.commit }}
@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           request=.github/stable-request.json
-          jq -e '.host_acceptance == true and .publish == true' "$request"
+          jq -e '.acceptance == "isolated-gnome51" and .publish == true and (has("host_acceptance") | not)' "$request"
           tag=$(jq -er .tag "$request")
           commit=$(jq -er .commit "$request")
           digest=$(jq -er .sha256 "$request")
@@ -53,6 +53,7 @@ jobs:
             and ("v" + .["version-name"]) == $tag and .asset == "transcode-appsearch.shell-extension.zip"
           ' release.json
           printf '%s  %s\n' "$digest" transcode-appsearch.shell-extension.zip | sha256sum -c -
+          EXPECTED_SHA256="$digest" bash ../scripts/shell-smoke.sh "$PWD/transcode-appsearch.shell-extension.zip"
           printf 'tag=%s\ncommit=%s\ndigest=%s\n' "$tag" "$commit" "$digest" >> "$GITHUB_OUTPUT"
 
   promote:

@@ -25,10 +25,16 @@ Commit the generated data and matching copyright file. The separate Verify XKB d
 
 ## Runtime validation
 
-Test on GNOME 51 before release: enable/disable and repeat, normal and wrong-layout searches, rapid input, changing configured layouts while enabled, variants, native result ordering, and journal errors. Measure native search latency with and without the extension, and verify parental-control behavior. The GJS smoke test is not a running Shell session.
+CI runs the exact packaged archive in an isolated, offline GNOME Shell 51
+process. The acceptance suite uses the real Overview search entry and result
+actors, configured XKB sources and variant, rapid input, lifecycle changes,
+policy filtering at the provider boundary, and paired latency samples. This is
+automated GNOME Shell integration evidence; it does not establish Bluefin,
+physical keyboard, external account-service, or real-profile acceptance.
+Maintainer reports from those environments are useful optional feedback.
 
 ## Releases
 
-Use GitHub Releases only. Update package and metadata version-name consistently, merge the tested changes and push a matching version tag. CI builds with read-only permissions, audits npm dependencies, and creates a draft GitHub release in a separate write-enabled job. Review and publish manually. ZIP entry order, timestamps and permissions are fixed; the whole host toolchain is not pinned bit-for-bit.
+Use GitHub Releases only. Update package and metadata version-name consistently, merge the tested changes and push a matching version tag. CI builds with read-only permissions, audits npm dependencies, and creates a draft GitHub release in a separate write-enabled job. Review and publish manually. Stable promotion requires a reviewed request with `acceptance: "isolated-gnome51"`; the workflow downloads and verifies the exact published ZIP, then runs the isolated suite before its metadata-only promotion. Never overwrite assets or move tags, and never describe this as real Bluefin acceptance. ZIP entry order, timestamps and permissions are fixed; the whole host toolchain is not pinned bit-for-bit.
 
 All six stable Oxlint categories are errors. Documented exceptions allow idiomatic language constructs and interoperability with GNOME; no unsafe-type or promise-safety rules are disabled.

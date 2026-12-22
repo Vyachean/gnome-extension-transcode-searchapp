@@ -2,6 +2,10 @@
 # Adapted from Dash Suggestions' disposable GNOME 51 harness (GPL-3.0-or-later).
 set -euo pipefail
 printf '[Desktop Entry]\nType=Application\nName=Transcodefixture\nExec=/usr/bin/true\n' > /usr/share/applications/transcode-fixture.desktop
+printf '[Desktop Entry]\nType=Application\nName=Transcode Firefox Fixture\nExec=/usr/bin/true\n' > /usr/share/applications/transcode-fixture-firefox.desktop
+printf '[Desktop Entry]\nType=Application\nName=Transcode Firefox Friends\nExec=/usr/bin/true\n' > /usr/share/applications/transcode-fixture-friends.desktop
+printf '[Desktop Entry]\nType=Application\nName=іїє\nExec=/usr/bin/true\n' > /usr/share/applications/transcode-fixture-uk.desktop
+printf '[Desktop Entry]\nType=Application\nName=Fable\nExec=/usr/bin/true\n' > /usr/share/applications/transcode-fixture-variant.desktop
 install -d -m 0755 /run/dbus
 dbus-uuidgen --ensure=/etc/machine-id
 dbus-daemon --system --fork --nopidfile
