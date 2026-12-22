@@ -7,8 +7,38 @@ import {
   type SearchState,
   MAX_EXTRA_SEARCHES,
   createSearchWrapper,
+  SearchLifetime,
   installSearchOverride,
 } from "../src/search.js";
+
+await test("lifetime retirement is idempotent and isolates cleanup failures", () => {
+  const lifetime = new SearchLifetime();
+  const calls: string[] = [];
+  let maps: SearchState["maps"] = [];
+  lifetime.onRetire(() => {
+    maps = null;
+  });
+  const retained = (): void => {
+    if (lifetime.active) {
+      maps = [];
+    }
+  };
+  lifetime.own(() => {
+    calls.push("first");
+    throw new Error("disconnect failed");
+  });
+  lifetime.own(() => {
+    calls.push("second");
+  });
+  lifetime.retire();
+  retained();
+  lifetime.retire();
+  assert.equal(maps, null);
+  assert.deepEqual(calls, ["first", "second"]);
+  const next = new SearchLifetime();
+  assert.equal(next.active, true);
+  next.retire();
+});
 
 const layouts = decodeLayouts(
   ["us", "ru", "ua", "ru+phonetic", "de", "fr", "ge"],

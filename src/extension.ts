@@ -10,18 +10,14 @@ import {
   type SearchState,
   createSearchWrapper,
   installSearchOverride,
+  SearchLifetime,
 } from "./search.js";
 
 type NativeMethod = NativeSearchMethod<AppSearchProvider, Gio.Cancellable>;
 
 interface Patch {
-  restore: () => void;
-  settings: Gio.Settings;
-  signal: number;
-  preferences: Gio.Settings;
-  preferenceSignal: number;
+  lifetime: SearchLifetime;
   state: SearchState;
-  clearCatalog: () => void;
 }
 
 function readCatalog(appSystem: Shell.AppSystem): FuzzyCatalog {
@@ -39,6 +35,7 @@ function readCatalog(appSystem: Shell.AppSystem): FuzzyCatalog {
 export default class LayoutAwareAppSearchExtension extends Extension {
   private patch: Patch | null = null;
 
+  // oxlint-disable eslint(max-lines-per-function)
   public override enable(): void {
     const provider = AppSearchProvider.prototype,
       // Forward the actual provider instance, not a bound prototype method.
@@ -48,7 +45,11 @@ export default class LayoutAwareAppSearchExtension extends Extension {
       preferences = this.getSettings(),
       logger = this.getLogger(),
       state: SearchState = { maps: [], typoSearch: true },
+      lifetime = new SearchLifetime(),
       refresh = (): void => {
+        if (!lifetime.active) {
+          return;
+        }
         try {
           if (!preferences.get_boolean("layout-search")) {
             state.maps = [];
@@ -64,54 +65,77 @@ export default class LayoutAwareAppSearchExtension extends Extension {
       };
     let catalog: FuzzyCatalog | null = null;
     const appSystem = Shell.AppSystem.get_default();
-    // Invalidate only; rebuild on the next fuzzy search, not on installation events.
-    const appSignal = appSystem.connect("installed-changed", () => {
+    lifetime.onRetire(() => {
+      state.maps = null;
       catalog = null;
     });
-    const clearCatalog = (): void => {
-      catalog = null;
-      appSystem.disconnect(appSignal);
-    };
-    // GSettings requires a read after connecting to changed::sources.
-    const signal = settings.connect("changed::sources", refresh);
-    const refreshPreferences = (): void => {
-      state.typoSearch = preferences.get_boolean("typo-search");
-      if (!state.typoSearch) {
-        catalog = null;
-      }
-      refresh();
-    };
-    const preferenceSignal = preferences.connect("changed", refreshPreferences);
-    refreshPreferences();
-    const wrapper = createSearchWrapper(
-      original,
-      state,
-      // GNOME 51 defers the native search until the parental controls manager is ready.
-      // oxlint-disable-next-line eslint/no-underscore-dangle
-      (instance) => instance._parentalControlsManager.initialized,
-      (error) => {
-        logger.warn("Additional application search failed", error);
-      },
-      (instance, queries, stopped) => {
-        if (stopped()) {
-          return [];
+    try {
+      // Invalidate only; rebuild on the next fuzzy search, not on installation events.
+      const appSignal = appSystem.connect("installed-changed", () => {
+        if (lifetime.active) {
+          catalog = null;
         }
-        catalog ??= readCatalog(appSystem);
-        return fuzzySearch(
-          queries,
-          catalog,
-          (id) => {
-            const app = appSystem.lookup_app(id);
-            // Check visibility and parental controls at query time, never cache permission.
-            // oxlint-disable-next-line eslint/no-underscore-dangle
-            return Boolean(app) && instance._parentalControlsManager.shouldShowApp(app.app_info);
-          },
-          stopped,
-        );
-      },
-    );
-    const restore = installSearchOverride(provider, original, wrapper);
-    this.patch = { clearCatalog, preferenceSignal, preferences, restore, settings, signal, state };
+      });
+      lifetime.own(() => {
+        appSystem.disconnect(appSignal);
+      });
+      // GSettings requires a read after connecting to changed::sources.
+      const signal = settings.connect("changed::sources", refresh);
+      lifetime.own(() => {
+        settings.disconnect(signal);
+      });
+      const refreshPreferences = (): void => {
+        if (!lifetime.active) {
+          return;
+        }
+        state.typoSearch = preferences.get_boolean("typo-search");
+        if (!state.typoSearch) {
+          catalog = null;
+        }
+        refresh();
+      };
+      const preferenceSignal = preferences.connect("changed", refreshPreferences);
+      lifetime.own(() => {
+        preferences.disconnect(preferenceSignal);
+      });
+      refreshPreferences();
+      const wrapper = createSearchWrapper(
+        original,
+        state,
+        // GNOME 51 defers the native search until the parental controls manager is ready.
+        // oxlint-disable-next-line eslint/no-underscore-dangle
+        (instance) => instance._parentalControlsManager.initialized,
+        (error) => {
+          logger.warn("Additional application search failed", error);
+        },
+        (instance, queries, stopped) => {
+          if (stopped()) {
+            return [];
+          }
+          if (!lifetime.active) {
+            return [];
+          }
+          catalog ??= readCatalog(appSystem);
+          return fuzzySearch(
+            queries,
+            catalog,
+            (id) => {
+              const app = appSystem.lookup_app(id);
+              // Check visibility and parental controls at query time, never cache permission.
+              // oxlint-disable-next-line eslint/no-underscore-dangle
+              return Boolean(app) && instance._parentalControlsManager.shouldShowApp(app.app_info);
+            },
+            stopped,
+          );
+        },
+      );
+      const restore = installSearchOverride(provider, original, wrapper);
+      lifetime.onRetire(restore);
+      this.patch = { lifetime, state };
+    } catch (error) {
+      lifetime.retire();
+      throw error;
+    }
   }
 
   public override disable(): void {
@@ -120,11 +144,7 @@ export default class LayoutAwareAppSearchExtension extends Extension {
       return;
     }
     // Invalidate in-flight requests and release maps even if a foreign override retains ours.
-    patch.state.maps = null;
     this.patch = null;
-    patch.restore();
-    patch.settings.disconnect(patch.signal);
-    patch.preferences.disconnect(patch.preferenceSignal);
-    patch.clearCatalog();
+    patch.lifetime.retire();
   }
 }

@@ -21,6 +21,50 @@ export interface SearchState {
   typoSearch?: boolean;
 }
 
+/** Owns resources acquired during one enable cycle. Cleanup is best effort and idempotent. */
+export class SearchLifetime {
+  private readonly cleanups: (() => void)[] = [];
+  private readonly retirements: (() => void)[] = [];
+  public active = true;
+
+  public onRetire(action: () => void): void {
+    if (this.active) {
+      this.retirements.push(action);
+    } else {
+      action();
+    }
+  }
+
+  public own(cleanup: () => void): void {
+    if (this.active) {
+      this.cleanups.push(cleanup);
+    } else {
+      cleanup();
+    }
+  }
+
+  public retire(): void {
+    if (!this.active) {
+      return;
+    }
+    this.active = false;
+    for (const action of this.retirements.splice(0)) {
+      try {
+        action();
+      } catch {
+        /* Continue retiring the lifetime. */
+      }
+    }
+    for (const action of this.cleanups.splice(0)) {
+      try {
+        action();
+      } catch {
+        /* Continue releasing every owned resource. */
+      }
+    }
+  }
+}
+
 export const MAX_EXTRA_SEARCHES = 3;
 
 type FuzzyFallback<Provider> = (
