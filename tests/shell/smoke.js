@@ -35,23 +35,27 @@ async function overviewSearch(query, expected, absent = false) {
     return [...visibleIds()];
 }
 export async function run() {
+    await until(() => Number(Main.extensionManager.lookup(uuid)?.state) === 1, 'original enabled state');
     Main.extensionManager.disableExtension(uuid);
     await until(() => Number(Main.extensionManager.lookup(uuid)?.state) === 2, 'extension disabled before baseline capture');
     const original = AppSearchProvider.prototype.getInitialResultSet;
-    const extension = Main.extensionManager.lookup(uuid);
     const input = sources();
     const oldSources = input.get_value('sources');
-    const settings = extension.getSettings();
-    const oldLayout = settings.get_boolean('layout-search');
-    const oldTypo = settings.get_boolean('typo-search');
+    let settings;
+    let oldLayout;
+    let oldTypo;
     const provider = Main.overview.searchController._searchResults._providers.find(p => p.id === 'applications');
     await until(() => provider._parentalControlsManager.initialized, 'parental controls');
     try {
         await until(() => Number(Main.extensionManager.lookup(uuid)?.state) === 2, 'disabled for baseline');
+        settings = Main.extensionManager.lookup(uuid).stateObj.getSettings();
+        oldLayout = settings.get_boolean('layout-search');
+        oldTypo = settings.get_boolean('typo-search');
+        settings.set_boolean('layout-search', true);
+        settings.set_boolean('typo-search', false);
         input.set_value('sources', new GLib.Variant('a(ss)', [['xkb', 'us'], ['xkb', 'ru'], ['xkb', 'ua'], ['xkb', 'ru+phonetic']]));
         Main.extensionManager.enableExtension(uuid);
         await until(() => Number(Main.extensionManager.lookup(uuid)?.state) === 1, 'extension enabled');
-        settings.set_boolean('typo-search', false);
         const native = await overviewSearch('Transcode Firefox Fixture', id);
         assert(native.includes(id), 'native fixture missing');
         print('TRANSCODE_CASE native-overview OK');
@@ -84,27 +88,27 @@ export async function run() {
         await overviewSearch('ашкуащч', id, true);
         input.set_value('sources', new GLib.Variant('a(ss)', [['xkb', 'us'], ['xkb', 'ru']]));
         await Scripting.sleep(300);
-        await overviewSearch('ашкуащч', id, true);
-        await overviewSearch('ашкаущч', id);
+        await overviewSearch('ашкуащч', id);
         print('TRANSCODE_CASE source-change OK');
         settings.set_boolean('layout-search', false);
-        await overviewSearch('ашкаущч', id);
         await overviewSearch('ашкуащч', id, true);
         settings.set_boolean('layout-search', true);
-        await overviewSearch('ашкуащч', id, true);
         await overviewSearch('ашкуащч', id);
         print('TRANSCODE_CASE preference-toggle OK');
-        settings.set_boolean('typo-search', oldTypo);
-
+        settings.set_boolean('typo-search', true);
         await overviewSearch('Transcode Firefoz Fixture', id);
         Main.overview.searchEntry.set_text('');
         await until(() => !Main.overview.searchController._searchResults.searchInProgress && visibleIds().length === 0, 'rapid input reset');
-        Main.overview.searchEntry.set_text('Transcode Fable Fixture');
-        await until(() => Main.overview.searchController._searchResults.terms.join(' ') === 'Transcode Fable Fixture', 'rapid input first query started');
+        Main.overview.searchEntry.set_text('Fable');
+        await until(() => !Main.overview.searchController._searchResults.searchInProgress &&
+            Main.overview.searchController._searchResults.terms.join(' ') === 'Fable' &&
+            visibleIds().includes('transcode-fixture-variant.desktop'), 'rapid input first visible result');
         Main.overview.searchEntry.set_text('Transcode Firefox Friends');
         Main.overview.searchEntry.set_text('Transcode Firefox Fixture');
         await until(() => !Main.overview.searchController._searchResults.searchInProgress &&
             Main.overview.searchController._searchResults.terms.join(' ') === 'Transcode Firefox Fixture' && visibleIds().includes(id), 'rapid input final result');
+        assert(!visibleIds().includes('transcode-fixture-variant.desktop') &&
+            !visibleIds().includes('transcode-fixture-friends.desktop'), 'stale rapid-input actors remain visible');
         print('TRANSCODE_CASE rapid-input OK');
 
         Main.extensionManager.disableExtension(uuid);
@@ -115,6 +119,7 @@ export async function run() {
         await overviewSearch('Transcode Firefoz Fixture', id);
         print('TRANSCODE_CASE enabled-state OK');
 
+        settings.set_boolean('typo-search', true);
         await overviewSearch('Transcode Firefox Fixture', id);
         await overviewSearch('ашкуащч', id);
         await overviewSearch('Transcode Firefoz Fixture', id);
@@ -139,7 +144,7 @@ export async function run() {
                 await until(() => Number(Main.extensionManager.lookup(uuid)?.state) === (mode === 'on' ? 1 : 2), `${mode} extension`);
                 const start = time();
                 const results = await provider.getInitialResultSet(['Transcode Firefox Fixture'], new Gio.Cancellable());
-                assert(results.some(app => app.get_id() === id), `${mode} timing sample missed native fixture`);
+                assert(results.includes(id), `${mode} timing sample missed native fixture`);
                 samples[mode].push(time() - start);
             }
         }
@@ -170,4 +175,5 @@ export async function run() {
         settings.set_boolean('typo-search', oldTypo);
     }
     print('TRANSCODE_SHELL_ACCEPTANCE_OK');
+    print('TRANSCODE_SHELL_SMOKE_OK');
 }

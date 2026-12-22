@@ -22,4 +22,3 @@ if grep -E 'Extension .* error|JS ERROR|TRANSCODE_ACCEPTANCE_FAILURE|Additional 
     echo 'Relevant GNOME Shell or extension error detected.' >&2
     exit 1
 fi
-printf '%s\n' 'TRANSCODE_SHELL_SMOKE_OK'
