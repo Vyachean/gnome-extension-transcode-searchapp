@@ -14,7 +14,7 @@ async function until(predicate, description) {
         if (predicate()) return;
         await Scripting.sleep(100);
     }
-    throw new Error(`Timed out: ${description}`);
+    throw new Error(`Timed out: ${typeof description === 'function' ? description() : description}`);
 }
 function overviewDiagnostics(query) {
     const view = Main.overview.searchController._searchResults;
@@ -39,7 +39,7 @@ async function overviewSearch(query, expected, absent = false) {
     await until(() => !view.searchInProgress && view.terms.length === 0 && visibleIds().length === 0, 'Overview reset');
     Main.overview.searchEntry.set_text(query);
     await until(() => !view.searchInProgress && view.terms.join(' ') === query, `completed Overview search ${query}`);
-    await until(() => absent ? !visibleIds().includes(expected) : visibleIds().includes(expected), `Overview result ${expected} for ${query}; ${overviewDiagnostics(query)}`);
+    await until(() => absent ? !visibleIds().includes(expected) : visibleIds().includes(expected), () => `Overview result ${expected} for ${query}; ${overviewDiagnostics(query)}`);
     return [...visibleIds()];
 }
 export async function run() {
@@ -61,7 +61,7 @@ export async function run() {
         oldTypo = settings.get_boolean('typo-search');
         settings.set_boolean('layout-search', true);
         settings.set_boolean('typo-search', false);
-        input.set_value('sources', new GLib.Variant('a(ss)', [['xkb', 'us'], ['xkb', 'ru'], ['xkb', 'ua'], ['xkb', 'ru+phonetic']]));
+        input.set_value('sources', new GLib.Variant('a(ss)', [['xkb', 'us'], ['xkb', 'ru'], ['xkb', 'ua']]));
         Main.extensionManager.enableExtension(uuid);
         await until(() => Number(Main.extensionManager.lookup(uuid)?.state) === 1, 'extension enabled');
         const native = await overviewSearch('Transcode Firefox Fixture', id);
@@ -70,8 +70,12 @@ export async function run() {
 
         Main.extensionManager.disableExtension(uuid);
         await until(() => Number(Main.extensionManager.lookup(uuid)?.state) === 2, 'native ordering baseline disabled');
-        const directUkrainian = await overviewSearch('іїє', 'transcode-fixture-uk.desktop');
+        const directUkrainian = await overviewSearch('Зміст', 'transcode-fixture-uk.desktop');
         assert(directUkrainian.includes('transcode-fixture-uk.desktop'), 'native Ukrainian fixture is not indexed');
+        const wrongNative = await provider.getInitialResultSet(['pvscn'], new Gio.Cancellable());
+        assert(!wrongNative.includes('transcode-fixture-uk.desktop'), `native provider unexpectedly matched pvscn: ${JSON.stringify(wrongNative)}`);
+        const wrongOverview = await overviewSearch('pvscn', 'transcode-fixture-uk.desktop', true);
+        assert(!wrongOverview.includes('transcode-fixture-uk.desktop'), 'native Overview unexpectedly matched pvscn');
         print('TRANSCODE_CASE native-ukrainian OK');
         const baselineOrder = await overviewSearch('Transcode Firefox', id);
         assert(baselineOrder.includes('transcode-fixture-friends.desktop'), 'second native ordering fixture absent');
@@ -85,9 +89,9 @@ export async function run() {
         print('TRANSCODE_CASE russian-layout OK');
         input.set_value('sources', new GLib.Variant('a(ss)', [['xkb', 'us'], ['xkb', 'ua']]));
         settings.set_boolean('typo-search', false);
-        const ukrainianMistype = await overviewSearch("s]'", 'transcode-fixture-uk.desktop');
+        const ukrainianMistype = await overviewSearch('pvscn', 'transcode-fixture-uk.desktop');
         assert(ukrainianMistype.includes('transcode-fixture-uk.desktop'), 'US to Ukrainian native correction missing');
-        await overviewSearch('іїє', 'transcode-fixture-uk.desktop');
+        await overviewSearch('Зміст', 'transcode-fixture-uk.desktop');
         print('TRANSCODE_CASE ukrainian-layout OK');
 
         input.set_value('sources', new GLib.Variant('a(ss)', [['xkb', 'us'], ['xkb', 'ru'], ['xkb', 'ru+phonetic']]));
@@ -169,7 +173,7 @@ export async function run() {
                 else if (Number(Main.extensionManager.lookup(uuid)?.state) !== 1) Main.extensionManager.enableExtension(uuid);
                 await until(() => Number(Main.extensionManager.lookup(uuid)?.state) === (mode === 'on' ? 1 : 2), `${mode} extension`);
                 const start = time();
-                const results = await provider.getInitialResultSet(['Transcode Firefox Fixture'], new Gio.Cancellable());
+                const results = await provider.getInitialResultSet(['Transcode', 'Firefox', 'Fixture'], new Gio.Cancellable());
                 assert(results.includes(id), `${mode} timing sample missed native fixture`);
                 samples[mode].push(time() - start);
             }

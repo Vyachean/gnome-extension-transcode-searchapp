@@ -45,6 +45,7 @@ await test("Russian and Ukrainian convert in both directions", () => {
   assert.ok(queries(["АШКУАЩЧ"], ["ru", "us"]).some((q) => q[0] === "FIREFOX"));
   assert.ok(queries(["s]'"], ["us", "ua"]).some((q) => q[0] === "іїє"));
   assert.ok(queries(["іїє"], ["ua", "us"]).some((q) => q[0] === "s]'"));
+  assert.deepEqual(queries(["pvscn"], ["us", "ua"]), [["зміст"]]);
 });
 
 await test("European layout variants use physical key positions", () => {
