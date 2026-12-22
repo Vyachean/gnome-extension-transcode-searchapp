@@ -54,3 +54,5 @@ jobs:
           archive: false
           if-no-files-found: error
           retention-days: 14
+      - name: Validate isolated GNOME Shell 51 integration
+        run: bash scripts/shell-smoke.sh

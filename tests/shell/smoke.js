@@ -41,5 +41,16 @@ export async function run() {
     await until(() => Number(Main.extensionManager.lookup(uuid)?.state) === 2, 'extension disabled again');
     assert(AppSearchProvider.prototype.getInitialResultSet === original, 'original method not restored');
     assert(JSON.stringify(await search('transcodefixturx')) === JSON.stringify(miss), 'fallback persists after disable');
+    assert(Main.extensionManager.enableExtension(uuid), 'second enable rejected');
+    await until(() => Number(Main.extensionManager.lookup(uuid)?.state) === 1, 'extension enabled a second time');
+    assert(AppSearchProvider.prototype.getInitialResultSet !== original, 'second override missing');
+    const enabledAgain = await search('transcodefixture');
+    assert(JSON.stringify(enabledAgain) === JSON.stringify(native), 'native results changed after second enable');
+    const fallbackAgain = await search('transcodefixturx');
+    assert(fallbackAgain.includes(id), `fallback missing after second enable: ${fallbackAgain}`);
+    assert(Main.extensionManager.disableExtension(uuid), 'second disable rejected');
+    await until(() => Number(Main.extensionManager.lookup(uuid)?.state) === 2, 'extension disabled a second time');
+    assert(AppSearchProvider.prototype.getInitialResultSet === original, 'original method not restored after second disable');
+    assert(JSON.stringify(await search('transcodefixturx')) === JSON.stringify(miss), 'fallback persists after second disable');
     print('TRANSCODE_SHELL_SMOKE_OK');
 }
