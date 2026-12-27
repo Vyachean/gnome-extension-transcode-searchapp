@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { encodedLayouts, positions } from "../src/layouts.generated.js";
 import { buildMappings, convertedQueries, decodeLayouts, selectLayouts } from "../src/layouts.js";
@@ -6,6 +7,7 @@ import {
   type SearchMethod,
   type SearchState,
   MAX_EXTRA_SEARCHES,
+  createErrorReporter,
   createSearchWrapper,
   installSearchOverride,
 } from "../src/search.js";
@@ -167,6 +169,21 @@ await test("additional errors do not hide native actions", async () => {
   assert.deepEqual(errors, [failure]);
 });
 
+await test("search diagnostics deduplicate failures and reset on recovery", () => {
+  const emitted: unknown[] = [],
+    reporter = createErrorReporter((error) => {
+      emitted.push(error);
+    }),
+    first = new Error("lookup failed"),
+    changed = new Error("catalog failed");
+  reporter.report(first);
+  reporter.report(first);
+  reporter.report(changed);
+  reporter.report(first);
+  reporter.recover();
+  reporter.report(changed);
+  assert.deepEqual(emitted, [first, changed, changed]);
+});
 await test("fallback is bounded when nothing matches", async () => {
   const maps = ["a", "b", "c", "d", "e"].map((char) => new Map([["x", char]]));
   const calls: string[][] = [];
@@ -188,13 +205,23 @@ await test("all generated layouts have exactly one code point per position", () 
   }
 });
 
+await test("generated layout source and JavaScript keep lines below the review limit", () => {
+  for (const path of ["src/layouts.generated.ts", "build/src/layouts.generated.js"]) {
+    const longest = Math.max(
+      ...readFileSync(path, "utf8")
+        .split("\n")
+        .map((line) => line.length),
+    );
+    assert.ok(longest <= 200, `${path} has a ${longest}-character line`);
+  }
+});
+
 await test("missing keys and supplementary Unicode retain physical positions", () => {
   assert.deepEqual(decodeLayouts(["test"], { test: "a\0🦊b" }, ["x", "y", "z", "w"]), {
     test: { w: "b", x: "a", z: "🦊" },
   });
   assert.throws(() => decodeLayouts(["test"], { test: String.raw`a\0b` }, ["x", "y", "z"]));
 });
-
 await test("a character at a missing target position is ambiguous", () => {
   const maps = buildMappings(["a", "b"], { a: { x: "q", y: "q" }, b: { x: "a" } });
   assert.deepEqual([...convertedQueries(["q"], maps)], []);
@@ -255,7 +282,7 @@ await test("cancellation during fallback discards the converted match", async ()
   assert.deepEqual(await wrapped.call({}, ["ашкуащч"], cancellation), []);
 });
 
-await test("localized README layout examples use the bundled XKB mappings", () => {
+await test("localized README examples match the bundled XKB mappings", () => {
   for (const [id, query, expected] of [
     ["ru", "ашкуащч", "firefox"],
     ["ua", "тфгешдгі", "nautilus"],

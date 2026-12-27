@@ -9,6 +9,7 @@ import {
   type NativeSearchMethod,
   type SearchState,
   acquireSearchLifetime,
+  createErrorReporter,
   createSearchWrapper,
   installSearchOverride,
   ownConnection,
@@ -189,15 +190,16 @@ export default class LayoutAwareAppSearchExtension extends Extension {
     getCatalog: () => FuzzyCatalog | null,
     setCatalog: (catalog: FuzzyCatalog | null) => void,
   ): ReturnType<typeof createSearchWrapper<AppSearchProvider, Gio.Cancellable>> {
+    const diagnostics = createErrorReporter((error) => {
+      logger.warn("Additional application search failed", error);
+    });
     return createSearchWrapper(
       original,
       state,
       // GNOME 51 defers the native search until the parental controls manager is ready.
       // oxlint-disable-next-line eslint/no-underscore-dangle
       (instance) => instance._parentalControlsManager.initialized,
-      (error) => {
-        logger.warn("Additional application search failed", error);
-      },
+      diagnostics.report,
       (instance, queries, stopped) => {
         if (stopped() || !lifetime.active) {
           return [];
@@ -217,6 +219,9 @@ export default class LayoutAwareAppSearchExtension extends Extension {
           },
           stopped,
         );
+      },
+      () => {
+        diagnostics.recover();
       },
     );
   }

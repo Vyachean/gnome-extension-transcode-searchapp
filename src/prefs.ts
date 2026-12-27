@@ -1,6 +1,7 @@
 import Adw from "gi://Adw";
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
+import Soup from "gi://Soup?version=3.0";
 import Gtk from "gi://Gtk";
 import {
   ExtensionPreferences,
@@ -11,6 +12,14 @@ import { type ReleaseResult, checkCompatibility, parseRelease } from "./releases
 const RELEASES_URL = "https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases";
 const API_URL =
   "https://api.github.com/repos/Vyachean/gnome-extension-transcode-searchapp/releases/latest";
+const REQUEST_TIMEOUT_MS = 10_000;
+const MAX_REDIRECTS = 3;
+const MAX_RESPONSE_KIB = 256;
+// oxlint-disable-next-line eslint/no-magic-numbers
+const MAX_RESPONSE_BYTES = MAX_RESPONSE_KIB * 1024;
+const READ_CHUNK_BYTES = 8192;
+const REDIRECT_STATUS_MIN = 300;
+const REDIRECT_STATUS_MAX = 400;
 
 function switchRow(
   settings: Gio.Settings,
@@ -23,50 +32,83 @@ function switchRow(
   return row;
 }
 
-function requestRelease(curl: string, cancel: Gio.Cancellable, url: string): Promise<string> {
-  const child = Gio.Subprocess.new(
-    [
-      curl,
-      "-q",
-      "--silent",
-      "--proto",
-      "=https",
-      "--location",
-      "--max-redirs",
-      "3",
-      "--proto-redir",
-      "=https",
-      "--connect-timeout",
-      "5",
-      "--max-time",
-      "10",
-      "--max-filesize",
-      "262144",
-      "--write-out",
-      String.raw`\n%{http_code}`,
-      "--",
-      url,
-    ],
-    Gio.SubprocessFlags.STDOUT_PIPE,
-  );
-  return new Promise((resolve, reject) => {
-    const signal = cancel.connect(() => {
-      child.force_exit();
-    });
-    child.communicate_utf8_async(null, cancel, (_source, result) => {
-      cancel.disconnect(signal);
-      try {
-        const [ok, output] = child.communicate_utf8_finish(result);
-        if (!ok || !child.get_successful() || typeof output !== "string") {
-          reject(new Error("GitHub request failed"));
-        } else {
-          resolve(output);
-        }
-      } catch (error) {
-        reject(error instanceof Error ? error : new Error("GitHub request failed"));
-      }
-    });
+// oxlint-disable eslint/max-depth
+async function readReleaseBody(stream: Gio.InputStream, cancel: Gio.Cancellable): Promise<string> {
+  const parts: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    const bytes = await stream.read_bytes_async(READ_CHUNK_BYTES, GLib.PRIORITY_DEFAULT, cancel);
+    const data = bytes.get_data();
+    if (data === null || data.length === 0) {
+      break;
+    }
+    total += data.length;
+    if (total > MAX_RESPONSE_BYTES) {
+      throw new Error("Release response too large");
+    }
+    parts.push(data);
+  }
+  const output = new Uint8Array(total);
+  let offset = 0;
+  for (const part of parts) {
+    output.set(part, offset);
+    offset += part.length;
+  }
+  return new TextDecoder("utf-8", { fatal: true }).decode(output);
+}
+
+async function requestRelease(cancel: Gio.Cancellable, initialUrl: string): Promise<string> {
+  const session = new Soup.Session();
+  let url = initialUrl;
+  let deadlineActive = 1;
+  const deadline = GLib.timeout_add(GLib.PRIORITY_DEFAULT, REQUEST_TIMEOUT_MS, () => {
+    cancel.cancel();
+    deadlineActive = 0;
+    return GLib.SOURCE_REMOVE;
   });
+  try {
+    for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects += 1) {
+      if (!url.startsWith("https://")) {
+        throw new Error("Insecure release redirect");
+      }
+      const message = Soup.Message.new("GET", url);
+      message.set_flags(Soup.MessageFlags.NO_REDIRECT);
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      const stream = await session.send_async(message, GLib.PRIORITY_DEFAULT, cancel);
+      try {
+        const status = message.get_status();
+        if (status >= REDIRECT_STATUS_MIN && status < REDIRECT_STATUS_MAX) {
+          const location = message.get_response_headers().get_one("Location");
+          if (location === null || redirects === MAX_REDIRECTS) {
+            throw new Error("Too many release redirects");
+          }
+          if (!location.startsWith("https://")) {
+            throw new Error("Insecure release redirect");
+          }
+          url = location;
+          continue;
+        }
+        if (status !== Soup.Status.OK) {
+          throw new Error("GitHub request failed");
+        }
+        // oxlint-disable-next-line eslint/no-await-in-loop
+        return await readReleaseBody(stream, cancel);
+      } finally {
+        try {
+          // oxlint-disable-next-line eslint/no-await-in-loop
+          await stream.close_async(GLib.PRIORITY_DEFAULT, null);
+        } catch {
+          // The request has reached a terminal state; stream closure is best effort.
+        }
+      }
+    }
+    throw new Error("Too many release redirects");
+  } finally {
+    if (deadlineActive === 1) {
+      GLib.source_remove(deadline);
+    }
+  }
 }
 
 function releaseSubtitle(result: ReleaseResult): string {
@@ -107,32 +149,28 @@ function addUpdates(page: Adw.PreferencesPage, window: PreferencesWindow, versio
   group.add(project);
   page.add(group);
   let pending: Gio.Cancellable | null = null;
+  let windowClosed = false;
   const run = async (): Promise<void> => {
-    const curl = GLib.find_program_in_path("curl");
-    if (curl === null) {
-      check.subtitle = _("Open GitHub releases to check for updates.");
-      return;
-    }
     const cancel = new Gio.Cancellable();
     pending = cancel;
     button.sensitive = false;
     check.subtitle = _("Checking…");
     try {
-      let result = parseRelease(await requestRelease(curl, cancel, API_URL), version);
+      let result = parseRelease(await requestRelease(cancel, API_URL), version);
       if (result.status === "available" && !cancel.is_cancelled()) {
         const manifest = `${RELEASES_URL}/download/v${result.version}/release.json`;
-        result = checkCompatibility(await requestRelease(curl, cancel, manifest), result.version);
+        result = checkCompatibility(await requestRelease(cancel, manifest), result.version);
       }
       if (cancel.is_cancelled()) {
         return;
       }
       check.subtitle = releaseSubtitle(result);
     } catch {
-      if (!cancel.is_cancelled()) {
+      if (!windowClosed) {
         check.subtitle = _("Unable to check for updates.");
       }
     } finally {
-      if (!cancel.is_cancelled()) {
+      if (!windowClosed && pending === cancel) {
         pending = null;
         button.sensitive = true;
       }
@@ -146,6 +184,7 @@ function addUpdates(page: Adw.PreferencesPage, window: PreferencesWindow, versio
     }
   });
   window.connect("close-request", () => {
+    windowClosed = true;
     pending?.cancel();
     pending = null;
     return false;

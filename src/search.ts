@@ -100,6 +100,26 @@ export function ownConnection<Id>(
 
 export const MAX_EXTRA_SEARCHES = 3;
 
+export function createErrorReporter(onError: (error: unknown) => void): {
+  report: (error: unknown) => void;
+  recover: () => void;
+} {
+  const diagnostics = new Set<string>();
+  return {
+    recover() {
+      diagnostics.clear();
+    },
+    report(error) {
+      const message = error instanceof Error ? error.message : String(error),
+        key = `${error instanceof Error ? error.name : typeof error}:${message}`;
+      if (!diagnostics.has(key)) {
+        onError(error);
+        diagnostics.add(key);
+      }
+    },
+  };
+}
+
 type FuzzyFallback<Provider> = (
   provider: Provider,
   queries: readonly (readonly string[])[],
@@ -116,6 +136,7 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
   isReady: (provider: Provider) => boolean,
   onError: (error: unknown) => void,
   fuzzy?: FuzzyFallback<Provider>,
+  onRecovery?: () => void,
 ): SearchMethod<Provider, Token> {
   return async function searchWithLayouts(
     this: Provider,
@@ -145,6 +166,7 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
         // The native provider performs filtering and ranking. Stop after the first useful correction.
         // oxlint-disable-next-line eslint/no-await-in-loop
         const extra = resultIds(await original.call(this, query, cancellable));
+        onRecovery?.();
         if (stopped()) {
           break;
         }
@@ -164,6 +186,7 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
     }
     try {
       const extras = fuzzy(this, candidates, stopped);
+      onRecovery?.();
       return stopped()
         ? native
         : [...new Set([...native, ...extras.filter((id) => id.endsWith(".desktop"))])];
