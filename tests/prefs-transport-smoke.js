@@ -26,7 +26,8 @@ function collect(widget, type) {
 Adw.init();
 const resource = Gio.Resource.load("build/prefs-test.gresource");
 Gio.resources_register(resource);
-const { addUpdates, requestRelease } = await import("../build/src/prefs.js");
+const { addUpdates } = await import("../build/src/prefs.js");
+const { requestRelease } = await import("../build/src/prefs-transport.js");
 const server = new Soup.Server();
 const delayedSources = [];
 server.tls_certificate = Gio.TlsCertificate.new_from_files(
@@ -99,6 +100,21 @@ try {
   oversizedRejected = true;
 }
 assert(oversizedRejected, "Response body limit was not enforced");
+const cancelledRead = new Gio.Cancellable();
+const cancelledRequest = transport(cancelledRead, base + "/close");
+GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
+  cancelledRead.cancel();
+  return GLib.SOURCE_REMOVE;
+});
+let cancellationRejected = false;
+try {
+  await cancelledRequest;
+} catch {
+  cancellationRejected = true;
+}
+assert(cancellationRejected, "Cancellation did not retire the pending stream request");
+assert((await transport(new Gio.Cancellable(), base + "/latest")).endsWith("\n200"),
+  "Cancellation retired the shared fixture session");
 
 function updatesWindow(url) {
   const window = new Adw.PreferencesWindow();

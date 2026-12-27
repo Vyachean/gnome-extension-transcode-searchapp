@@ -41,7 +41,9 @@ await test("integrated search diagnostics retain errors through extra and fuzzy 
       assert.ok(candidates.length > 1);
       return [];
     },
-    reporter.recover,
+    (operation) => {
+      reporter.recover(operation);
+    },
   );
   await wrapped.call({}, ["x"], token);
   await wrapped.call({}, ["x"], token);

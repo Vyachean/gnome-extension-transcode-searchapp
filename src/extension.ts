@@ -230,8 +230,8 @@ export default class LayoutAwareAppSearchExtension extends Extension {
           stopped,
         );
       },
-      () => {
-        diagnostics.recover();
+      (operation) => {
+        diagnostics.recover(operation);
       },
     );
   }

@@ -11,6 +11,7 @@ declare module "gi://Soup?version=3.0" {
   }
 
   interface Session {
+    abort: () => void;
     send_async: (
       message: Message,
       priority: number,
