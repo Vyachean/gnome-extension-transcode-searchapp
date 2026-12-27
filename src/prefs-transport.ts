@@ -11,6 +11,7 @@ const READ_CHUNK_BYTES = 8192;
 const REDIRECT_STATUS_MIN = 300;
 const REDIRECT_STATUS_MAX = 400;
 const NOT_FOUND_STATUS = 404;
+const STREAM_CLEANUP_TIMEOUT_MS = 250;
 
 function asError(error: unknown): Error {
   return error instanceof Error ? error : new Error("Release request failed", { cause: error });
@@ -44,11 +45,26 @@ function closeStream(stream: Gio.InputStream, cancel: Gio.Cancellable): Promise<
     });
   });
 }
-async function retireStream(stream: Gio.InputStream): Promise<void> {
+async function retireStream(
+  stream: Gio.InputStream,
+  requestCancel: Gio.Cancellable,
+): Promise<void> {
+  const cleanupCancel = new Gio.Cancellable();
+  const cancelCleanup = (): void => {
+    cleanupCancel.cancel();
+  };
+  const cancelId = requestCancel.connect(cancelCleanup);
+  const timeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, STREAM_CLEANUP_TIMEOUT_MS, () => {
+    cleanupCancel.cancel();
+    return GLib.SOURCE_REMOVE;
+  });
   try {
-    await closeStream(stream, new Gio.Cancellable());
+    await closeStream(stream, cleanupCancel);
   } catch {
     // The request has reached a terminal state; stream closure is best effort.
+  } finally {
+    requestCancel.disconnect(cancelId);
+    GLib.source_remove(timeout);
   }
 }
 function validateReleaseUrl(url: string): void {
@@ -150,7 +166,7 @@ export async function requestRelease(
         }
       } finally {
         // oxlint-disable-next-line eslint/no-await-in-loop
-        await retireStream(stream);
+        await retireStream(stream, cancel);
       }
       if (hasTimedOut(timeoutState)) {
         throw new Error("Release request timed out");

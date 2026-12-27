@@ -45,6 +45,12 @@ server.add_handler(null, (_server, message, path) => {
       '{"tag_name":"v0.2.1","draft":false,"prerelease":false}');
     return;
   }
+  if (path === "/slow-close") {
+    message.set_status(200, "OK");
+    message.set_response("application/json", Soup.MemoryUse.COPY,
+      '{"tag_name":"v0.2.1","draft":false,"prerelease":false}');
+    return;
+  }
   if (["/downgrade", "/userinfo", "/invalid-host", "/loop"].includes(path)) {
     message.set_status(302, "Found");
     const target = path === "/downgrade" ? "http://localhost/blocked"
@@ -139,6 +145,21 @@ await wait(50);
 closing.window.close();
 await wait(500);
 assert(closing.row.subtitle === "Checking…", "Closed preferences received a stale update");
+const cleanupCancel = new Gio.Cancellable();
+const cleanupPending = transport(cleanupCancel, base + "/slow-close");
+GLib.timeout_add(GLib.PRIORITY_DEFAULT, 10, () => {
+  cleanupCancel.cancel();
+  return GLib.SOURCE_REMOVE;
+});
+let cleanupRejected = false;
+try {
+  await cleanupPending;
+} catch {
+  cleanupRejected = true;
+}
+assert(cleanupRejected, "Cancellation during stream retirement was ignored");
+assert((await transport(new Gio.Cancellable(), base + "/latest")).endsWith("\n200"),
+  "Stream retirement aborted the shared fixture session");
 server.disconnect();
 for (const source of delayedSources)
   GLib.source_remove(source);

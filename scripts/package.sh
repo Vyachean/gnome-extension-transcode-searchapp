@@ -100,7 +100,15 @@ with zipfile.ZipFile(archive) as bundle:
     for name in members:
         content = bundle.read(name)
         assert content, f"Empty packaged file: {name}"
-        if not name.endswith(".mo"):
+        if name == "schemas/gschemas.compiled":
+            assert content == files[name].read_bytes(), "Compiled schema differs from validated build output"
+        elif name.endswith(".mo"):
+            with BytesIO(content) as catalog:
+                translation = GNUTranslations(catalog)
+                locale = name.split("/")[1]
+                assert translation.info()["language"] == locale, name
+                assert translation.gettext("General"), name
+        else:
             content.decode("utf-8")
     metadata = json.loads(bundle.read("metadata.json"))
     assert metadata["shell-version"] == ["51"]
