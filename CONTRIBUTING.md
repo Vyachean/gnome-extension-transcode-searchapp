@@ -21,7 +21,7 @@ python3 scripts/generate-layouts.py
 cp "$TRANSCODE_XKB_LICENSE" XKB-COPYRIGHT
 ```
 
-Commit the generated data and matching copyright file. The separate Verify XKB data workflow regenerates them and checks equality. The compiler is pinned to libxkbcommon 1.13.2 commit `d1442aaa6b635551182e83c3b55037f4c118c962`; xkeyboard-config 2.49 has a verified SHA-256. Ordinary CI and release builds use the checked-in data and do not rebuild XKB.
+Commit the generated data and matching copyright file. The separate Verify XKB data workflow regenerates them and checks equality. The compiler is pinned to libxkbcommon 1.13.2 commit `d1442aaa6b635551182e83c3b55037f4c118c962`. xkeyboard-config 2.49 is pinned to commit `2ec770a0085bf776de749e185ca40e50213fb21f`, verified as the peeled commit of upstream tag object `fbf67ffce5c53cd01d21671c3b02ad389435dc68`. The GitLab archive URL changed its served container format while retaining its URL, so its historical bzip2 checksum no longer validates current downloads; fetching the immutable commit avoids that format drift. Ordinary CI and release builds use the checked-in data and do not rebuild XKB.
 
 ## Runtime validation
 

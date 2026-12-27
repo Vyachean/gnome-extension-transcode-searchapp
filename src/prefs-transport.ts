@@ -48,23 +48,29 @@ function closeStream(stream: Gio.InputStream, cancel: Gio.Cancellable): Promise<
 async function retireStream(
   stream: Gio.InputStream,
   requestCancel: Gio.Cancellable,
+  close: typeof closeStream = closeStream,
 ): Promise<void> {
   const cleanupCancel = new Gio.Cancellable();
   const cancelCleanup = (): void => {
     cleanupCancel.cancel();
   };
   const cancelId = requestCancel.connect(cancelCleanup);
+  let timeoutActive = 1;
   const timeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, STREAM_CLEANUP_TIMEOUT_MS, () => {
+    timeoutActive = 0;
     cleanupCancel.cancel();
     return GLib.SOURCE_REMOVE;
   });
   try {
-    await closeStream(stream, cleanupCancel);
+    await close(stream, cleanupCancel);
   } catch {
     // The request has reached a terminal state; stream closure is best effort.
   } finally {
     requestCancel.disconnect(cancelId);
-    GLib.source_remove(timeout);
+    if (timeoutActive === 1) {
+      timeoutActive = 0;
+      GLib.source_remove(timeout);
+    }
   }
 }
 function validateReleaseUrl(url: string): void {
@@ -120,6 +126,7 @@ export async function requestRelease(
   cancel: Gio.Cancellable,
   initialUrl: string,
   suppliedSession?: InstanceType<typeof Soup.Session>,
+  close: typeof closeStream = closeStream,
 ): Promise<string> {
   const ownsSession = suppliedSession === undefined;
   const session = suppliedSession ?? new Soup.Session();
@@ -166,7 +173,10 @@ export async function requestRelease(
         }
       } finally {
         // oxlint-disable-next-line eslint/no-await-in-loop
-        await retireStream(stream, cancel);
+        await retireStream(stream, cancel, close);
+      }
+      if (cancel.is_cancelled()) {
+        throw new Error("Release request cancelled");
       }
       if (hasTimedOut(timeoutState)) {
         throw new Error("Release request timed out");

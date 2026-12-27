@@ -146,11 +146,21 @@ closing.window.close();
 await wait(500);
 assert(closing.row.subtitle === "Checking…", "Closed preferences received a stale update");
 const cleanupCancel = new Gio.Cancellable();
-const cleanupPending = transport(cleanupCancel, base + "/slow-close");
-GLib.timeout_add(GLib.PRIORITY_DEFAULT, 10, () => {
-  cleanupCancel.cancel();
-  return GLib.SOURCE_REMOVE;
-});
+let closeEntered = false;
+let closeCalls = 0;
+let cleanupCancellable = null;
+const cleanupPending = requestRelease(cleanupCancel, base + "/slow-close", session,
+  (_stream, cancellable) => new Promise((resolve, reject) => {
+    closeCalls += 1;
+    closeEntered = true;
+    cleanupCancellable = cancellable;
+    cancellable.connect(() => {
+      reject(new Error("Injected close cancelled"));
+    });
+  }));
+while (!closeEntered)
+  await wait(1);
+cleanupCancel.cancel();
 let cleanupRejected = false;
 try {
   await cleanupPending;
@@ -158,6 +168,18 @@ try {
   cleanupRejected = true;
 }
 assert(cleanupRejected, "Cancellation during stream retirement was ignored");
+assert(closeCalls === 1, "Stream retirement did not run exactly once");
+assert(cleanupCancellable !== cleanupCancel && cleanupCancellable.is_cancelled(),
+  "Stream retirement did not use and cancel its cleanup Cancellable");
+let cappedCleanup = null;
+const cappedResponse = await requestRelease(new Gio.Cancellable(), base + "/slow-close", session,
+  (_stream, cancellable) => new Promise(resolve => {
+    cappedCleanup = cancellable;
+    cancellable.connect(() => resolve(true));
+  }));
+assert(cappedResponse.endsWith("\n200"), "Cleanup cap changed a completed response");
+assert(cappedCleanup !== null && cappedCleanup.is_cancelled(),
+  "Stream retirement cap did not cancel its cleanup Cancellable");
 assert((await transport(new Gio.Cancellable(), base + "/latest")).endsWith("\n200"),
   "Stream retirement aborted the shared fixture session");
 server.disconnect();
