@@ -23,6 +23,12 @@ cat > "$out/RELEASE-NOTES.md" <<EOF
 
 Independent GitHub distribution. AI-assisted development; inspect the source and installer before executing. This is a test release until real GNOME 51 acceptance of this exact ZIP.
 
+### Changes in v0.2.3
+
+- Retained the existing 600 layouts; improved generated-code readability and made the upstream source pin reproducible.
+- Added an explicit native Soup update check in preferences to replace curl, with bounded diagnostics and no background network requests.
+- The merged changes passed isolated GNOME Shell 51 acceptance before this release; stable promotion still requires acceptance of this exact ZIP.
+
 ### Changes in v0.2.2
 
 - Partial enable failures now roll back acquired signal subscriptions and search overrides; disable restores the owned search method, retires callbacks and releases cached search state.
