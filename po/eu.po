@@ -49,9 +49,6 @@ msgstr "Ireki"
 msgid "GitHub releases"
 msgstr "GitHubeko argitalpenak"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Ireki GitHubeko argitalpenak eguneratzeak bilatzeko."
-
 msgid "Checking…"
 msgstr "Egiaztatzen…"
 

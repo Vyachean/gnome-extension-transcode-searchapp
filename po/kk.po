@@ -49,9 +49,6 @@ msgstr "Ашу"
 msgid "GitHub releases"
 msgstr "GitHub шығарылымдары"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Жаңартуларды тексеру үшін GitHub шығарылымдарын ашыңыз."
-
 msgid "Checking…"
 msgstr "Тексерілуде…"
 

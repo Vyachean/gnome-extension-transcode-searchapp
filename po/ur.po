@@ -49,9 +49,6 @@ msgstr "کھولیں"
 msgid "GitHub releases"
 msgstr "GitHub ریلیزز"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "تازہ کاریاں چیک کرنے کے لیے GitHub ریلیزز کھولیں۔"
-
 msgid "Checking…"
 msgstr "چیک ہو رہا ہے…"
 

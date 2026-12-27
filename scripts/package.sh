@@ -27,14 +27,18 @@ python3 - <<'PY'
 from pathlib import Path
 from io import BytesIO
 from gettext import GNUTranslations
+import json
+import re
 import stat
 import zipfile
+import xml.etree.ElementTree as ET
 
 root = Path.cwd()
 archive = root / "dist/transcode-appsearch.shell-extension.zip"
 files = {
     "extension.js": root / "build/src/extension.js",
     "prefs.js": root / "build/src/prefs.js",
+    "prefs-transport.js": root / "build/src/prefs-transport.js",
     "releases.js": root / "build/src/releases.js",
     "fuzzy.js": root / "build/src/fuzzy.js",
     "search.js": root / "build/src/search.js",
@@ -76,5 +80,49 @@ archive.write_bytes(first)
 with zipfile.ZipFile(archive) as bundle:
     assert bundle.testzip() is None
     assert set(bundle.namelist()) == set(files)
+    assert not any(name.startswith(("node_modules/", "vendor/")) for name in bundle.namelist())
+    assert not any(name.endswith(("package.json", "package-lock.json")) for name in bundle.namelist())
+    members = set(bundle.namelist())
+    javascript = {name for name in members if name.endswith(".js")}
+    reachable = set()
+    pending = ["extension.js", "prefs.js"]
+    while pending:
+        name = pending.pop()
+        if name in reachable:
+            continue
+        assert name in javascript, f"Missing JavaScript import: {name}"
+        reachable.add(name)
+        content = bundle.read(name).decode("utf-8")
+        for specifier in re.findall(r"(?:from\s*|import\s*)[\"'](\.[^\"']+)[\"']", content):
+            target = str((Path(name).parent / specifier).with_suffix(".js"))
+            pending.append(target)
+    assert javascript == reachable, f"Unexpected or unreachable JavaScript: {sorted(javascript ^ reachable)}"
+    for name in members:
+        content = bundle.read(name)
+        assert content, f"Empty packaged file: {name}"
+        if name == "schemas/gschemas.compiled":
+            assert content == files[name].read_bytes(), "Compiled schema differs from validated build output"
+        elif name.endswith(".mo"):
+            with BytesIO(content) as catalog:
+                translation = GNUTranslations(catalog)
+                locale = name.split("/")[1]
+                assert translation.info()["language"] == locale, name
+                assert translation.gettext("General"), name
+        else:
+            content.decode("utf-8")
+    metadata = json.loads(bundle.read("metadata.json"))
+    assert metadata["shell-version"] == ["51"]
+    assert metadata["settings-schema"] == "org.gnome.shell.extensions.transcode-appsearch"
+    assert metadata["gettext-domain"] == "transcode-appsearch"
+    schema_names = {name for name in members if name.startswith("schemas/") and name.endswith(".gschema.xml")}
+    assert schema_names == {"schemas/org.gnome.shell.extensions.transcode-appsearch.gschema.xml"}
+    schema = ET.fromstring(bundle.read(next(iter(schema_names))))
+    assert any(node.attrib.get("name") == "layout-search" for node in schema.iter("key"))
+    assert bundle.read("layouts.generated.js") == (root / "build/src/layouts.generated.js").read_bytes()
+    extension = bundle.read("extension.js").decode("utf-8")
+    assert "curl" not in extension and "Soup" not in extension, "Shell extension must not make network requests"
+    assert "curl" not in bundle.read("prefs.js").decode("utf-8"), "Preferences must not shell out to curl"
+source_extension = (root / "src/extension.ts").read_text()
+assert "curl" not in source_extension and "Soup" not in source_extension
 print(archive.relative_to(root))
 PY

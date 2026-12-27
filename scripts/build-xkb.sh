@@ -6,15 +6,21 @@ root="$PWD/.xkb-build"
 prefix="$root/install"
 mkdir -p "$root"
 data_version=2.49
-data_archive="$root/xkeyboard-config.tar.bz2"
-data_sha=dea89e6bd28e227a69a73bc950f8104ffc4257bbb86709b176973d7acc4a263d
+data_sha=2ec770a0085bf776de749e185ca40e50213fb21f
+data_tag_object=fbf67ffce5c53cd01d21671c3b02ad389435dc68
 lib_sha=d1442aaa6b635551182e83c3b55037f4c118c962
 
-curl --fail --location --retry 3 --output "$data_archive" \
-  "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/archive/xkeyboard-config-$data_version/xkeyboard-config-xkeyboard-config-$data_version.tar.bz2"
-printf '%s  %s\n' "$data_sha" "$data_archive" | sha256sum -c -
-mkdir -p "$root/data"
-tar -xjf "$data_archive" --strip-components=1 -C "$root/data"
+git init -q "$root/data"
+git -C "$root/data" fetch --depth=1 \
+  https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config.git "$data_sha"
+git -C "$root/data" checkout --detach FETCH_HEAD
+test "$(git -C "$root/data" rev-parse HEAD)" = "$data_sha"
+test "$(git -C "$root/data" cat-file -t "$data_sha")" = commit
+test "$(git -C "$root/data" rev-parse "$data_sha^{commit}")" = "$data_sha"
+# Confirm the pinned commit is the peeled target of the reviewed 2.49 tag object.
+git -C "$root/data" fetch --depth=1 \
+  https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config.git "$data_tag_object"
+test "$(git -C "$root/data" rev-parse "$data_tag_object^{commit}")" = "$data_sha"
 meson setup "$root/data-build" "$root/data" --prefix="$prefix" --libdir=lib
 meson compile -C "$root/data-build"
 meson install -C "$root/data-build"

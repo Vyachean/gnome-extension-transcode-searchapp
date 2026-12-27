@@ -49,9 +49,6 @@ msgstr "Obre"
 msgid "GitHub releases"
 msgstr "Publicacions a GitHub"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Obriu les publicacions a GitHub per comprovar si hi ha actualitzacions."
-
 msgid "Checking…"
 msgstr "S’està comprovant…"
 

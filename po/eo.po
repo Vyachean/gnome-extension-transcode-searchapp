@@ -49,9 +49,6 @@ msgstr "Malfermi"
 msgid "GitHub releases"
 msgstr "Eldonoj en GitHub"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Malfermu la eldonojn en GitHub por kontroli ĝisdatigojn."
-
 msgid "Checking…"
 msgstr "Kontrolante…"
 

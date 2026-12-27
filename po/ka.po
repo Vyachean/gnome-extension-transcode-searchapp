@@ -48,9 +48,6 @@ msgstr "გახსნა"
 msgid "GitHub releases"
 msgstr "GitHub-ის რელიზები"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "განახლებების შესამოწმებლად გახსენით GitHub-ის რელიზები."
-
 msgid "Checking…"
 msgstr "მოწმდება…"
 

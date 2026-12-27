@@ -49,9 +49,6 @@ msgstr "Vierç"
 msgid "GitHub releases"
 msgstr "Publicazions su GitHub"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Vierç lis publicazions su GitHub par controlâ i inzornaments."
-
 msgid "Checking…"
 msgstr "Daûr a controlâ…"
 

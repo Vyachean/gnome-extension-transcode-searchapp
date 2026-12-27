@@ -49,9 +49,6 @@ msgstr "खोलें"
 msgid "GitHub releases"
 msgstr "GitHub रिलीज़"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "अद्यतन जाँचने के लिए GitHub रिलीज़ खोलें।"
-
 msgid "Checking…"
 msgstr "जाँच हो रही है…"
 

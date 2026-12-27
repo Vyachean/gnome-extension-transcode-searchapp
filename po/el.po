@@ -49,9 +49,6 @@ msgstr "Άνοιγμα"
 msgid "GitHub releases"
 msgstr "Εκδόσεις στο GitHub"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Ανοίξτε τις εκδόσεις στο GitHub για να ελέγξετε για ενημερώσεις."
-
 msgid "Checking…"
 msgstr "Έλεγχος…"
 

@@ -1,17 +1,16 @@
 import Adw from "gi://Adw";
 import Gio from "gi://Gio";
-import GLib from "gi://GLib";
 import Gtk from "gi://Gtk";
 import {
   ExtensionPreferences,
   gettext as _,
 } from "resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js";
 import { type ReleaseResult, checkCompatibility, parseRelease } from "./releases.js";
+import { requestRelease } from "./prefs-transport.js";
 
 const RELEASES_URL = "https://github.com/Vyachean/gnome-extension-transcode-searchapp/releases";
 const API_URL =
   "https://api.github.com/repos/Vyachean/gnome-extension-transcode-searchapp/releases/latest";
-
 function switchRow(
   settings: Gio.Settings,
   key: string,
@@ -21,52 +20,6 @@ function switchRow(
   const row = new Adw.SwitchRow({ subtitle, title });
   settings.bind(key, row, "active", Gio.SettingsBindFlags.DEFAULT);
   return row;
-}
-
-function requestRelease(curl: string, cancel: Gio.Cancellable, url: string): Promise<string> {
-  const child = Gio.Subprocess.new(
-    [
-      curl,
-      "-q",
-      "--silent",
-      "--proto",
-      "=https",
-      "--location",
-      "--max-redirs",
-      "3",
-      "--proto-redir",
-      "=https",
-      "--connect-timeout",
-      "5",
-      "--max-time",
-      "10",
-      "--max-filesize",
-      "262144",
-      "--write-out",
-      String.raw`\n%{http_code}`,
-      "--",
-      url,
-    ],
-    Gio.SubprocessFlags.STDOUT_PIPE,
-  );
-  return new Promise((resolve, reject) => {
-    const signal = cancel.connect(() => {
-      child.force_exit();
-    });
-    child.communicate_utf8_async(null, cancel, (_source, result) => {
-      cancel.disconnect(signal);
-      try {
-        const [ok, output] = child.communicate_utf8_finish(result);
-        if (!ok || !child.get_successful() || typeof output !== "string") {
-          reject(new Error("GitHub request failed"));
-        } else {
-          resolve(output);
-        }
-      } catch (error) {
-        reject(error instanceof Error ? error : new Error("GitHub request failed"));
-      }
-    });
-  });
 }
 
 function releaseSubtitle(result: ReleaseResult): string {
@@ -87,7 +40,14 @@ function releaseSubtitle(result: ReleaseResult): string {
 
 type PreferencesWindow = Parameters<ExtensionPreferences["fillPreferencesWindow"]>[0];
 
-function addUpdates(page: Adw.PreferencesPage, window: PreferencesWindow, version: string): void {
+export function addUpdates(
+  page: Adw.PreferencesPage,
+  window: PreferencesWindow,
+  version: string,
+  apiUrl = API_URL,
+  releasesUrl = RELEASES_URL,
+  request: typeof requestRelease = requestRelease,
+): void {
   const group = new Adw.PreferencesGroup({ title: _("Updates") });
   const check = new Adw.ActionRow({
     subtitle: _("Contacts GitHub only when requested. Does not install updates."),
@@ -107,32 +67,28 @@ function addUpdates(page: Adw.PreferencesPage, window: PreferencesWindow, versio
   group.add(project);
   page.add(group);
   let pending: Gio.Cancellable | null = null;
+  let windowClosed = false;
   const run = async (): Promise<void> => {
-    const curl = GLib.find_program_in_path("curl");
-    if (curl === null) {
-      check.subtitle = _("Open GitHub releases to check for updates.");
-      return;
-    }
     const cancel = new Gio.Cancellable();
     pending = cancel;
     button.sensitive = false;
     check.subtitle = _("Checking…");
     try {
-      let result = parseRelease(await requestRelease(curl, cancel, API_URL), version);
+      let result = parseRelease(await request(cancel, apiUrl), version);
       if (result.status === "available" && !cancel.is_cancelled()) {
-        const manifest = `${RELEASES_URL}/download/v${result.version}/release.json`;
-        result = checkCompatibility(await requestRelease(curl, cancel, manifest), result.version);
+        const manifest = `${releasesUrl}/download/v${result.version}/release.json`;
+        result = checkCompatibility(await request(cancel, manifest), result.version);
       }
       if (cancel.is_cancelled()) {
         return;
       }
       check.subtitle = releaseSubtitle(result);
     } catch {
-      if (!cancel.is_cancelled()) {
+      if (!windowClosed) {
         check.subtitle = _("Unable to check for updates.");
       }
     } finally {
-      if (!cancel.is_cancelled()) {
+      if (!windowClosed && pending === cancel) {
         pending = null;
         button.sensitive = true;
       }
@@ -146,6 +102,7 @@ function addUpdates(page: Adw.PreferencesPage, window: PreferencesWindow, versio
     }
   });
   window.connect("close-request", () => {
+    windowClosed = true;
     pending?.cancel();
     pending = null;
     return false;

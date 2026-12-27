@@ -49,9 +49,6 @@ msgstr "Avaa"
 msgid "GitHub releases"
 msgstr "GitHub-julkaisut"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Avaa GitHub-julkaisut tarkistaaksesi päivitykset."
-
 msgid "Checking…"
 msgstr "Tarkistetaan…"
 

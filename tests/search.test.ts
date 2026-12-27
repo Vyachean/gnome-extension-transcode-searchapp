@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { encodedLayouts, positions } from "../src/layouts.generated.js";
 import { buildMappings, convertedQueries, decodeLayouts, selectLayouts } from "../src/layouts.js";
@@ -188,13 +189,23 @@ await test("all generated layouts have exactly one code point per position", () 
   }
 });
 
+await test("generated layout source and JavaScript keep lines below the review limit", () => {
+  for (const path of ["src/layouts.generated.ts", "build/src/layouts.generated.js"]) {
+    const longest = Math.max(
+      ...readFileSync(path, "utf8")
+        .split("\n")
+        .map((line) => line.length),
+    );
+    assert.ok(longest <= 200, `${path} has a ${longest}-character line`);
+  }
+});
+
 await test("missing keys and supplementary Unicode retain physical positions", () => {
   assert.deepEqual(decodeLayouts(["test"], { test: "a\0🦊b" }, ["x", "y", "z", "w"]), {
     test: { w: "b", x: "a", z: "🦊" },
   });
   assert.throws(() => decodeLayouts(["test"], { test: String.raw`a\0b` }, ["x", "y", "z"]));
 });
-
 await test("a character at a missing target position is ambiguous", () => {
   const maps = buildMappings(["a", "b"], { a: { x: "q", y: "q" }, b: { x: "a" } });
   assert.deepEqual([...convertedQueries(["q"], maps)], []);
@@ -255,7 +266,7 @@ await test("cancellation during fallback discards the converted match", async ()
   assert.deepEqual(await wrapped.call({}, ["ашкуащч"], cancellation), []);
 });
 
-await test("localized README layout examples use the bundled XKB mappings", () => {
+await test("localized README examples match the bundled XKB mappings", () => {
   for (const [id, query, expected] of [
     ["ru", "ашкуащч", "firefox"],
     ["ua", "тфгешдгі", "nautilus"],

@@ -49,9 +49,6 @@ msgstr "開く"
 msgid "GitHub releases"
 msgstr "GitHub のリリース"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "GitHub のリリースページを開いて更新を確認します。"
-
 msgid "Checking…"
 msgstr "確認中…"
 

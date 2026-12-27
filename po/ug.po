@@ -49,9 +49,6 @@ msgstr "ئاچ"
 msgid "GitHub releases"
 msgstr "GitHub نەشرلىرى"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "يېڭىلانمىلارنى تەكشۈرۈش ئۈچۈن GitHub نەشرلىرىنى ئېچىڭ."
-
 msgid "Checking…"
 msgstr "تەكشۈرۈۋاتىدۇ…"
 

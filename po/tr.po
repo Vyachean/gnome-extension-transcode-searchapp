@@ -49,9 +49,6 @@ msgstr "Aç"
 msgid "GitHub releases"
 msgstr "GitHub sürümleri"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Güncellemeleri denetlemek için GitHub sürümlerini açın."
-
 msgid "Checking…"
 msgstr "Denetleniyor…"
 

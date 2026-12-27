@@ -49,9 +49,6 @@ msgstr "Buka"
 msgid "GitHub releases"
 msgstr "Rilis GitHub"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Buka rilis GitHub untuk memeriksa pembaruan."
-
 msgid "Checking…"
 msgstr "Memeriksa…"
 

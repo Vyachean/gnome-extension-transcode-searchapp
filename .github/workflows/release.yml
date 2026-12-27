@@ -43,7 +43,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y gjs python3-venv jq unzip shellcheck gettext libglib2.0-bin gir1.2-adw-1 xvfb xauth libglib2.0-dev-bin locales fonts-noto-core
+          sudo apt-get install -y gjs python3-venv jq unzip shellcheck gettext libglib2.0-bin gir1.2-adw-1 gir1.2-soup-3.0 xvfb xauth libglib2.0-dev-bin locales fonts-noto-core
           sudo locale-gen en_US.UTF-8
           python3 -m venv .venv
           .venv/bin/pip install -r requirements-dev.txt
