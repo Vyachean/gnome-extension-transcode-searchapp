@@ -49,9 +49,6 @@ msgstr "열기"
 msgid "GitHub releases"
 msgstr "GitHub 릴리스"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "업데이트를 확인하려면 GitHub 릴리스 페이지를 여십시오."
-
 msgid "Checking…"
 msgstr "확인 중…"
 

@@ -20,6 +20,39 @@ const MAX_RESPONSE_BYTES = MAX_RESPONSE_KIB * 1024;
 const READ_CHUNK_BYTES = 8192;
 const REDIRECT_STATUS_MIN = 300;
 const REDIRECT_STATUS_MAX = 400;
+const NOT_FOUND_STATUS = 404;
+
+function asError(error: unknown): Error {
+  return error instanceof Error ? error : new Error("Release request failed", { cause: error });
+}
+
+function send(
+  session: InstanceType<typeof Soup.Session>,
+  message: ReturnType<typeof Soup.Message.new>,
+  cancel: Gio.Cancellable,
+): Promise<Gio.InputStream> {
+  return new Promise((resolve, reject) => {
+    session.send_async(message, GLib.PRIORITY_DEFAULT, cancel, (_source, result) => {
+      try {
+        resolve(session.send_finish(result));
+      } catch (error) {
+        reject(asError(error));
+      }
+    });
+  });
+}
+
+function closeStream(stream: Gio.InputStream, cancel: Gio.Cancellable): Promise<boolean> {
+  return new Promise((resolve, reject) => {
+    stream.close_async(GLib.PRIORITY_DEFAULT, cancel, (_source, result) => {
+      try {
+        resolve(stream.close_finish(result));
+      } catch (error) {
+        reject(asError(error));
+      }
+    });
+  });
+}
 
 function switchRow(
   settings: Gio.Settings,
@@ -38,7 +71,20 @@ async function readReleaseBody(stream: Gio.InputStream, cancel: Gio.Cancellable)
   let total = 0;
   for (;;) {
     // oxlint-disable-next-line eslint/no-await-in-loop
-    const bytes = await stream.read_bytes_async(READ_CHUNK_BYTES, GLib.PRIORITY_DEFAULT, cancel);
+    const bytes = await new Promise<GLib.Bytes>((resolve, reject) => {
+      stream.read_bytes_async(
+        READ_CHUNK_BYTES,
+        GLib.PRIORITY_DEFAULT,
+        cancel,
+        (_source, result) => {
+          try {
+            resolve(stream.read_bytes_finish(result));
+          } catch (error) {
+            reject(asError(error));
+          }
+        },
+      );
+    });
     const data = bytes.get_data();
     if (data === null || data.length === 0) {
       break;
@@ -58,8 +104,11 @@ async function readReleaseBody(stream: Gio.InputStream, cancel: Gio.Cancellable)
   return new TextDecoder("utf-8", { fatal: true }).decode(output);
 }
 
-async function requestRelease(cancel: Gio.Cancellable, initialUrl: string): Promise<string> {
-  const session = new Soup.Session();
+export async function requestRelease(
+  cancel: Gio.Cancellable,
+  initialUrl: string,
+  session: InstanceType<typeof Soup.Session> = new Soup.Session(),
+): Promise<string> {
   let url = initialUrl;
   let deadlineActive = 1;
   const deadline = GLib.timeout_add(GLib.PRIORITY_DEFAULT, REQUEST_TIMEOUT_MS, () => {
@@ -69,13 +118,18 @@ async function requestRelease(cancel: Gio.Cancellable, initialUrl: string): Prom
   });
   try {
     for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects += 1) {
-      if (!url.startsWith("https://")) {
-        throw new Error("Insecure release redirect");
+      const uri = GLib.Uri.parse(url, GLib.UriFlags.NONE);
+      if (
+        uri.get_scheme().toLowerCase() !== "https" ||
+        (uri.get_host() ?? "").length === 0 ||
+        uri.get_userinfo() !== null
+      ) {
+        throw new Error("Invalid release URI");
       }
       const message = Soup.Message.new("GET", url);
       message.set_flags(Soup.MessageFlags.NO_REDIRECT);
       // oxlint-disable-next-line eslint/no-await-in-loop
-      const stream = await session.send_async(message, GLib.PRIORITY_DEFAULT, cancel);
+      const stream = await send(session, message, cancel);
       try {
         const status = message.get_status();
         if (status >= REDIRECT_STATUS_MIN && status < REDIRECT_STATUS_MAX) {
@@ -83,21 +137,21 @@ async function requestRelease(cancel: Gio.Cancellable, initialUrl: string): Prom
           if (location === null || redirects === MAX_REDIRECTS) {
             throw new Error("Too many release redirects");
           }
-          if (!location.startsWith("https://")) {
-            throw new Error("Insecure release redirect");
-          }
-          url = location;
+          url = GLib.Uri.resolve_relative(url, location, GLib.UriFlags.NONE);
           continue;
         }
         if (status !== Soup.Status.OK) {
+          if (status === NOT_FOUND_STATUS) {
+            return "\n404";
+          }
           throw new Error("GitHub request failed");
         }
         // oxlint-disable-next-line eslint/no-await-in-loop
-        return await readReleaseBody(stream, cancel);
+        return `${await readReleaseBody(stream, cancel)}\n${status}`;
       } finally {
         try {
           // oxlint-disable-next-line eslint/no-await-in-loop
-          await stream.close_async(GLib.PRIORITY_DEFAULT, null);
+          await closeStream(stream, cancel);
         } catch {
           // The request has reached a terminal state; stream closure is best effort.
         }
@@ -129,7 +183,14 @@ function releaseSubtitle(result: ReleaseResult): string {
 
 type PreferencesWindow = Parameters<ExtensionPreferences["fillPreferencesWindow"]>[0];
 
-function addUpdates(page: Adw.PreferencesPage, window: PreferencesWindow, version: string): void {
+export function addUpdates(
+  page: Adw.PreferencesPage,
+  window: PreferencesWindow,
+  version: string,
+  apiUrl = API_URL,
+  releasesUrl = RELEASES_URL,
+  request: typeof requestRelease = requestRelease,
+): void {
   const group = new Adw.PreferencesGroup({ title: _("Updates") });
   const check = new Adw.ActionRow({
     subtitle: _("Contacts GitHub only when requested. Does not install updates."),
@@ -156,10 +217,10 @@ function addUpdates(page: Adw.PreferencesPage, window: PreferencesWindow, versio
     button.sensitive = false;
     check.subtitle = _("Checking…");
     try {
-      let result = parseRelease(await requestRelease(cancel, API_URL), version);
+      let result = parseRelease(await request(cancel, apiUrl), version);
       if (result.status === "available" && !cancel.is_cancelled()) {
-        const manifest = `${RELEASES_URL}/download/v${result.version}/release.json`;
-        result = checkCompatibility(await requestRelease(cancel, manifest), result.version);
+        const manifest = `${releasesUrl}/download/v${result.version}/release.json`;
+        result = checkCompatibility(await request(cancel, manifest), result.version);
       }
       if (cancel.is_cancelled()) {
         return;

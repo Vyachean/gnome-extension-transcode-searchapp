@@ -49,9 +49,6 @@ msgstr "Atverti"
 msgid "GitHub releases"
 msgstr "„GitHub“ leidimai"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Atverkite „GitHub“ leidimus, jei norite patikrinti atnaujinimus."
-
 msgid "Checking…"
 msgstr "Tikrinama…"
 

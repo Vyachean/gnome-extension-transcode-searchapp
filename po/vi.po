@@ -49,9 +49,6 @@ msgstr "Mở"
 msgid "GitHub releases"
 msgstr "Bản phát hành trên GitHub"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Mở các bản phát hành trên GitHub để kiểm tra cập nhật."
-
 msgid "Checking…"
 msgstr "Đang kiểm tra…"
 

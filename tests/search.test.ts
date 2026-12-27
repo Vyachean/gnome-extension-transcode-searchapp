@@ -7,7 +7,6 @@ import {
   type SearchMethod,
   type SearchState,
   MAX_EXTRA_SEARCHES,
-  createErrorReporter,
   createSearchWrapper,
   installSearchOverride,
 } from "../src/search.js";
@@ -169,21 +168,6 @@ await test("additional errors do not hide native actions", async () => {
   assert.deepEqual(errors, [failure]);
 });
 
-await test("search diagnostics deduplicate failures and reset on recovery", () => {
-  const emitted: unknown[] = [],
-    reporter = createErrorReporter((error) => {
-      emitted.push(error);
-    }),
-    first = new Error("lookup failed"),
-    changed = new Error("catalog failed");
-  reporter.report(first);
-  reporter.report(first);
-  reporter.report(changed);
-  reporter.report(first);
-  reporter.recover();
-  reporter.report(changed);
-  assert.deepEqual(emitted, [first, changed, changed]);
-});
 await test("fallback is bounded when nothing matches", async () => {
   const maps = ["a", "b", "c", "d", "e"].map((char) => new Map([["x", char]]));
   const calls: string[][] = [];

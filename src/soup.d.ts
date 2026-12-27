@@ -1,18 +1,29 @@
 declare module "gi://Soup?version=3.0" {
   import type Gio from "gi://Gio";
 
+  type AsyncResult = Parameters<Gio.InputStream["read_bytes_finish"]>[0];
+  type AsyncCallback = (source: object, result: AsyncResult) => void;
+
+  interface Message {
+    set_flags: (flags: number) => void;
+    get_status: () => number;
+    get_response_headers: () => { get_one: (name: string) => string | null };
+  }
+
+  interface Session {
+    send_async: (
+      message: Message,
+      priority: number,
+      cancellable: Gio.Cancellable | null,
+      callback: AsyncCallback,
+    ) => void;
+    send_finish: (result: AsyncResult) => Gio.InputStream;
+  }
+
   const Soup: {
     MessageFlags: { NO_REDIRECT: number };
-    Message: {
-      new: (method: string, uri: string) => {
-        set_flags: (flags: number) => void;
-        get_status: () => number;
-        get_response_headers: () => { get_one: (name: string) => string | null };
-      };
-    };
-    Session: new () => {
-      send_async: (message: object, priority: number, cancellable: Gio.Cancellable) => Promise<Gio.InputStream>;
-    };
+    Message: { new: (method: string, uri: string) => Message };
+    Session: new () => Session;
     Status: { OK: number };
   };
   export default Soup;

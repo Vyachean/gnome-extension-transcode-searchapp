@@ -49,9 +49,6 @@ msgstr "Dobrir"
 msgid "GitHub releases"
 msgstr "Versions sus GitHub"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Dobrissètz las versions sus GitHub per verificar las mesas a jorn."
-
 msgid "Checking…"
 msgstr "Verificacion…"
 

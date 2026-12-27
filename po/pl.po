@@ -49,9 +49,6 @@ msgstr "Otwórz"
 msgid "GitHub releases"
 msgstr "Wydania w serwisie GitHub"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Otwórz wydania w serwisie GitHub, aby sprawdzić aktualizacje."
-
 msgid "Checking…"
 msgstr "Sprawdzanie…"
 

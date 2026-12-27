@@ -144,7 +144,9 @@ def js_string(value: str, width: int = 80) -> str:
 
 
 def format_layouts(compact: dict[str, str]) -> str:
-    rows = [f"    {json.dumps(name)}: {js_string(value)}," for name, value in sorted(compact.items())]
+    rows = [
+        f"    {json.dumps(name)}: {js_string(value)}," for name, value in sorted(compact.items())
+    ]
     return "{\n" + "\n".join(rows) + "\n}"
 
 

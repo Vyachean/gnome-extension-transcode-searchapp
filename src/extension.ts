@@ -45,6 +45,15 @@ export default class LayoutAwareAppSearchExtension extends Extension {
     this.patch = patch;
   }
 
+  public override disable(): void {
+    const { patch } = this;
+    if (patch === null) {
+      return;
+    }
+    this.patch = null;
+    patch.lifetime.retire();
+  }
+
   private createPatch(): Patch {
     const provider = AppSearchProvider.prototype,
       // Forward the actual provider instance, not a bound prototype method.
@@ -193,6 +202,7 @@ export default class LayoutAwareAppSearchExtension extends Extension {
     const diagnostics = createErrorReporter((error) => {
       logger.warn("Additional application search failed", error);
     });
+    lifetime.onRetire(diagnostics.recover);
     return createSearchWrapper(
       original,
       state,
@@ -224,14 +234,5 @@ export default class LayoutAwareAppSearchExtension extends Extension {
         diagnostics.recover();
       },
     );
-  }
-
-  public override disable(): void {
-    const { patch } = this;
-    if (patch === null) {
-      return;
-    }
-    this.patch = null;
-    patch.lifetime.retire();
   }
 }

@@ -49,9 +49,6 @@ msgstr "খুলুন"
 msgid "GitHub releases"
 msgstr "GitHub প্রকাশনা"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "হালনাগাদ পরীক্ষা করতে GitHub প্রকাশনা খুলুন।"
-
 msgid "Checking…"
 msgstr "পরীক্ষা করা হচ্ছে…"
 

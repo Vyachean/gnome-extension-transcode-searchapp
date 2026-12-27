@@ -49,9 +49,6 @@ msgstr "Megnyitás"
 msgid "GitHub releases"
 msgstr "GitHub-kiadások"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Nyissa meg a GitHub-kiadásokat a frissítések kereséséhez."
-
 msgid "Checking…"
 msgstr "Ellenőrzés…"
 

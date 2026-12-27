@@ -49,9 +49,6 @@ msgstr "Deschide"
 msgid "GitHub releases"
 msgstr "Versiuni pe GitHub"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Deschideți versiunile de pe GitHub pentru a verifica actualizările."
-
 msgid "Checking…"
 msgstr "Se verifică…"
 

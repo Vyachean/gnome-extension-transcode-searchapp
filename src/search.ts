@@ -99,21 +99,27 @@ export function ownConnection<Id>(
 }
 
 export const MAX_EXTRA_SEARCHES = 3;
+const NO_ERROR_OPERATION = -1;
 
 export function createErrorReporter(onError: (error: unknown) => void): {
-  report: (error: unknown) => void;
-  recover: () => void;
+  report: (error: unknown, operation?: number) => void;
+  recover: (operation?: number) => void;
 } {
   const diagnostics = new Set<string>();
+  let latestErrorOperation = NO_ERROR_OPERATION;
   return {
-    recover() {
+    recover(operation) {
+      if (operation !== undefined && latestErrorOperation >= operation) {
+        return;
+      }
       diagnostics.clear();
+      latestErrorOperation = NO_ERROR_OPERATION;
     },
-    report(error) {
-      const message = error instanceof Error ? error.message : String(error),
-        key = `${error instanceof Error ? error.name : typeof error}:${message}`;
+    report(error, operation = 0) {
+      latestErrorOperation = Math.max(latestErrorOperation, operation);
+      const key = error instanceof Error ? "Error" : typeof error;
       if (!diagnostics.has(key)) {
-        onError(error);
+        onError(new Error(`Additional application search failed (${key})`));
         diagnostics.add(key);
       }
     },
@@ -130,14 +136,68 @@ function resultIds(values: readonly unknown[]): string[] {
   return values.filter((value): value is string => typeof value === "string");
 }
 
+async function runExtraSearches<Provider, Token extends Cancellation>(
+  provider: Provider,
+  terms: string[],
+  maps: readonly CharacterMap[],
+  native: string[],
+  cancellable: Token,
+  stopped: () => boolean,
+  original: NativeSearchMethod<Provider, Token>,
+  onError: (error: unknown, operation?: number) => void,
+  operation: number,
+): Promise<{ candidates: string[][]; hadError: boolean; match: string[] | null }> {
+  const candidates: string[][] = [terms];
+  let attempts = 0;
+  let hadError = false;
+  for (const query of convertedQueries(terms, maps)) {
+    if (stopped() || attempts >= MAX_EXTRA_SEARCHES) {
+      break;
+    }
+    attempts += 1;
+    candidates.push(query);
+    try {
+      // The native provider performs filtering and ranking. Stop after the first useful correction.
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      const extra = resultIds(await original.call(provider, query, cancellable));
+      if (stopped()) {
+        break;
+      }
+      const apps = extra.filter((id) => id.endsWith(".desktop"));
+      if (apps.length > 0) {
+        return { candidates, hadError, match: [...new Set([...native, ...apps])] };
+      }
+    } catch (error) {
+      if (stopped()) {
+        break;
+      }
+      hadError = true;
+      onError(error, operation);
+    }
+  }
+  return { candidates, hadError, match: null };
+}
+
+function recoverIfClean(
+  hadError: boolean,
+  stopped: () => boolean,
+  onRecovery: ((operation: number) => void) | undefined,
+  operation: number,
+): void {
+  if (!hadError && !stopped()) {
+    onRecovery?.(operation);
+  }
+}
+
 export function createSearchWrapper<Provider, Token extends Cancellation>(
   original: NativeSearchMethod<Provider, Token>,
   state: SearchState,
   isReady: (provider: Provider) => boolean,
-  onError: (error: unknown) => void,
+  onError: (error: unknown, operation?: number) => void,
   fuzzy?: FuzzyFallback<Provider>,
-  onRecovery?: () => void,
+  onRecovery?: (operation: number) => void,
 ): SearchMethod<Provider, Token> {
+  let operationSequence = 0;
   return async function searchWithLayouts(
     this: Provider,
     terms: string[],
@@ -153,46 +213,38 @@ export function createSearchWrapper<Provider, Token extends Cancellation>(
     if (stopped() || native.some((id) => id.endsWith(".desktop"))) {
       return native;
     }
+    operationSequence += 1;
+    const operation = operationSequence;
 
-    const candidates: string[][] = [terms];
-    let attempts = 0;
-    for (const query of convertedQueries(terms, maps)) {
-      if (stopped() || attempts >= MAX_EXTRA_SEARCHES) {
-        break;
-      }
-      attempts += 1;
-      candidates.push(query);
-      try {
-        // The native provider performs filtering and ranking. Stop after the first useful correction.
-        // oxlint-disable-next-line eslint/no-await-in-loop
-        const extra = resultIds(await original.call(this, query, cancellable));
-        onRecovery?.();
-        if (stopped()) {
-          break;
-        }
-        const apps = extra.filter((id) => id.endsWith(".desktop"));
-        if (apps.length > 0) {
-          return [...new Set([...native, ...apps])];
-        }
-      } catch (error) {
-        if (stopped()) {
-          break;
-        }
-        onError(error);
-      }
+    const fallback = await runExtraSearches(
+      this,
+      terms,
+      maps,
+      native,
+      cancellable,
+      stopped,
+      original,
+      onError,
+      operation,
+    );
+    if (fallback.match !== null) {
+      recoverIfClean(fallback.hadError, stopped, onRecovery, operation);
+      return fallback.match;
     }
     if (fuzzy === undefined || state.typoSearch === false || stopped()) {
+      recoverIfClean(fallback.hadError, stopped, onRecovery, operation);
       return native;
     }
     try {
-      const extras = fuzzy(this, candidates, stopped);
-      onRecovery?.();
-      return stopped()
+      const extras = fuzzy(this, fallback.candidates, stopped);
+      const result = stopped()
         ? native
         : [...new Set([...native, ...extras.filter((id) => id.endsWith(".desktop"))])];
+      recoverIfClean(fallback.hadError, stopped, onRecovery, operation);
+      return result;
     } catch (error) {
       if (!stopped()) {
-        onError(error);
+        onError(error, operation);
       }
       return native;
     }

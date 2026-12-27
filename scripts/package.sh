@@ -76,5 +76,12 @@ archive.write_bytes(first)
 with zipfile.ZipFile(archive) as bundle:
     assert bundle.testzip() is None
     assert set(bundle.namelist()) == set(files)
+    assert not any(name.startswith(("node_modules/", "vendor/")) for name in bundle.namelist())
+    assert not any(name.endswith(("package.json", "package-lock.json")) for name in bundle.namelist())
+    extension = bundle.read("extension.js").decode("utf-8")
+    assert "curl" not in extension and "Soup" not in extension, "Shell extension must not make network requests"
+    assert "curl" not in bundle.read("prefs.js").decode("utf-8"), "Preferences must not shell out to curl"
+source_extension = (root / "src/extension.ts").read_text()
+assert "curl" not in source_extension and "Soup" not in source_extension
 print(archive.relative_to(root))
 PY

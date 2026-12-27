@@ -49,9 +49,6 @@ msgstr "打开"
 msgid "GitHub releases"
 msgstr "GitHub 发行版"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "打开 GitHub 发行版页面以检查更新。"
-
 msgid "Checking…"
 msgstr "正在检查…"
 

@@ -49,9 +49,6 @@ msgstr "Otevřít"
 msgid "GitHub releases"
 msgstr "Vydání na GitHubu"
 
-msgid "Open GitHub releases to check for updates."
-msgstr "Otevřete vydání na GitHubu a zkontrolujte aktualizace."
-
 msgid "Checking…"
 msgstr "Kontroluje se…"
 
