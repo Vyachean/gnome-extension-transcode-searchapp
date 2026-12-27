@@ -1,7 +1,7 @@
 {
-  "tag": "v0.2.2",
-  "commit": "8b64d0ad1176ca5b63dfebef7b3ddafe8c1437cc",
-  "sha256": "fd8fc53f16178b6ec277be13a652e1391e0aee489d706b0dbbf2d1f68ce7330c",
+  "tag": "v0.2.3",
+  "commit": "6b79f7f260c93a9a1f95dfd1294cd626c1fc2eda",
+  "sha256": "d07e78e4e027af452c6f05f6b213235b1207cee4dfd070a74e6ba16eace8b750",
   "acceptance": "isolated-gnome51",
   "publish": true
 }
