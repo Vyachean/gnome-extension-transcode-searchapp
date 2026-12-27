@@ -23,6 +23,12 @@ cat > "$out/RELEASE-NOTES.md" <<EOF
 
 Independent GitHub distribution. AI-assisted development; inspect the source and installer before executing. This is a test release until real GNOME 51 acceptance of this exact ZIP.
 
+### Changes in v0.2.3
+
+- Updated the keyboard-layout database to cover 600 generated and round-trip verified layouts, with exact source and copyright checks.
+- Added a native Soup update check in preferences with bounded timeout and diagnostic cleanup.
+- The merged changes passed isolated GNOME Shell 51 acceptance before this release; stable promotion still requires acceptance of this exact ZIP.
+
 ### Changes in v0.2.2
 
 - Partial enable failures now roll back acquired signal subscriptions and search overrides; disable restores the owned search method, retires callbacks and releases cached search state.
